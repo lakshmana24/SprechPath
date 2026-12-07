@@ -1,0 +1,263 @@
+"""SQLAlchemy 2 database engine, ORM models (no audio columns), and persistence helpers."""
+
+from datetime import datetime, timezone
+from pathlib import Path
+from uuid import uuid4
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Engine,
+    ForeignKey,
+    Integer,
+    String,
+    Text,
+    create_engine,
+    desc,
+    select,
+)
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
+
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+
+
+def utc_now() -> datetime:
+    """Return timezone-aware UTC timestamp."""
+    return datetime.now(timezone.utc)
+
+
+def resolve_database_url(database_url: str) -> str:
+    """Resolve relative SQLite URLs against the backend root directory."""
+    prefix = "sqlite:///./"
+    if database_url.startswith(prefix):
+        rel_path = database_url[len(prefix) :]
+        abs_path = (_BACKEND_ROOT / rel_path).resolve()
+        return f"sqlite:///{abs_path.as_posix()}"
+    return database_url
+
+
+class Base(DeclarativeBase):
+    """Declarative base for SprechPath SQLAlchemy models."""
+
+
+class ExamSessionRow(Base):
+    """Persisted metadata for one mock speaking exam session."""
+
+    __tablename__ = "sessions"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    display_name: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    ended_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class TurnRow(Base):
+    """Persisted transcript turn (user STT/interim or bot output; never audio)."""
+
+    __tablename__ = "turns"
+    __table_args__ = (
+        CheckConstraint(
+            "source IN ('stt', 'interim', 'bot')",
+            name="ck_turns_source",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    session_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("sessions.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    part: Mapped[str] = mapped_column(String(16), nullable=False)
+    speaker: Mapped[str] = mapped_column(String(16), nullable=False)
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+
+class ReportRow(Base):
+    """Persisted JSON feedback report for a completed session."""
+
+    __tablename__ = "reports"
+
+    session_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("sessions.id", ondelete="CASCADE"),
+        primary_key=True,
+    )
+    json: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+
+
+def create_db_engine(database_url: str) -> Engine:
+    """Create a SQLAlchemy engine for the configured database URL."""
+    resolved = resolve_database_url(database_url)
+    connect_args = {"check_same_thread": False} if resolved.startswith("sqlite") else {}
+    return create_engine(resolved, connect_args=connect_args, future=True)
+
+
+def create_session_factory(engine: Engine) -> sessionmaker[Session]:
+    """Return a SQLAlchemy session factory bound to engine."""
+    return sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
+
+
+def init_db(engine: Engine) -> None:
+    """Ensure schema tables exist (safe alongside Alembic migrations)."""
+    Base.metadata.create_all(bind=engine)
+
+
+def create_exam_session(
+    session_factory: sessionmaker[Session], *, display_name: str
+) -> str:
+    """Insert a new in-progress exam session row and return its ID."""
+    session_id = str(uuid4())
+    with session_factory() as db:
+        row = ExamSessionRow(
+            id=session_id,
+            display_name=display_name,
+            started_at=utc_now(),
+            ended_at=None,
+            status="in_progress",
+        )
+        db.add(row)
+        db.commit()
+    return session_id
+
+
+def record_turn(
+    session_factory: sessionmaker[Session],
+    *,
+    session_id: str,
+    part: str,
+    speaker: str,
+    text: str,
+    source: str,
+) -> None:
+    """Persist one transcript turn for an exam session."""
+    with session_factory() as db:
+        db.add(
+            TurnRow(
+                session_id=session_id,
+                part=part,
+                speaker=speaker,
+                text=text,
+                source=source,
+                created_at=utc_now(),
+            )
+        )
+        db.commit()
+
+
+def save_report_and_finish_session(
+    session_factory: sessionmaker[Session],
+    *,
+    session_id: str,
+    report_json: str,
+    status: str = "completed",
+) -> None:
+    """Persist the final JSON report and mark the exam session ended."""
+    now = utc_now()
+    with session_factory() as db:
+        session_row = db.get(ExamSessionRow, session_id)
+        if session_row is not None:
+            session_row.status = status
+            session_row.ended_at = now
+        existing_report = db.get(ReportRow, session_id)
+        if existing_report is None:
+            db.add(ReportRow(session_id=session_id, json=report_json, created_at=now))
+        else:
+            existing_report.json = report_json
+            existing_report.created_at = now
+        db.commit()
+
+
+def mark_session_ended(
+    session_factory: sessionmaker[Session],
+    *,
+    session_id: str,
+    status: str,
+) -> None:
+    """Mark an open session ended (e.g. abandoned on premature WS close)."""
+    with session_factory() as db:
+        session_row = db.get(ExamSessionRow, session_id)
+        if session_row is not None and session_row.ended_at is None:
+            session_row.status = status
+            session_row.ended_at = utc_now()
+            db.commit()
+
+
+def list_user_sessions(
+    session_factory: sessionmaker[Session], *, display_name: str
+) -> list[dict[str, object]]:
+    """Return past sessions for display_name ordered newest first."""
+    with session_factory() as db:
+        stmt = (
+            select(ExamSessionRow, ReportRow.session_id)
+            .outerjoin(ReportRow, ReportRow.session_id == ExamSessionRow.id)
+            .where(ExamSessionRow.display_name == display_name)
+            .order_by(desc(ExamSessionRow.started_at))
+        )
+        rows = db.execute(stmt).all()
+        return [
+            {
+                "id": sess.id,
+                "display_name": sess.display_name,
+                "started_at": sess.started_at.isoformat(),
+                "ended_at": sess.ended_at.isoformat() if sess.ended_at else None,
+                "status": sess.status,
+                "has_report": report_id is not None,
+            }
+            for sess, report_id in rows
+        ]
+
+
+def get_session_report_for_user(
+    session_factory: sessionmaker[Session],
+    *,
+    session_id: str,
+    display_name: str,
+) -> dict[str, object] | None:
+    """Return session metadata, persisted report JSON, and turns for the owning user."""
+    with session_factory() as db:
+        session_row = db.get(ExamSessionRow, session_id)
+        if session_row is None or session_row.display_name != display_name:
+            return None
+        report_row = db.get(ReportRow, session_id)
+        turns_stmt = (
+            select(TurnRow)
+            .where(TurnRow.session_id == session_id, TurnRow.source != "interim")
+            .order_by(TurnRow.id)
+        )
+        turns = db.execute(turns_stmt).scalars().all()
+        return {
+            "session": {
+                "id": session_row.id,
+                "display_name": session_row.display_name,
+                "started_at": session_row.started_at.isoformat(),
+                "ended_at": (
+                    session_row.ended_at.isoformat() if session_row.ended_at else None
+                ),
+                "status": session_row.status,
+            },
+            "report_json": report_row.json if report_row else None,
+            "turns": [
+                {
+                    "part": turn.part,
+                    "speaker": turn.speaker,
+                    "text": turn.text,
+                    "source": turn.source,
+                    "created_at": turn.created_at.isoformat(),
+                }
+                for turn in turns
+            ],
+        }

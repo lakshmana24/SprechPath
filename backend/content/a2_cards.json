@@ -1,0 +1,232 @@
+{
+  "teil1_sets": [
+    {
+      "id": "t1_alltag",
+      "theme": "Alltag und Familie",
+      "user_cards": ["Geburtstag", "Heimatstadt", "Beruf", "Hobby"],
+      "partner_cards": ["Wohnung", "Geschwister", "Frühstück", "Wochenende"]
+    },
+    {
+      "id": "t1_freizeit",
+      "theme": "Freizeit und Sport",
+      "user_cards": ["Lieblingssport", "Musik", "Kino", "Abendessen"],
+      "partner_cards": ["Lesen", "Freunde", "Park", "Fernsehen"]
+    },
+    {
+      "id": "t1_reisen",
+      "theme": "Reisen und Verkehr",
+      "user_cards": ["Urlaub", "Zug", "Hotel", "Wetter"],
+      "partner_cards": ["Fahrrad", "Meer", "Koffer", "Ausflug"]
+    },
+    {
+      "id": "t1_einkaufen",
+      "theme": "Einkaufen und Geld",
+      "user_cards": ["Supermarkt", "Kleidung", "Lieblingsessen", "Markt"],
+      "partner_cards": ["Bäckerei", "Geschenk", "Preis", "Kochen"]
+    },
+    {
+      "id": "t1_sprachen",
+      "theme": "Lernen und Arbeit",
+      "user_cards": ["Deutschkurs", "Hausaufgaben", "Computer", "Pause"],
+      "partner_cards": ["Kollegen", "Büro", "Uhrzeit", "Buch"]
+    },
+    {
+      "id": "t1_gesundheit",
+      "theme": "Gesundheit und Alltag",
+      "user_cards": ["Schlafen", "Spaziergang", "Obst", "Arzt"],
+      "partner_cards": ["Kaffee", "Wasser", "Morgen", "Entspannung"]
+    },
+    {
+      "id": "t1_wohnen",
+      "theme": "Zuhause und Nachbarschaft",
+      "user_cards": ["Küche", "Balkon", "Nachbarn", "Haustier"],
+      "partner_cards": ["Zimmer", "Garten", "Einkaufszentrum", "Bus"]
+    },
+    {
+      "id": "t1_feste",
+      "theme": "Feste und Einladungen",
+      "user_cards": ["Party", "Kuchen", "Musik", "Foto"],
+      "partner_cards": ["Restaurant", "Einladung", "Blumen", "Tanzen"]
+    },
+    {
+      "id": "t1_medien",
+      "theme": "Medien und Kontakt",
+      "user_cards": ["Handy", "Nachricht", "Zeitung", "Internet"],
+      "partner_cards": ["Telefon", "Film", "E-Mail", "Radio"]
+    },
+    {
+      "id": "t1_stadt",
+      "theme": "In der Stadt",
+      "user_cards": ["Café", "Museum", "Bahnhof", "Straße"],
+      "partner_cards": ["Bibliothek", "Schwimmbad", "Ticket", "Zentrum"]
+    },
+    {
+      "id": "t1_jahreszeiten",
+      "theme": "Wetter und Jahreszeiten",
+      "user_cards": ["Sommer", "Regen", "Winter", "Kleidung"],
+      "partner_cards": ["Frühling", "Sonne", "Schnee", "Herbst"]
+    },
+    {
+      "id": "t1_tagesablauf",
+      "theme": "Mein Tag",
+      "user_cards": ["Aufstehen", "Mittagessen", "Feierabend", "Einkauf"],
+      "partner_cards": ["Arbeitsweg", "Abend", "Kochen", "Termin"]
+    }
+  ],
+  "teil2_topics": [
+    {
+      "id": "t2_wochenende",
+      "prompt": "Was machen Sie am Wochenende?",
+      "keywords": ["Wann?", "Mit wem?", "Wo?", "Warum?"]
+    },
+    {
+      "id": "t2_deutschlernen",
+      "prompt": "Wie lernen Sie Deutsch?",
+      "keywords": ["Kurse?", "Wie oft?", "Was ist schwer?", "Was macht Spaß?"]
+    },
+    {
+      "id": "t2_essen",
+      "prompt": "Was essen und trinken Sie gern?",
+      "keywords": ["Lieblingsessen?", "Kochen?", "Restaurant?", "Frühstück?"]
+    },
+    {
+      "id": "t2_wohnen",
+      "prompt": "Wie wohnen Sie?",
+      "keywords": ["Wohnung oder Haus?", "Wo?", "Mit wem?", "Was gefällt Ihnen?"]
+    },
+    {
+      "id": "t2_arbeit_alltag",
+      "prompt": "Wie sieht Ihr normaler Tag aus?",
+      "keywords": ["Morgens?", "Arbeit oder Studium?", "Mittagspause?", "Abends?"]
+    },
+    {
+      "id": "t2_reisen",
+      "prompt": "Wohin fahren Sie gern in Urlaub?",
+      "keywords": ["Wohin?", "Wie reisen Sie?", "Mit wem?", "Was machen Sie dort?"]
+    },
+    {
+      "id": "t2_sport_gesundheit",
+      "prompt": "Was tun Sie für Ihre Gesundheit?",
+      "keywords": ["Sport?", "Essen?", "Schlafen?", "Wie oft?"]
+    },
+    {
+      "id": "t2_einkaufen",
+      "prompt": "Wo und was kaufen Sie gern ein?",
+      "keywords": ["Supermarkt oder Markt?", "Kleidung?", "Wann?", "Mit wem?"]
+    },
+    {
+      "id": "t2_freunde",
+      "prompt": "Was machen Sie gern mit Freunden?",
+      "keywords": ["Wo treffen?", "Aktivitäten?", "Wie oft?", "Wann zuletzt?"]
+    },
+    {
+      "id": "t2_handy_medien",
+      "prompt": "Wofür benutzen Sie Ihr Handy oder den Computer?",
+      "keywords": ["Nachrichten?", "Lernen?", "Wie lange pro Tag?", "Musik oder Filme?"]
+    }
+  ],
+  "teil3_scenarios": [
+    {
+      "id": "t3_geschenk",
+      "title": "Ein Geburtstagsgeschenk kaufen",
+      "situation": "Ihr gemeinsamer Freund Lukas hat am Samstag Geburtstag. Sie möchten zusammen ein Geschenk in der Stadt kaufen. Finden Sie einen gemeinsamen Termin.",
+      "user_schedule": [
+        { "time": "Dienstag, 16:00–18:00", "activity": "Deutschkurs", "free": false },
+        { "time": "Mittwoch, 17:00–19:00", "activity": "Frei", "free": true },
+        { "time": "Donnerstag, 15:00–17:00", "activity": "Arzttermin", "free": false },
+        { "time": "Freitag, 14:00–16:00", "activity": "Frei", "free": true }
+      ],
+      "partner_schedule": [
+        { "time": "Dienstag, 16:00–18:00", "activity": "Frei", "free": true },
+        { "time": "Mittwoch, 17:00–19:00", "activity": "Sportverein", "free": false },
+        { "time": "Donnerstag, 15:00–17:00", "activity": "Frei", "free": true },
+        { "time": "Freitag, 14:00–16:00", "activity": "Frei", "free": true }
+      ]
+    },
+    {
+      "id": "t3_abendessen",
+      "title": "Zusammen kochen",
+      "situation": "Sie möchten gemeinsam ein internationales Abendessen für Ihre Kursgruppe kochen und vorher einkaufen. Wann haben beide Zeit?",
+      "user_schedule": [
+        { "time": "Montag, 18:00–20:00", "activity": "Frei", "free": true },
+        { "time": "Mittwoch, 18:00–20:00", "activity": "Familienbesuch", "free": false },
+        { "time": "Donnerstag, 18:00–20:00", "activity": "Frei", "free": true },
+        { "time": "Samstag, 11:00–13:00", "activity": "Arbeit", "free": false }
+      ],
+      "partner_schedule": [
+        { "time": "Montag, 18:00–20:00", "activity": "Arbeiten im Café", "free": false },
+        { "time": "Mittwoch, 18:00–20:00", "activity": "Frei", "free": true },
+        { "time": "Donnerstag, 18:00–20:00", "activity": "Frei", "free": true },
+        { "time": "Samstag, 11:00–13:00", "activity": "Frei", "free": true }
+      ]
+    },
+    {
+      "id": "t3_ausflug",
+      "title": "Einen Ausflug planen",
+      "situation": "Sie wollen zusammen am Wochenende einen kleinen Ausflug an den See machen. Vergleichen Sie Ihre Termine und planen Sie die Uhrzeit.",
+      "user_schedule": [
+        { "time": "Samstag, 09:00–12:00", "activity": "Einkaufen", "free": false },
+        { "time": "Samstag, 14:00–18:00", "activity": "Frei", "free": true },
+        { "time": "Sonntag, 10:00–14:00", "activity": "Frei", "free": true },
+        { "time": "Sonntag, 15:00–18:00", "activity": "Zugfahrt nach Hause", "free": false }
+      ],
+      "partner_schedule": [
+        { "time": "Samstag, 09:00–12:00", "activity": "Frei", "free": true },
+        { "time": "Samstag, 14:00–18:00", "activity": "Fußballspiel", "free": false },
+        { "time": "Sonntag, 10:00–14:00", "activity": "Frei", "free": true },
+        { "time": "Sonntag, 15:00–18:00", "activity": "Frei", "free": true }
+      ]
+    },
+    {
+      "id": "t3_lernen",
+      "title": "Für die Prüfung lernen",
+      "situation": "Nächste Woche ist die Deutschprüfung. Sie möchten sich zweimal oder einmal länger in der Bibliothek zum Üben treffen. Finden Sie einen Termin.",
+      "user_schedule": [
+        { "time": "Dienstag, 10:00–12:00", "activity": "Frei", "free": true },
+        { "time": "Dienstag, 14:00–16:00", "activity": "Zahnarzt", "free": false },
+        { "time": "Donnerstag, 10:00–12:00", "activity": "Frei", "free": true },
+        { "time": "Freitag, 16:00–18:00", "activity": "Nachhilfe", "free": false }
+      ],
+      "partner_schedule": [
+        { "time": "Dienstag, 10:00–12:00", "activity": "Büroarbeit", "free": false },
+        { "time": "Dienstag, 14:00–16:00", "activity": "Frei", "free": true },
+        { "time": "Donnerstag, 10:00–12:00", "activity": "Frei", "free": true },
+        { "time": "Freitag, 16:00–18:00", "activity": "Frei", "free": true }
+      ]
+    },
+    {
+      "id": "t3_kino",
+      "title": "Ins Kino gehen",
+      "situation": "Im Kino läuft ein neuer deutscher Film. Sie möchten zusammen gehen und vorher kurz einen Kaffee trinken. Wann passt es beiden?",
+      "user_schedule": [
+        { "time": "Mittwoch, 19:00–22:00", "activity": "Frei", "free": true },
+        { "time": "Freitag, 18:00–21:00", "activity": "Geburtstag von Oma", "free": false },
+        { "time": "Samstag, 17:00–20:00", "activity": "Frei", "free": true },
+        { "time": "Sonntag, 18:00–21:00", "activity": "Vorbereitung für Arbeit", "free": false }
+      ],
+      "partner_schedule": [
+        { "time": "Mittwoch, 19:00–22:00", "activity": "Abendkurs", "free": false },
+        { "time": "Freitag, 18:00–21:00", "activity": "Frei", "free": true },
+        { "time": "Samstag, 17:00–20:00", "activity": "Frei", "free": true },
+        { "time": "Sonntag, 18:00–21:00", "activity": "Frei", "free": true }
+      ]
+    },
+    {
+      "id": "t3_wohnung",
+      "title": "Beim Umzug helfen",
+      "situation": "Ihre Freundin Mia zieht in eine neue Wohnung um und braucht Hilfe beim Tragen von Kisten. Sie wollen zusammen helfen. Finden Sie einen Termin.",
+      "user_schedule": [
+        { "time": "Freitag, 09:00–12:00", "activity": "Arbeit", "free": false },
+        { "time": "Freitag, 15:00–18:00", "activity": "Frei", "free": true },
+        { "time": "Samstag, 09:00–12:00", "activity": "Frei", "free": true },
+        { "time": "Sonntag, 13:00–16:00", "activity": "Schwimmen", "free": false }
+      ],
+      "partner_schedule": [
+        { "time": "Freitag, 09:00–12:00", "activity": "Frei", "free": true },
+        { "time": "Freitag, 15:00–18:00", "activity": "Deutschkurs", "free": false },
+        { "time": "Samstag, 09:00–12:00", "activity": "Frei", "free": true },
+        { "time": "Sonntag, 13:00–16:00", "activity": "Frei", "free": true }
+      ]
+    }
+  ]
+}

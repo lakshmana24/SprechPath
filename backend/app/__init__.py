@@ -1,0 +1,1 @@
+"""SprechPath backend application package."""

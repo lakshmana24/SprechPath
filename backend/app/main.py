@@ -1,0 +1,801 @@
+"""FastAPI application entrypoint and core HTTP/WebSocket endpoints."""
+
+import asyncio
+import json
+import logging
+import time
+from datetime import datetime, timezone
+from typing import Any
+
+from fastapi import (
+    Depends,
+    FastAPI,
+    HTTPException,
+    Request,
+    Response,
+    WebSocket,
+    WebSocketDisconnect,
+    status,
+)
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from app.auth import (
+    LoginRateLimiter,
+    SessionUser,
+    create_session_token,
+    get_client_ip,
+    get_current_user,
+    get_websocket_user,
+    verify_invite_code,
+)
+from app.config import Settings, get_settings
+from app.db import (
+    create_db_engine,
+    create_exam_session,
+    create_session_factory,
+    get_session_report_for_user,
+    init_db,
+    list_user_sessions,
+    mark_session_ended,
+    record_turn,
+    save_report_and_finish_session,
+)
+from app.exam import (
+    ExamPart,
+    ExamSession,
+    ExamStepResult,
+    load_card_bank,
+    pick_session_cards,
+)
+from app.limits import SessionLimitError, SessionLimiter
+from app.providers import (
+    create_llm_provider,
+    create_safety_provider,
+    create_stt_provider,
+    create_tts_provider,
+)
+from app.providers.base import (
+    LLMProvider,
+    ProviderError,
+    SafetyProvider,
+    STTProvider,
+    TTSProvider,
+)
+from app.report import generate_report
+
+
+class LoginRequest(BaseModel):
+    """Request payload for invite-code login."""
+
+    invite_code: str = Field(min_length=1, max_length=128)
+    display_name: str = Field(min_length=1, max_length=40)
+
+
+class _StructuredFormatter(logging.Formatter):
+    """Format log records as single-line structured JSON."""
+
+    def format(self, record: logging.LogRecord) -> str:
+        payload: dict[str, Any] = {
+            "ts": datetime.fromtimestamp(record.created, tz=timezone.utc).isoformat(),
+            "level": record.levelname,
+            "logger": record.name,
+            "msg": record.getMessage(),
+        }
+        if record.exc_info:
+            payload["exc"] = self.formatException(record.exc_info)
+        return json.dumps(payload, ensure_ascii=False)
+
+
+def configure_logging(settings: Settings) -> None:
+    """Configure root structured logging once for the backend process."""
+    level = logging.DEBUG if settings.app_env == "dev" else logging.INFO
+    handler = logging.StreamHandler()
+    handler.setFormatter(_StructuredFormatter())
+    root = logging.getLogger()
+    root.handlers.clear()
+    root.addHandler(handler)
+    root.setLevel(level)
+
+
+async def _send_ws_error(websocket: WebSocket, code: str, message: str) -> None:
+    await websocket.send_json({"type": "error", "code": code, "message": message})
+
+
+async def _synthesize_speak_flag(
+    tts: TTSProvider,
+    text: str,
+    role: str,
+    speak: bool,
+    logger: logging.Logger,
+) -> bool:
+    if not speak:
+        return False
+    try:
+        tts_res = await tts.synthesize(text, role=role)
+        return bool(tts_res.speak_in_browser)
+    except (NotImplementedError, ProviderError) as exc:
+        logger.warning("TTS unavailable (role=%s): %s", role, exc)
+        return False
+
+
+async def _send_step_result(
+    websocket: WebSocket,
+    session: ExamSession,
+    result: ExamStepResult,
+    settings: Settings,
+    tts: TTSProvider,
+    logger: logging.Logger,
+) -> None:
+    await websocket.send_json(
+        {
+            "type": "state",
+            "part": result.part.value,
+            "card": result.card,
+            "progress": result.progress,
+            "talk_share": session.talk_share.summary(settings.min_user_talk_share),
+        }
+    )
+    for turn in result.bot_turns:
+        speak_flag = await _synthesize_speak_flag(
+            tts, turn.text, turn.role, turn.speak, logger
+        )
+        await websocket.send_json(
+            {
+                "type": "bot",
+                "role": turn.role,
+                "text": turn.text,
+                "speak": speak_flag,
+            }
+        )
+
+
+async def _persist_and_send_step_result(
+    websocket: WebSocket,
+    session: ExamSession,
+    result: ExamStepResult,
+    settings: Settings,
+    tts: TTSProvider,
+    llm: LLMProvider,
+    db_factory: Any,
+    db_session_id: str | None,
+    transcript_turns: list[tuple[str, str, str]],
+    logger: logging.Logger,
+    *,
+    part_for_bot: str,
+) -> None:
+    await _send_step_result(websocket, session, result, settings, tts, logger)
+    for turn in result.bot_turns:
+        transcript_turns.append((part_for_bot, turn.role, turn.text))
+        if db_session_id is not None:
+            await asyncio.to_thread(
+                record_turn,
+                db_factory,
+                session_id=db_session_id,
+                part=part_for_bot,
+                speaker=turn.role,
+                text=turn.text,
+                source="bot",
+            )
+
+    if result.part == ExamPart.FINISHED:
+        report = await generate_report(
+            session=session,
+            turns=transcript_turns,
+            llm=llm,
+            settings=settings,
+        )
+        if db_session_id is not None:
+            await asyncio.to_thread(
+                save_report_and_finish_session,
+                db_factory,
+                session_id=db_session_id,
+                report_json=report.model_dump_json(),
+                status="completed",
+            )
+        report_step = session.mark_report_ready()
+        await websocket.send_json(
+            {
+                "type": "state",
+                "part": report_step.part.value,
+                "card": report_step.card,
+                "progress": report_step.progress,
+                "talk_share": session.talk_share.summary(
+                    settings.min_user_talk_share
+                ),
+            }
+        )
+        await websocket.send_json(
+            {
+                "type": "report",
+                "session_id": db_session_id,
+                "data": report.model_dump(),
+            }
+        )
+
+
+async def _process_user_text(
+    websocket: WebSocket,
+    session: ExamSession,
+    safety: SafetyProvider,
+    tts: TTSProvider,
+    llm: LLMProvider,
+    db_factory: Any,
+    db_session_id: str | None,
+    transcript_turns: list[tuple[str, str, str]],
+    pending_interim: list[str],
+    cfg: Settings,
+    text: str,
+    logger: logging.Logger,
+    *,
+    stt_ms: float = 0.0,
+    turn_started_at: float | None = None,
+) -> None:
+    clean_text = text.strip()
+    if len(clean_text) > cfg.ws_max_text_chars:
+        await _send_ws_error(
+            websocket,
+            "payload_too_large",
+            f"Message exceeds {cfg.ws_max_text_chars} characters.",
+        )
+        return
+
+    if cfg.safety_check_enabled:
+        try:
+            check = await safety.check(clean_text)
+        except ProviderError as exc:
+            logger.warning("Safety check error: %s", exc)
+            check = None
+        if check is not None and not check.safe:
+            await _send_ws_error(
+                websocket,
+                "unsafe_input",
+                "Bitte bleiben Sie freundlich beim Prüfungsthema.",
+            )
+            return
+
+    part_before = session.part.value
+    if cfg.log_transcripts_at_info and cfg.app_env != "prod":
+        logger.info(
+            "User turn (part=%s, chars=%d, text=%s)",
+            part_before,
+            len(clean_text),
+            clean_text,
+        )
+    else:
+        logger.info(
+            "User turn (part=%s, chars=%d)",
+            part_before,
+            len(clean_text),
+        )
+
+    if db_session_id is not None and pending_interim and pending_interim[0]:
+        await asyncio.to_thread(
+            record_turn,
+            db_factory,
+            session_id=db_session_id,
+            part=part_before,
+            speaker="user",
+            text=pending_interim[0],
+            source="interim",
+        )
+        pending_interim[0] = ""
+
+    transcript_turns.append((part_before, "user", clean_text))
+    if db_session_id is not None:
+        await asyncio.to_thread(
+            record_turn,
+            db_factory,
+            session_id=db_session_id,
+            part=part_before,
+            speaker="user",
+            text=clean_text,
+            source="stt",
+        )
+
+    await websocket.send_json({"type": "user_final", "text": clean_text})
+    llm_started = time.perf_counter()
+    result = await session.handle_user_turn(clean_text)
+    llm_ms = (time.perf_counter() - llm_started) * 1000.0
+    await _persist_and_send_step_result(
+        websocket,
+        session,
+        result,
+        cfg,
+        tts,
+        llm,
+        db_factory,
+        db_session_id,
+        transcript_turns,
+        logger,
+        part_for_bot=result.part.value if result.part != ExamPart.FINISHED else part_before,
+    )
+    total_ms = (
+        (time.perf_counter() - turn_started_at) * 1000.0
+        if turn_started_at is not None
+        else llm_ms
+    )
+    logger.info(
+        "Turn latency (part=%s, stt_ms=%.0f, llm_ms=%.0f, total_ms=%.0f)",
+        part_before,
+        stt_ms,
+        llm_ms,
+        total_ms,
+    )
+
+
+def create_app(
+    settings: Settings | None = None,
+    *,
+    llm_provider: LLMProvider | None = None,
+    stt_provider: STTProvider | None = None,
+    tts_provider: TTSProvider | None = None,
+    safety_provider: SafetyProvider | None = None,
+) -> FastAPI:
+    """Create and configure the FastAPI application."""
+    cfg = settings or get_settings()
+    configure_logging(cfg)
+    logger = logging.getLogger("sprechpath.app")
+
+    if cfg.app_env not in ("dev", "test") and cfg.secret_key == "change-me":
+        logger.warning(
+            "Default SECRET_KEY is active outside dev/test; set a strong key in .env"
+        )
+
+    application = FastAPI(title="SprechPath API", version="0.1.0")
+    application.state.settings = cfg
+    application.state.limiter = SessionLimiter(cfg.max_concurrent_sessions)
+    application.state.login_rate_limiter = LoginRateLimiter(
+        max_attempts=cfg.login_rate_limit_max_attempts,
+        window_seconds=cfg.login_rate_limit_window_seconds,
+    )
+    application.state.card_bank = load_card_bank(cfg.card_bank_path)
+    application.state.db_engine = create_db_engine(cfg.database_url)
+    init_db(application.state.db_engine)
+    application.state.db_session_factory = create_session_factory(
+        application.state.db_engine
+    )
+    application.state.llm_provider = llm_provider or create_llm_provider(cfg)
+    application.state.stt_provider = stt_provider or create_stt_provider(cfg)
+    application.state.tts_provider = tts_provider or create_tts_provider(cfg)
+    application.state.safety_provider = safety_provider or create_safety_provider(cfg)
+
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=cfg.cors_origins,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+
+    @application.get("/api/health")
+    async def health() -> dict[str, str]:
+        """Return service health status for readiness checks."""
+        return {"status": "ok", "message": "backend OK", "env": cfg.app_env}
+
+    @application.post("/api/login")
+    async def login(
+        payload: LoginRequest,
+        request: Request,
+        response: Response,
+    ) -> dict[str, str]:
+        """Validate invite code, enforce per-IP rate limit, and set signed session cookie."""
+        rate_limiter: LoginRateLimiter = request.app.state.login_rate_limiter
+        client_ip = get_client_ip(request)
+        allowed, retry_after = rate_limiter.check_and_record(client_ip)
+        if not allowed:
+            logger.warning("Login rate limit exceeded for ip=%s", client_ip)
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many login attempts. Please wait and try again.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
+        clean_name = payload.display_name.strip()
+        if not clean_name:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Display name cannot be blank.",
+            )
+
+        if not verify_invite_code(payload.invite_code, cfg.invite_codes):
+            logger.info("Rejected invalid invite code attempt from ip=%s", client_ip)
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid invite code.",
+            )
+
+        token = create_session_token(clean_name, cfg)
+        response.set_cookie(
+            key=cfg.session_cookie_name,
+            value=token,
+            max_age=cfg.session_max_age_seconds,
+            httponly=True,
+            samesite="lax",
+            secure=cfg.cookie_secure,
+            path="/",
+        )
+        logger.info("User signed in (display_name=%s)", clean_name)
+        return {"display_name": clean_name}
+
+    @application.post("/api/logout")
+    async def logout(response: Response) -> dict[str, str]:
+        """Clear the session cookie."""
+        response.delete_cookie(key=cfg.session_cookie_name, path="/")
+        return {"status": "ok"}
+
+    @application.get("/api/me")
+    async def me(user: SessionUser = Depends(get_current_user)) -> dict[str, str]:
+        """Return the currently authenticated user's display name."""
+        return {"display_name": user.display_name}
+
+    @application.get("/api/sessions")
+    async def list_sessions(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, list[dict[str, object]]]:
+        """Return past exam sessions for the signed-in user."""
+        db_factory = request.app.state.db_session_factory
+        sessions = await asyncio.to_thread(
+            list_user_sessions, db_factory, display_name=user.display_name
+        )
+        return {"sessions": sessions}
+
+    @application.get("/api/sessions/{session_id}/report")
+    async def get_session_report(
+        session_id: str,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return the persisted feedback report and transcript for a past session."""
+        db_factory = request.app.state.db_session_factory
+        record = await asyncio.to_thread(
+            get_session_report_for_user,
+            db_factory,
+            session_id=session_id,
+            display_name=user.display_name,
+        )
+        if record is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Session report not found.",
+            )
+        raw_report = record.pop("report_json", None)
+        record["report"] = (
+            json.loads(raw_report) if isinstance(raw_report, str) else None
+        )
+        return record
+
+    @application.websocket("/ws/exam")
+    async def exam_websocket(websocket: WebSocket) -> None:
+        """Run an authenticated, seat-capped exam session over WebSocket."""
+        await websocket.accept()
+        user = get_websocket_user(websocket)
+        if user is None:
+            await _send_ws_error(websocket, "unauthorized", "Authentication required.")
+            await websocket.close(code=1008)
+            return
+
+        limiter: SessionLimiter = websocket.app.state.limiter
+        llm: LLMProvider = websocket.app.state.llm_provider
+        stt: STTProvider = websocket.app.state.stt_provider
+        tts: TTSProvider = websocket.app.state.tts_provider
+        safety: SafetyProvider = websocket.app.state.safety_provider
+        card_bank = websocket.app.state.card_bank
+        db_factory = websocket.app.state.db_session_factory
+        db_session_id: str | None = None
+        transcript_turns: list[tuple[str, str, str]] = []
+        pending_interim = [""]
+        session: ExamSession | None = None
+
+        try:
+            async with limiter.hold():
+                logger.info(
+                    "Exam seat acquired (display_name=%s, active=%d/%d)",
+                    user.display_name,
+                    limiter.active_count,
+                    limiter.capacity,
+                )
+                session = ExamSession(
+                    display_name=user.display_name,
+                    settings=cfg,
+                    llm=llm,
+                    cards=pick_session_cards(card_bank),
+                )
+                await websocket.send_json(
+                    {
+                        "type": "state",
+                        "part": session.part.value,
+                        "card": None,
+                        "progress": {},
+                        "talk_share": session.talk_share.summary(
+                            cfg.min_user_talk_share
+                        ),
+                    }
+                )
+
+                while True:
+                    message = await websocket.receive()
+                    if message["type"] == "websocket.disconnect":
+                        break
+
+                    if message.get("bytes") is not None:
+                        raw_bytes = message["bytes"]
+                        if len(raw_bytes) > cfg.ws_max_audio_bytes:
+                            await _send_ws_error(
+                                websocket,
+                                "payload_too_large",
+                                "Audio utterance exceeds maximum allowed size.",
+                            )
+                            continue
+                        if len(raw_bytes) < cfg.ws_min_audio_bytes:
+                            await _send_ws_error(
+                                websocket,
+                                "audio_too_short",
+                                "Audio clip was too short; please speak a little longer.",
+                            )
+                            continue
+                        if not (
+                            len(raw_bytes) >= 12
+                            and raw_bytes[:4] == b"RIFF"
+                            and raw_bytes[8:12] == b"WAVE"
+                        ):
+                            await _send_ws_error(
+                                websocket,
+                                "invalid_audio",
+                                "Audio must be encoded as WAV.",
+                            )
+                            continue
+                        turn_started = time.perf_counter()
+                        try:
+                            stt_started = time.perf_counter()
+                            transcript = (
+                                await stt.transcribe(
+                                    raw_bytes, language=cfg.stt_language
+                                )
+                            ).strip()
+                            stt_ms = (time.perf_counter() - stt_started) * 1000.0
+                        except ProviderError as exc:
+                            logger.warning("STT transcription failed: %s", exc)
+                            await _send_ws_error(
+                                websocket,
+                                "stt_error",
+                                "Could not transcribe your speech right now; please try again.",
+                            )
+                            continue
+                        except NotImplementedError as exc:
+                            await _send_ws_error(
+                                websocket,
+                                "stt_unavailable",
+                                str(exc),
+                            )
+                            continue
+
+                        if not transcript:
+                            await _send_ws_error(
+                                websocket,
+                                "empty_transcript",
+                                "No speech detected; please try speaking again.",
+                            )
+                            continue
+
+                        await _process_user_text(
+                            websocket,
+                            session,
+                            safety,
+                            tts,
+                            llm,
+                            db_factory,
+                            db_session_id,
+                            transcript_turns,
+                            pending_interim,
+                            cfg,
+                            transcript,
+                            logger,
+                            stt_ms=stt_ms,
+                            turn_started_at=turn_started,
+                        )
+                        continue
+
+                    raw_text = message.get("text")
+                    if raw_text is None:
+                        continue
+
+                    if len(raw_text) > cfg.ws_max_text_chars * 2:
+                        await _send_ws_error(
+                            websocket,
+                            "payload_too_large",
+                            "Message exceeds maximum allowed length.",
+                        )
+                        continue
+
+                    try:
+                        payload = json.loads(raw_text)
+                    except json.JSONDecodeError:
+                        await _send_ws_error(
+                            websocket,
+                            "invalid_frame",
+                            "Malformed JSON message.",
+                        )
+                        continue
+
+                    if not isinstance(payload, dict) or not isinstance(
+                        payload.get("type"), str
+                    ):
+                        await _send_ws_error(
+                            websocket,
+                            "invalid_frame",
+                            "WebSocket message must be a JSON object with a string 'type'.",
+                        )
+                        continue
+
+                    msg_type = payload["type"]
+
+                    if msg_type == "start":
+                        if db_session_id is None and session.part == ExamPart.LOBBY:
+                            db_session_id = await asyncio.to_thread(
+                                create_exam_session,
+                                db_factory,
+                                display_name=user.display_name,
+                            )
+                        result = await session.start()
+                        await _persist_and_send_step_result(
+                            websocket,
+                            session,
+                            result,
+                            cfg,
+                            tts,
+                            llm,
+                            db_factory,
+                            db_session_id,
+                            transcript_turns,
+                            logger,
+                            part_for_bot=result.part.value,
+                        )
+                    elif msg_type == "interim":
+                        interim_text = payload.get("text", "")
+                        if (
+                            not isinstance(interim_text, str)
+                            or len(interim_text) > cfg.ws_max_text_chars
+                        ):
+                            await _send_ws_error(
+                                websocket,
+                                "payload_too_large",
+                                "Interim transcript exceeds maximum length.",
+                            )
+                        elif interim_text.strip():
+                            pending_interim[0] = interim_text.strip()
+                    elif msg_type == "metrics":
+                        event_name = payload.get("event", "")
+                        latency_val = payload.get("latency_ms")
+                        if (
+                            isinstance(event_name, str)
+                            and isinstance(latency_val, (int, float))
+                            and latency_val >= 0
+                        ):
+                            logger.info(
+                                "Client turn latency (part=%s, event=%s, latency_ms=%.0f)",
+                                session.part.value,
+                                event_name[:64],
+                                float(latency_val),
+                            )
+                    elif msg_type == "user_text":
+                        text_val = payload.get("text", "")
+                        if not isinstance(text_val, str) or not text_val.strip():
+                            await _send_ws_error(
+                                websocket,
+                                "invalid_frame",
+                                "Message text cannot be empty.",
+                            )
+                            continue
+                        await _process_user_text(
+                            websocket,
+                            session,
+                            safety,
+                            tts,
+                            llm,
+                            db_factory,
+                            db_session_id,
+                            transcript_turns,
+                            pending_interim,
+                            cfg,
+                            text_val,
+                            logger,
+                            turn_started_at=time.perf_counter(),
+                        )
+                    elif msg_type == "repeat":
+                        turns = session.repeat_last()
+                        if not turns:
+                            await _send_ws_error(
+                                websocket,
+                                "nothing_to_repeat",
+                                "There is no previous prompt to repeat yet.",
+                            )
+                        else:
+                            for turn in turns:
+                                speak_flag = await _synthesize_speak_flag(
+                                    tts, turn.text, turn.role, turn.speak, logger
+                                )
+                                await websocket.send_json(
+                                    {
+                                        "type": "bot",
+                                        "role": turn.role,
+                                        "text": turn.text,
+                                        "speak": speak_flag,
+                                    }
+                                )
+                    elif msg_type == "skip_card":
+                        prev_part = session.part.value
+                        result = await session.skip_card()
+                        await _persist_and_send_step_result(
+                            websocket,
+                            session,
+                            result,
+                            cfg,
+                            tts,
+                            llm,
+                            db_factory,
+                            db_session_id,
+                            transcript_turns,
+                            logger,
+                            part_for_bot=(
+                                result.part.value
+                                if result.part != ExamPart.FINISHED
+                                else prev_part
+                            ),
+                        )
+                    elif msg_type == "end":
+                        prev_part = session.part.value
+                        result = await session.end()
+                        await _persist_and_send_step_result(
+                            websocket,
+                            session,
+                            result,
+                            cfg,
+                            tts,
+                            llm,
+                            db_factory,
+                            db_session_id,
+                            transcript_turns,
+                            logger,
+                            part_for_bot=prev_part,
+                        )
+                    else:
+                        await _send_ws_error(
+                            websocket,
+                            "unknown_type",
+                            f"Unsupported message type: {msg_type}",
+                        )
+        except SessionLimitError as exc:
+            logger.info(
+                "Exam seat refused for display_name=%s: capacity reached",
+                user.display_name,
+            )
+            await _send_ws_error(websocket, "session_cap_reached", str(exc))
+            await websocket.close(code=1013)
+        except WebSocketDisconnect:
+            pass
+        finally:
+            if (
+                db_session_id is not None
+                and session is not None
+                and session.part not in (ExamPart.FINISHED, ExamPart.REPORT)
+            ):
+                await asyncio.to_thread(
+                    mark_session_ended,
+                    db_factory,
+                    session_id=db_session_id,
+                    status="abandoned",
+                )
+            logger.info(
+                "Exam WS closed (display_name=%s, active=%d/%d)",
+                user.display_name,
+                limiter.active_count,
+                limiter.capacity,
+            )
+
+    logger.info("FastAPI app initialized (env=%s)", cfg.app_env)
+    return application
+
+
+app = create_app()

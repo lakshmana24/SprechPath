@@ -1,0 +1,144 @@
+# SprechPath
+
+Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner, AI exam partner, live transcript, and end-of-exam feedback report.
+
+> **Disclaimer:** Every score produced by SprechPath is a **practice estimate, not an official result**. SprechPath is not affiliated with or endorsed by the Goethe-Institut or telc. Intended for adults (18+) only.
+
+## Current status (M0–M8 Complete)
+
+- **M0 (Skeleton):** FastAPI backend (`GET /api/health`, `pydantic-settings` config) and React + Vite + TypeScript + Tailwind frontend wired through Vite's `/api` and `/ws` proxy.
+- **M1 (Auth & session cap):** Invite-code login, signed `HttpOnly` `SameSite=Lax` cookie, `/api/me`, per-IP login rate limit, and `MAX_CONCURRENT_SESSIONS` semaphore on `/ws/exam`.
+- **M2 (Provider layer):** `httpx`-based Groq Whisper STT, round-robin/headroom Groq LLM router with `429` `Retry-After` cooldown + timeout fallback, browser TTS + Piper/local-STT stubs, optional Llama Prompt Guard 2 check, and `app.tools.check_providers`.
+- **M3 (Content bank & exam state machine):** Original Goethe-A2 card bank (`backend/content/a2_cards.json`), A2 role prompts (`prompts.py`), and async deterministic state machine with talk-share tracking and brevity post-checks (`exam.py`).
+- **M4 (Text-only exam over WebSocket):** Full `/ws/exam` turn pipeline with frame size validation, typed WebSocket client (`lib/ws.ts`), and `Consent → Lobby → ExamRoom` UI (`Cards`, `Transcript`, typed German input, `I need a repeat`, `Skip card`, `End exam`).
+- **M5 (Voice in):** Silero VAD (`@ricky0123/vad-web`) + 16 kHz mono WAV encoder (`audio.ts` + Vitest tests), Web Speech live preview (`speech.ts`, `de-DE`), binary WAV transcription via Groq Whisper on `/ws/exam`, automatic mic-mute while thinking/bot speaking, and `<StrictMode>` WebSocket cleanup fix (`ws.ts`).
+- **M6 (Voice out & full loop):** Browser `speechSynthesis` (`BotSpeaker`) with distinct Examiner/Partner `de-DE` voices and audio-out mute toggle, Whisper `STT_PROMPT` + `STT_TEMPERATURE` + tuned VAD thresholds, and structured server + client turn latency logging.
+- **M7 (Report & history):** SQLAlchemy 2 + Alembic SQLite persistence (`sessions`, `turns`, `reports` with zero audio columns), strict Pydantic report generation with 1 retry (`report.py`), user-scoped `/api/sessions` & `/api/sessions/{id}/report`, and refresh-safe `Report` + `History` screens.
+- **M8 (Hardening):** Production `INFO` log redaction (`APP_ENV=prod` / `LOG_TRANSCRIPTS_AT_INFO=false`), TTS stub/outage protection, WS drop reconnect + STT-outage text fallback + mic retry in `ExamRoom`, size checks, and this 10-minute verification script.
+
+## Prerequisites
+
+- **Python 3.12+** (`VERIFY:` developed and tested on Python 3.14.7; verify clean install on Python 3.12 on your personal laptop)
+- **Node.js 20+** and **npm** (tested on Node v24.20.0 / npm 11.19.0)
+- **Free Groq API key** (`GROQ_API_KEY` in `.env`)
+- No Docker, Tailscale, Cloudflare, ffmpeg, or GPU required.
+
+## Setup (Work Laptop — Windows PowerShell)
+
+1. **Create `.env` from `.env.example`** and set `GROQ_API_KEY`:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+2. **Backend setup:**
+   ```powershell
+   cd backend
+   python -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+   .\.venv\Scripts\alembic.exe upgrade head
+   ```
+
+3. **Frontend setup** (use `npm.cmd` if PowerShell blocks `npm.ps1`):
+   ```powershell
+   cd frontend
+   npm.cmd install
+   ```
+
+## Setup (Personal Laptop — Linux / macOS / Windows)
+
+`VERIFY:` Steps below are standard for Linux/macOS and should be verified on the personal laptop.
+
+1. **Clone and create `.env`:**
+   ```bash
+   cp .env.example .env
+   ```
+   Edit `.env` before exposing to LAN/remote users:
+   - Set `APP_ENV=prod` (automatically suppresses user transcript text from `INFO` logs).
+   - Set a strong random `SECRET_KEY`.
+   - Replace `INVITE_CODES` with your own codes.
+   - Set `GROQ_API_KEY`.
+   - Set `LOG_TRANSCRIPTS_AT_INFO=false`.
+   - Set `COOKIE_SECURE=true` only if serving over HTTPS; keep `false` for plain HTTP on `localhost`/LAN.
+   - Set `CORS_ORIGINS` to your frontend origin(s).
+
+2. **Backend setup:**
+   ```bash
+   cd backend
+   python3 -m venv .venv
+   source .venv/bin/activate
+   pip install -r requirements-dev.txt
+   alembic upgrade head
+   ```
+
+3. **Frontend setup:**
+   ```bash
+   cd frontend
+   npm install
+   ```
+
+## Running locally
+
+Start the backend (from `backend/`):
+```powershell
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+Start the frontend (from `frontend/`):
+```powershell
+npm.cmd run dev
+```
+
+Open `http://localhost:5173` in Chrome or Edge.
+
+## Tests and checks
+
+Backend tests (from `backend/`):
+```powershell
+.\.venv\Scripts\pytest.exe -v
+```
+
+Frontend tests, type-check, lint, and production build (from `frontend/`):
+```powershell
+npm.cmd run test
+npm.cmd run typecheck
+npm.cmd run lint
+npm.cmd run build
+```
+
+Groq provider smoke check (requires `GROQ_API_KEY` in `.env`, run from `backend/`):
+```powershell
+.\.venv\Scripts\python.exe -m app.tools.check_providers
+```
+
+## 10-Minute Manual Test Script (Personal Laptop)
+
+Run this checklist after pulling and configuring `.env` on your personal laptop:
+
+1. **Automated baseline (2 min):**
+   - Run `pytest -v` in `backend/` (all unit & WS integration tests pass without network).
+   - Run `npm run test`, `npm run typecheck`, `npm run lint`, and `npm run build` in `frontend/`.
+   - Run `python -m app.tools.check_providers` in `backend/` and confirm all `LLM_MODELS` and `whisper-large-v3-turbo` return `[OK]`.
+2. **Start servers & verify health (1 min):**
+   - Start `uvicorn app.main:app --host 127.0.0.1 --port 8000` and `npm run dev` (or `npm run preview` for built assets).
+   - Open `http://localhost:5173` in Chrome or Edge and confirm the header pill shows `backend OK`.
+3. **Auth, consent & seat cap check (2 min):**
+   - Try a wrong invite code -> confirm login is rejected (`Invalid invite code.`).
+   - Sign in with a valid invite code from `.env` and your display name.
+   - Check the 18+ and privacy checkboxes on Consent -> confirm navigation to Lobby.
+4. **Full voice exam loop (3 min):**
+   - Click **Start mock exam** and allow microphone permission.
+   - Listen to the Examiner intro (confirm mic badge shows `Bot speaking (mic muted)` while audio plays).
+   - Speak German in `Intro`, `Teil 1`, `Teil 2`, and `Teil 3` (or use **Skip card** / **Type instead** to move quickly). Confirm grey interim preview appears while speaking and is replaced by the Groq transcript.
+   - Test **I need a repeat** and **Audio out: On / Muted**.
+   - Check the backend terminal logs for `Turn latency` and `Client turn latency` lines (and confirm no user transcript text appears in `INFO` logs when `APP_ENV=prod` or `LOG_TRANSCRIPTS_AT_INFO=false`).
+5. **Report, refresh & error recovery (2 min):**
+   - Complete the exam and click **View feedback report**. Confirm the practice-estimate disclaimer, Task fulfilment, Language, Pronunciation (`Not assessed in this version`), mistakes, 5 phrases, and per-part talk share render.
+   - Press **F5 / Refresh** on `#report=<id>` -> confirm the report reloads from SQLite. Click **Past sessions** -> reopen the report from History.
+   - Optional resilience check: stop `uvicorn` mid-exam -> confirm `ExamRoom` shows the disconnect banner with **Reconnect & start new exam**; start `uvicorn` again and click reconnect.
+
+## Verification notes (`VERIFY:`)
+
+- `VERIFY:` Python 3.12 exact environment compatibility (M0–M8 verified on Python 3.14.7).
+- `VERIFY:` Personal laptop (non-Windows) setup, `COOKIE_SECURE=true` behind HTTPS, and the 10-minute manual test script.
+- `VERIFY:` Live Llama Prompt Guard 2 response format (`SAFETY_CHECK_ENABLED=true`) against Groq (tested with mocked HTTP responses in `test_providers.py`).
+- `VERIFY:` Live Groq LLM JSON report output across all 3 default models in a completed browser exam (mocked JSON + retry tested in `test_report_and_db.py` and `test_ws_exam.py`).
