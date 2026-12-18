@@ -82,10 +82,16 @@ export interface VoiceCaptureCallbacks {
   onSpeechStart: () => void;
   onSpeechEnd: (wavBuffer: ArrayBuffer) => void;
   onVADMisfire?: () => void;
+  onAudioLevels?: (levels: number[]) => void;
 }
 
 export class VoiceCapture {
   private vad: MicVAD | null = null;
+  private stream: MediaStream | null = null;
+  private meterCtx: AudioContext | null = null;
+  private analyser: AnalyserNode | null = null;
+  private meterRafId: number | null = null;
+  private onAudioLevels?: (levels: number[]) => void;
   private paused = true;
   private destroyed = false;
 
@@ -93,19 +99,59 @@ export class VoiceCapture {
     if (!isMicrophoneSupported()) {
       throw new Error("Microphone capture is not supported in this browser.");
     }
+    this.onAudioLevels = callbacks.onAudioLevels;
+
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: {
+        channelCount: 1,
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+      },
+    });
+    if (this.destroyed) {
+      stream.getTracks().forEach((t) => t.stop());
+      return;
+    }
+    this.stream = stream;
+
+    try {
+      const meterCtx = new window.AudioContext();
+      const analyser = meterCtx.createAnalyser();
+      analyser.fftSize = 32;
+      analyser.smoothingTimeConstant = 0.7;
+      const source = meterCtx.createMediaStreamSource(stream);
+      source.connect(analyser);
+      this.meterCtx = meterCtx;
+      this.analyser = analyser;
+    } catch {
+      // Non-fatal: VAD still captures utterances without waveform bars.
+    }
 
     const vad = await MicVAD.new({
       baseAssetPath: "/vad/",
       onnxWASMBasePath: "/vad/",
       model: "v5",
       startOnLoad: false,
+      getStream: async () => stream,
+      pauseStream: async (s) => {
+        s.getAudioTracks().forEach((track) => {
+          track.enabled = false;
+        });
+      },
+      resumeStream: async (s) => {
+        s.getAudioTracks().forEach((track) => {
+          track.enabled = true;
+        });
+        return s;
+      },
       preSpeechPadMs: 320,
       redemptionMs: Number.isFinite(DEFAULT_REDEMPTION_MS)
         ? DEFAULT_REDEMPTION_MS
         : 3000,
       minSpeechMs: 250,
       positiveSpeechThreshold: 0.45,
-      negativeSpeechThreshold: 0.30,
+      negativeSpeechThreshold: 0.3,
       onSpeechStart: () => {
         if (!this.paused && !this.destroyed) {
           callbacks.onSpeechStart();
@@ -127,16 +173,59 @@ export class VoiceCapture {
 
     if (this.destroyed) {
       await vad.destroy();
+      this.teardownMeter();
       return;
     }
 
     this.vad = vad;
     this.paused = false;
     await vad.start();
+    this.startMeterLoop();
+  }
+
+  private startMeterLoop(): void {
+    if (!this.analyser || !this.onAudioLevels || typeof window === "undefined") {
+      return;
+    }
+    const bins = new Uint8Array(this.analyser.frequencyBinCount);
+    const tick = () => {
+      if (this.destroyed || !this.analyser || !this.onAudioLevels) {
+        return;
+      }
+      if (this.paused) {
+        this.onAudioLevels([0, 0, 0, 0, 0, 0, 0, 0]);
+      } else {
+        this.analyser.getByteFrequencyData(bins);
+        const bars = Array.from({ length: 8 }, (_, idx) => {
+          const val = bins[idx] ?? 0;
+          return Math.min(1, val / 200);
+        });
+        this.onAudioLevels(bars);
+      }
+      this.meterRafId = window.requestAnimationFrame(tick);
+    };
+    this.meterRafId = window.requestAnimationFrame(tick);
+  }
+
+  private teardownMeter(): void {
+    if (this.meterRafId !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(this.meterRafId);
+      this.meterRafId = null;
+    }
+    this.analyser = null;
+    if (this.meterCtx) {
+      void this.meterCtx.close().catch(() => undefined);
+      this.meterCtx = null;
+    }
+    if (this.stream) {
+      this.stream.getTracks().forEach((t) => t.stop());
+      this.stream = null;
+    }
   }
 
   async pause(): Promise<void> {
     this.paused = true;
+    this.onAudioLevels?.([0, 0, 0, 0, 0, 0, 0, 0]);
     if (this.vad) {
       await this.vad.pause();
     }
@@ -157,5 +246,6 @@ export class VoiceCapture {
     if (current) {
       await current.destroy();
     }
+    this.teardownMeter();
   }
 }

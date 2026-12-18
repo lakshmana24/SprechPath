@@ -1,6 +1,21 @@
 import { useEffect, useState } from "react";
 import type { ModuleSetSummary, ModulesResponse } from "../lib/ws";
 
+interface OverviewResponse {
+  completed_counts: {
+    lesen: number;
+    hoeren: number;
+    schreiben: number;
+    sprechen: number;
+  };
+  latest_scaled_scores: {
+    lesen: number | null;
+    hoeren: number | null;
+    schreiben: number | null;
+  };
+  unreviewed_mistakes: number;
+}
+
 interface LobbyProps {
   displayName: string;
   onStartExam: () => void;
@@ -65,17 +80,19 @@ function WrittenModuleCard({
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-          {badge}
-        </span>
+    <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
+          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+            {badge}
+          </span>
+        </div>
+        <p className="mt-1.5 text-sm text-slate-600">{description}</p>
       </div>
-      <p className="mt-1.5 text-sm text-slate-600">{description}</p>
 
       {loading && (
-        <p className="mt-3 text-xs text-slate-500">
+        <p className="mt-4 text-xs text-slate-500">
           Loading {labelCap} sets...
         </p>
       )}
@@ -83,22 +100,22 @@ function WrittenModuleCard({
       {loadError && (
         <p
           role="alert"
-          className="mt-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
+          className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
         >
           {loadError}
         </p>
       )}
 
       {!loading && !loadError && (
-        <div className="mt-4 space-y-4">
+        <div className="mt-4 space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-xs font-medium text-slate-700">
-              {labelCap} Set
+              Set
               <select
                 value={selectedSetId}
                 onChange={(e) => setSelectedSetId(e.target.value)}
                 disabled={!hasPlayable || starting}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
                 <option value="">Random available set</option>
                 {sets.map((s) => {
@@ -110,7 +127,7 @@ function WrittenModuleCard({
                       disabled={!playable}
                     >
                       {s.set_id} ({s.approved_items}/{s.expected_items} approved
-                      {allowUnapproved ? ", dev mode" : ""})
+                      {allowUnapproved ? ", dev" : ""})
                     </option>
                   );
                 })}
@@ -124,10 +141,11 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "practice"}
                   onClick={() => setMode("practice")}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400 ${mode === "practice"
+                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${
+                    mode === "practice"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
+                  }`}
                 >
                   Practice
                 </button>
@@ -135,10 +153,11 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "exam"}
                   onClick={() => setMode("exam")}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400 ${mode === "exam"
+                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${
+                    mode === "exam"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
+                  }`}
                 >
                   Exam (30m)
                 </button>
@@ -148,10 +167,9 @@ function WrittenModuleCard({
 
           {!hasPlayable && (
             <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              No approved {labelCap} items yet. Review the exported files in{" "}
-              <code>exports/</code> and run{" "}
-              <code>python -m app.tools.content approve &lt;item_id&gt;</code>{" "}
-              (or set <code>ALLOW_UNAPPROVED_CONTENT=true</code> in dev).
+              No approved {labelCap} items yet. Approve items in{" "}
+              <code>exports/</code> or set{" "}
+              <code>ALLOW_UNAPPROVED_CONTENT=true</code> in dev.
             </p>
           )}
 
@@ -168,7 +186,7 @@ function WrittenModuleCard({
             type="button"
             disabled={!hasPlayable || starting}
             onClick={handleStartClick}
-            className="w-full rounded-lg border border-slate-900 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:cursor-not-allowed disabled:opacity-50"
+            className="sp-choice-btn w-full rounded-lg border border-slate-900 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {starting
               ? `Starting ${labelCap}...`
@@ -176,7 +194,7 @@ function WrittenModuleCard({
           </button>
         </div>
       )}
-    </div>
+    </article>
   );
 }
 
@@ -192,25 +210,38 @@ export function Lobby({
   const [allowUnapproved, setAllowUnapproved] = useState(false);
   const [modulesLoading, setModulesLoading] = useState(true);
   const [modulesError, setModulesError] = useState<string | null>(null);
+  const [overview, setOverview] = useState<OverviewResponse | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/modules", {
-      signal: controller.signal,
-      credentials: "include",
-    })
-      .then(async (res) => {
+    Promise.all([
+      fetch("/api/modules", {
+        signal: controller.signal,
+        credentials: "include",
+      }).then(async (res) => {
         if (!res.ok) {
           throw new Error("Could not load available modules.");
         }
         return (await res.json()) as ModulesResponse;
+      }),
+      fetch("/api/overview", {
+        signal: controller.signal,
+        credentials: "include",
       })
-      .then((data) => {
-        setLesenSets(data.modules.lesen ?? []);
-        setHoerenSets(data.modules.hoeren ?? []);
-        setSchreibenSets(data.modules.schreiben ?? []);
-        setAllowUnapproved(Boolean(data.allow_unapproved));
+        .then(async (res) =>
+          res.ok ? ((await res.json()) as OverviewResponse) : null,
+        )
+        .catch(() => null),
+    ])
+      .then(([modData, overviewData]) => {
+        setLesenSets(modData.modules.lesen ?? []);
+        setHoerenSets(modData.modules.hoeren ?? []);
+        setSchreibenSets(modData.modules.schreiben ?? []);
+        setAllowUnapproved(Boolean(modData.allow_unapproved));
         setModulesError(null);
+        if (overviewData) {
+          setOverview(overviewData);
+        }
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") {
@@ -229,111 +260,187 @@ export function Lobby({
     return () => controller.abort();
   }, []);
 
+  const totalCompleted = overview
+    ? overview.completed_counts.lesen +
+      overview.completed_counts.hoeren +
+      overview.completed_counts.schreiben +
+      overview.completed_counts.sprechen
+    : 0;
+
   return (
     <section
       aria-labelledby="lobby-heading"
-      className="mt-6 space-y-6 rounded-xl border border-slate-200 bg-slate-50 p-6"
+      className="sp-enter mt-6 space-y-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6"
     >
-      <div>
-        <h2 id="lobby-heading" className="text-lg font-semibold text-slate-900">
-          Mock Goethe-Zertifikat A2 Practice Lobby
-        </h2>
-        <p className="mt-2 text-sm text-slate-700">
-          Ready to practise, <span className="font-semibold">{displayName}</span>?
-          Choose <strong>Sprechen</strong> (speaking), <strong>Lesen</strong>{" "}
-          (reading), <strong>Hören</strong> (listening), or{" "}
-          <strong>Schreiben</strong> (writing).
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id="lobby-heading" className="text-lg font-semibold text-slate-900">
+            Welcome back, {displayName}
+          </h2>
+          <p className="mt-1 text-sm text-slate-700">
+            Practise any of the four Goethe-Zertifikat A2 skills below. Every
+            score is a practice estimate, not an official result.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onOpenHistory}
+          className="sp-choice-btn rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+        >
+          Past speaking reports
+        </button>
       </div>
 
-      <div className="rounded-xl border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-slate-900">
-            Sprechen (Speaking Mock Exam)
-          </h3>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-            ~15 min · Voice + Live Transcript
-          </span>
+      {/* Full Mock + Progress + Mistake Bank Strip */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Full A2 Mock Exam
+            </h3>
+            <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900">
+              M15
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            Combined Lesen + Hören + Schreiben + Sprechen (100 pts, 60 pass
+            estimate) with breaks and no mid-exam hints arrives next in M15.
+          </p>
         </div>
 
-        <ol className="mt-3 space-y-2 text-sm text-slate-700">
-          <li className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2">
-            <strong>Intro:</strong> Briefly introduce yourself (name, origin,
-            where you learn German).
-          </li>
-          <li className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2">
-            <strong>Teil 1 — Ask &amp; Answer:</strong> Ask your partner 4
-            questions from your keyword cards and answer 4 questions from theirs.
-          </li>
-          <li className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2">
-            <strong>Teil 2 — Tell a Story:</strong> Speak for 30–60 seconds on one
-            topic card, then answer 1–2 short examiner questions.
-          </li>
-          <li className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2">
-            <strong>Teil 3 — Plan Together:</strong> Compare schedules with your
-            partner and agree on a shared time.
-          </li>
-        </ol>
-
-        <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs text-sky-900">
-          <strong>Voice mode active:</strong> Speak in German after the exam
-          starts. Chrome or Edge gives the best experience for live speech
-          preview; typed input remains available as a fallback.
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Your Progress
+            </h3>
+            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+              {totalCompleted} completed
+            </span>
+          </div>
+          <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs text-slate-700">
+            <span>
+              Lesen:{" "}
+              <strong>
+                {overview?.latest_scaled_scores.lesen !== null &&
+                overview?.latest_scaled_scores.lesen !== undefined
+                  ? `${overview.latest_scaled_scores.lesen}/25`
+                  : "—"}
+              </strong>
+            </span>
+            <span>
+              Hören:{" "}
+              <strong>
+                {overview?.latest_scaled_scores.hoeren !== null &&
+                overview?.latest_scaled_scores.hoeren !== undefined
+                  ? `${overview.latest_scaled_scores.hoeren}/25`
+                  : "—"}
+              </strong>
+            </span>
+            <span>
+              Schreiben:{" "}
+              <strong>
+                {overview?.latest_scaled_scores.schreiben !== null &&
+                overview?.latest_scaled_scores.schreiben !== undefined
+                  ? `${overview.latest_scaled_scores.schreiben}/25`
+                  : "—"}
+              </strong>
+            </span>
+            <span>
+              Sprechen:{" "}
+              <strong>{overview?.completed_counts.sprechen ?? 0} runs</strong>
+            </span>
+          </div>
         </div>
 
-        <div className="mt-4 flex flex-wrap gap-3">
+        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-slate-900">
+              Mistake Bank
+            </h3>
+            <span
+              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                (overview?.unreviewed_mistakes ?? 0) > 0
+                  ? "border-amber-200 bg-amber-50 text-amber-900"
+                  : "border-emerald-200 bg-emerald-50 text-emerald-900"
+              }`}
+            >
+              {overview?.unreviewed_mistakes ?? 0} saved
+            </span>
+          </div>
+          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+            Incorrect answers and missed writing points are stored automatically
+            for your mistake-bank retry deck in M15.
+          </p>
+        </div>
+      </div>
+
+      {/* Four Skills Cards Grid */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <WrittenModuleCard
+          module="lesen"
+          title="Lesen (Reading · Teile 1–4)"
+          badge="30m · 20 items · /25 pts"
+          description="Newspaper article, notice board, private email, and matching people to ads (A–F or X)."
+          sets={lesenSets}
+          allowUnapproved={allowUnapproved}
+          loading={modulesLoading}
+          loadError={modulesError}
+          onStartAttempt={onStartAttempt}
+        />
+
+        <WrittenModuleCard
+          module="hoeren"
+          title="Hören (Listening · Teile 1–4)"
+          badge="30m · 20 items · /25 pts"
+          description="Announcements (2 plays), dialogue matching a–i (1 play), short dialogues (1 play), and interview (2 plays)."
+          sets={hoerenSets}
+          allowUnapproved={allowUnapproved}
+          loading={modulesLoading}
+          loadError={modulesError}
+          onStartAttempt={onStartAttempt}
+        />
+
+        <WrittenModuleCard
+          module="schreiben"
+          title="Schreiben (Writing · Teile 1–2)"
+          badge="30m · 2 tasks · /25 pts"
+          description="Informal SMS (du, 20–30w) and semi-formal email (Sie, 30–40w) with 3-point checklist & AI feedback."
+          sets={schreibenSets}
+          allowUnapproved={allowUnapproved}
+          loading={modulesLoading}
+          loadError={modulesError}
+          onStartAttempt={onStartAttempt}
+        />
+
+        <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-base font-semibold text-slate-900">
+                Sprechen (Speaking · Partner + Examiner)
+              </h3>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                ~15m · Voice + Transcript
+              </span>
+            </div>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Paired speaking across Intro, Teil 1 (4 cards), Teil 2 (solo
+              topic), and Teil 3 (shared planning).
+            </p>
+            <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+              Chrome or Edge gives live grey speech preview; typed text fallback
+              is always ready inside the room.
+            </div>
+          </div>
+
           <button
             type="button"
             onClick={onStartExam}
-            className="flex-1 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2"
+            className="sp-choice-btn mt-4 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
           >
-            Start mock exam
+            Start Sprechen Exam
           </button>
-          <button
-            type="button"
-            onClick={onOpenHistory}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
-          >
-            Past sessions
-          </button>
-        </div>
+        </article>
       </div>
-
-      <WrittenModuleCard
-        module="lesen"
-        title="Lesen (Reading · Teile 1–4)"
-        badge="30 min exam timer · 20 items (scaled × 1.25 = 25 pts)"
-        description="Newspaper article, notice board, private email, and matching people to ads (A–F or X). Practice estimate only, not an official result."
-        sets={lesenSets}
-        allowUnapproved={allowUnapproved}
-        loading={modulesLoading}
-        loadError={modulesError}
-        onStartAttempt={onStartAttempt}
-      />
-
-      <WrittenModuleCard
-        module="hoeren"
-        title="Hören (Listening · Teile 1–4)"
-        badge="30 min exam timer · 20 items · strict exam play limits"
-        description="Short announcements (2 plays), dialogue matching a–i (1 play), short conversations (1 play), and radio interview richtig/falsch (2 plays)."
-        sets={hoerenSets}
-        allowUnapproved={allowUnapproved}
-        loading={modulesLoading}
-        loadError={modulesError}
-        onStartAttempt={onStartAttempt}
-      />
-
-      <WrittenModuleCard
-        module="schreiben"
-        title="Schreiben (Writing · Teile 1–2)"
-        badge="30 min exam timer · SMS (20–30w) & Email (30–40w)"
-        description="Informal SMS (du) and semi-formal email (Sie) with 3 content points each, live word counter, deterministic register checks, and AI feedback."
-        sets={schreibenSets}
-        allowUnapproved={allowUnapproved}
-        loading={modulesLoading}
-        loadError={modulesError}
-        onStartAttempt={onStartAttempt}
-      />
     </section>
   );
 }

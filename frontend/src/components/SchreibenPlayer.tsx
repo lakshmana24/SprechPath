@@ -5,6 +5,7 @@ import type {
   SchreibenPublicPayload,
   SchreibenTaskEvaluation,
 } from "../lib/ws";
+import { AnimatedCounter, ProgressBar } from "./ui/MotionPrimitives";
 
 interface SchreibenPlayerProps {
   initialAttempt: AttemptStateResponse;
@@ -373,8 +374,12 @@ export function SchreibenPlayer({
     ? activeWords >= activeTask.word_min && activeWords <= activeTask.word_max
     : false;
 
+  const completedTasks = tasks.filter(
+    (t) => countWords(answers[t.id] ?? "") > 0,
+  ).length;
+
   return (
-    <section className="mt-6 space-y-5" aria-label="Schreiben writing player">
+    <section className="sp-enter mt-6 space-y-5" aria-label="Schreiben writing player">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
@@ -392,7 +397,7 @@ export function SchreibenPlayer({
           <span
             className={`rounded-full px-3 py-1 font-mono ${
               initialAttempt.mode !== "practice" && secondsClock <= 300
-                ? "bg-amber-600 text-white"
+                ? "sp-timer-urgent bg-amber-600 text-white"
                 : "bg-slate-800 text-slate-100"
             }`}
           >
@@ -414,6 +419,14 @@ export function SchreibenPlayer({
         </div>
       </div>
 
+      {!result && (
+        <ProgressBar
+          value={completedTasks}
+          max={tasks.length}
+          label="Schreiben Tasks Drafted"
+        />
+      )}
+
       {result && (
         <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
@@ -425,10 +438,19 @@ export function SchreibenPlayer({
             </div>
             <div className="text-right">
               <p className="text-2xl font-bold text-slate-900">
-                {result.scaled_score} / {result.max_scaled}
+                <AnimatedCounter
+                  value={result.scaled_score}
+                  decimals={result.scaled_score % 1 === 0 ? 0 : 2}
+                  suffix={` / ${result.max_scaled}`}
+                />
               </p>
               <p className="text-xs text-slate-600">
-                Raw: {result.raw_score} / {result.max_raw} (×1.25 scale)
+                Raw:{" "}
+                <AnimatedCounter
+                  value={result.raw_score}
+                  decimals={result.raw_score % 1 === 0 ? 0 : 2}
+                  suffix={` / ${result.max_raw} (×1.25 scale)`}
+                />
               </p>
             </div>
           </div>

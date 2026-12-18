@@ -278,8 +278,8 @@ export function App() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-4 py-8 sm:px-6">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-center px-3 py-6 sm:px-6 sm:py-8">
+      <section className="sp-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">

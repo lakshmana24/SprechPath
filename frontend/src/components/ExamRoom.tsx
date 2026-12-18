@@ -18,6 +18,7 @@ import {
 } from "../lib/ws";
 import { Cards } from "./Cards";
 import { Transcript } from "./Transcript";
+import { BotAvatar, MicWaveform, ProgressBar } from "./ui/MotionPrimitives";
 
 interface ExamRoomProps {
   onExitLobby: () => void;
@@ -118,6 +119,7 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
   );
   const [lastLatencyMs, setLastLatencyMs] = useState<number | null>(null);
   const [micReady, setMicReady] = useState(false);
+  const [micLevels, setMicLevels] = useState<number[]>([]);
   const [micError, setMicError] = useState<string | null>(null);
   const [micRetryKey, setMicRetryKey] = useState(0);
   const [reconnectKey, setReconnectKey] = useState(0);
@@ -324,6 +326,11 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
               setUserSpeaking(false);
             }
           },
+          onAudioLevels: (levels) => {
+            if (!cancelled) {
+              setMicLevels(levels);
+            }
+          },
         });
         if (!cancelled) {
           setMicReady(true);
@@ -467,6 +474,26 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
     !ttsFallbackNotice;
 
   const micMeta = MIC_STATE_META[micUiState];
+  const examStepIndex =
+    part === "INTRO"
+      ? 1
+      : part === "TEIL1"
+        ? 2
+        : part === "TEIL2"
+          ? 3
+          : part === "TEIL3"
+            ? 4
+            : part === "FINISHED" || part === "REPORT"
+              ? 4
+              : 0;
+  const botAvatarState: "listening" | "thinking" | "speaking" | "idle" =
+    botSpeaking
+      ? "speaking"
+      : waitingBot
+        ? "thinking"
+        : isFinished || part === "LOBBY"
+          ? "idle"
+          : "listening";
 
   return (
     <section className="mt-6 space-y-5" aria-label="Exam room">
@@ -587,11 +614,42 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <Cards part={part} card={card} talkShare={talkShare} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <BotAvatar
+          state={botAvatarState}
+          speakerLabel={
+            voiceInfo
+              ? `${voiceInfo.examiner.name} & ${voiceInfo.partner.name}`
+              : "Examiner & Partner"
+          }
+        />
+        <div className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
+          <ProgressBar
+            value={examStepIndex}
+            max={4}
+            label="Speaking Exam Progress"
+          />
+          <MicWaveform
+            levels={micLevels}
+            active={
+              micReady &&
+              !micMuted &&
+              !waitingBot &&
+              !botSpeaking &&
+              !isFinished
+            }
+            label={
+              micUiState === "speaking" ? "Live mic input" : micMeta.label
+            }
+          />
         </div>
-        <div className="lg:col-span-6">
+      </div>
+
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-6">
+          <Cards key={part} part={part} card={card} talkShare={talkShare} />
+        </div>
+        <div className="min-w-0 lg:col-span-6">
           <Transcript
             entries={entries}
             interimText={interimText}

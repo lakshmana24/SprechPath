@@ -325,3 +325,64 @@ def get_session_report_for_user(
                 for turn in turns
             ],
         }
+
+
+def get_user_overview(
+    session_factory: sessionmaker[Session], *, display_name: str
+) -> dict[str, object]:
+    """Return lightweight per-skill attempt counts, speaking sessions, and mistake counts."""
+    with session_factory() as db:
+        speaking_completed = (
+            db.execute(
+                select(ExamSessionRow.id).where(
+                    ExamSessionRow.display_name == display_name,
+                    ExamSessionRow.status == "completed",
+                )
+            )
+            .scalars()
+            .all()
+        )
+        attempts = (
+            db.execute(
+                select(AttemptRow)
+                .where(
+                    AttemptRow.user_display_name == display_name,
+                    AttemptRow.status == "submitted",
+                )
+                .order_by(desc(AttemptRow.finished_at))
+            )
+            .scalars()
+            .all()
+        )
+        unreviewed_mistakes = (
+            db.execute(
+                select(MistakeRow.id).where(
+                    MistakeRow.user_display_name == display_name,
+                    MistakeRow.reviewed_at.is_(None),
+                )
+            )
+            .scalars()
+            .all()
+        )
+
+    latest_scores: dict[str, float | None] = {
+        "lesen": None,
+        "hoeren": None,
+        "schreiben": None,
+    }
+    counts: dict[str, int] = {
+        "lesen": 0,
+        "hoeren": 0,
+        "schreiben": 0,
+        "sprechen": len(speaking_completed),
+    }
+    for row in attempts:
+        counts[row.module] = counts.get(row.module, 0) + 1
+        if row.module in latest_scores and latest_scores[row.module] is None:
+            latest_scores[row.module] = row.scaled_score
+
+    return {
+        "completed_counts": counts,
+        "latest_scaled_scores": latest_scores,
+        "unreviewed_mistakes": len(unreviewed_mistakes),
+    }

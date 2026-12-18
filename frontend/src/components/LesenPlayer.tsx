@@ -5,6 +5,7 @@ import type {
   LesenPublicPayload,
   LesenPublicTeil,
 } from "../lib/ws";
+import { AnimatedCounter, ProgressBar } from "./ui/MotionPrimitives";
 
 interface LesenPlayerProps {
   initialAttempt: AttemptStateResponse;
@@ -248,7 +249,11 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
               Raw Score
             </p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
-              {result.raw_score} / {result.max_raw}
+              <AnimatedCounter
+                value={result.raw_score}
+                decimals={0}
+                suffix={` / ${result.max_raw}`}
+              />
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -256,7 +261,11 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
               Scaled Module Score (×1.25)
             </p>
             <p className="mt-1 text-2xl font-bold text-slate-900">
-              {result.scaled_score} / {result.max_scaled}
+              <AnimatedCounter
+                value={result.scaled_score}
+                decimals={result.scaled_score % 1 === 0 ? 0 : 2}
+                suffix={` / ${result.max_scaled}`}
+              />
             </p>
           </div>
         </div>
@@ -325,7 +334,7 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
   }
 
   return (
-    <section aria-label="Lesen player" className="mt-6 space-y-5">
+    <section aria-label="Lesen player" className="sp-enter mt-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
@@ -340,7 +349,13 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
           <span className="rounded-full bg-slate-800 px-3 py-1 font-medium text-slate-100">
             Answered: {answeredTotal}/{totalItems}
           </span>
-          <span className="rounded-full bg-slate-800 px-3 py-1 font-mono text-slate-100">
+          <span
+            className={`rounded-full px-3 py-1 font-mono ${
+              initialAttempt.mode !== "practice" && secondsClock <= 300
+                ? "sp-timer-urgent bg-amber-600 text-white"
+                : "bg-slate-800 text-slate-100"
+            }`}
+          >
             {initialAttempt.mode === "practice"
               ? `Time: ${formatClock(secondsClock)}`
               : `Left: ${formatClock(secondsClock)}`}
@@ -356,6 +371,12 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
           </span>
         </div>
       </div>
+
+      <ProgressBar
+        value={answeredTotal}
+        max={totalItems}
+        label="Lesen Progress"
+      />
 
       <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Lesen parts">
         {teile.map((t, index) => {

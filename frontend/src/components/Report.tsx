@@ -1,4 +1,5 @@
 import type { ExamReportData, StoredTurnItem } from "../lib/ws";
+import { AnimatedCounter } from "./ui/MotionPrimitives";
 
 interface ReportProps {
   report: ExamReportData;
@@ -22,7 +23,7 @@ export function Report({
   return (
     <section
       aria-labelledby="report-heading"
-      className="mt-6 space-y-5"
+      className="sp-enter mt-6 space-y-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -75,9 +76,11 @@ export function Report({
             Task fulfilment
           </p>
           <p className="mt-1 text-2xl font-bold text-slate-900">
-            {report.task_fulfilment.score !== null
-              ? `${report.task_fulfilment.score} / 5`
-              : "N/A"}
+            {report.task_fulfilment.score !== null ? (
+              <AnimatedCounter value={report.task_fulfilment.score} suffix=" / 5" />
+            ) : (
+              "N/A"
+            )}
           </p>
           <p className="mt-2 text-sm text-slate-700">
             {report.task_fulfilment.reason}
@@ -98,9 +101,11 @@ export function Report({
             Language
           </p>
           <p className="mt-1 text-2xl font-bold text-slate-900">
-            {report.language.score !== null
-              ? `${report.language.score} / 5`
-              : "N/A"}
+            {report.language.score !== null ? (
+              <AnimatedCounter value={report.language.score} suffix=" / 5" />
+            ) : (
+              "N/A"
+            )}
           </p>
           <p className="mt-2 text-sm text-slate-700">{report.language.reason}</p>
           {report.language.examples.length > 0 && (

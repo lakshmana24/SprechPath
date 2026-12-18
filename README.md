@@ -20,6 +20,7 @@ Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner,
 - **M11 (Piper infrastructure and voices):** Isolated `PIPER_PYTHON` worker (`piper_worker.py`), async `PiperTTSProvider` with SHA-256 WAV cache + `AUDIO_CACHE_MAX_MB` cleanup, cookie-authenticated `/api/audio/{filename}` route with strict hex validation, voice pool (`voices.json` + `voices.py`), `app.tools.voices audition` CLI, migration `0003` (`voice_seed` + `voice_assignment_json` on `sessions`), distinct random Examiner/Partner voices + gender-aligned prompts, and `BotSpeaker` audio playback with seamless browser `speechSynthesis` fallback.
 - **M12 (Hören module):** Three generated Hören sets (`set1`, `set2`, `set3`) exported for review in `exports/hoeren_set*_review.md`, Alembic migration `0004` (`play_counts_json` on `attempts`), pure-Python PCM WAV stitching + resampling (`hoeren_audio.py`, no `ffmpeg`), `app.tools.content render-audio` CLI, server-enforced `GET /api/attempts/{id}/audio/{item_id}` play limits, deterministic Hören scoring (`score_hoeren`), and `HoerenPlayer` with plays-left badges and `HOEREN_PAUSE_BEFORE_REPEAT_MS` repeat countdowns.
 - **M13 (Schreiben module):** Three generated Schreiben sets (`set1`, `set2`, `set3`) exported to `exports/schreiben_set*_review.md`, Alembic migration `0005` (`evaluations_json` on `attempts`), deterministic pre-checks (word range / `<50%` Grade-E zeroing, greeting/closing, `du` vs `Sie`), prompt-injection-guarded strict-JSON LLM evaluation (`schreiben.py`), `POST /api/schreiben/{id}/evaluate` & `/submit` (`10 + 10 = 20` raw × `1.25` = `25`), and `SchreibenPlayer` (3-point checklist, live word counter, disabled spellcheck/autocorrect in Exam mode, bilingual DE/EN corrections).
+- **M14 (UI & animation pass):** CSS-first light/dark themes (`prefers-color-scheme`), `@media (prefers-reduced-motion: reduce)` fallbacks, 44px minimum touch targets, home hub (`Full Mock` preview, `Progress` + `Mistake Bank` live counts via `GET /api/overview`, 4-skill cards), `Cards` 3D flip hints, `ExamRoom` animated `BotAvatar` + live Web Audio `AnalyserNode` `MicWaveform`, `HoerenPlayer` custom play button with SVG progress ring + plays-left dots + waveform bars, urgent pulsing timers, progress bars, and `AnimatedCounter` score count-up.
 
 ## Known Deviations from Official Goethe-Zertifikat A2
 
@@ -167,6 +168,18 @@ Run this checklist after pulling and configuring `.env` on your personal laptop:
    - Press **F5 / Refresh** on `#report=<id>` -> confirm the report reloads from SQLite. Click **Past sessions** -> reopen the report from History.
    - Optional resilience check: stop `uvicorn` mid-exam -> confirm `ExamRoom` shows the disconnect banner with **Reconnect & start new exam**; start `uvicorn` again and click reconnect.
 
+## Visual & Reduced-Motion Check List (M14)
+
+Run these quick browser checks in Chrome or Edge at desktop (`1280×800`) and mobile (`375×812`) viewports:
+
+1. **Home hub & mobile layout:** Confirm 4 skill cards (`Lesen`, `Hören`, `Schreiben`, `Sprechen`), the `Full A2 Mock Exam (M15)` card, `Your Progress`, and `Mistake Bank` render without horizontal scrollbars (`scrollWidth <= innerWidth`) and every button/select/tab is easy to tap (`>= 44 px` height).
+2. **Dark / light system theme:** Toggle OS or DevTools `Emulate CSS prefers-color-scheme: dark` -> confirm surfaces switch smoothly to dark slate with crisp text contrast across Login, Lobby, ExamRoom, players, and Report.
+3. **Interactive animations:**
+   - **Sprechen:** Watch `BotAvatar` transition (`Thinking...` -> `Speaking` -> `Listening`), watch live `MicWaveform` bars move when speaking into the microphone, and click/Enter a Teil 1 or Teil 2 card to test the 3D card flip hint.
+   - **Hören:** Click the custom circular Play button -> verify the SVG progress ring fills during playback, waveform bars animate, and the `"plays left"` dots step down accurately.
+   - **Results & Progress:** Answer questions to watch the progress bar fill, and submit a Practice module to watch `AnimatedCounter` count up the score.
+4. **Reduced motion (`prefers-reduced-motion`):** Open Chrome DevTools → `Rendering` → set `Emulate CSS media feature prefers-reduced-motion: reduce`. Confirm pulses, waveform animations, flip transitions, and score count-up animations are disabled while all functionality, focus outlines, and final numbers remain clear.
+
 ## Verification notes (`VERIFY:`)
 
 - `VERIFY:` Python 3.12 exact environment compatibility (M0–M8 verified on Python 3.14.7).
@@ -179,3 +192,4 @@ Run this checklist after pulling and configuring `.env` on your personal laptop:
 - `VERIFY:` Review and approve `exports/hoeren_set1_review.md`–`set3_review.md` (including `hoeren_set1_t2_3` and `hoeren_set3` flagged items), optionally pre-warm audio with `python -m app.tools.content render-audio set1`, and complete a live browser Hören Exam-mode run confirming 2nd-play refusal on `Teil 2`/`Teil 3` and the 4s pause before repeat on `Teil 1`/`Teil 4`.
 - `VERIFY:` Confirm the exact 4-criterion wording/layout inside Goethe's official `Goethe-Zertifikat A2 Modellsatz` PDF examiner sheet (`goethe.de` sources confirm `10` raw points Teil 1 + `10` raw points Teil 2 = `20` raw × `1.25` = `25`, split between *Aufgabenerfüllung* and *Sprache*, plus Grade-E `0`-point `<50%` length rule; SprechPath subdivides into *Aufgabenerfüllung*, *Kohärenz*, *Wortschatz*, and *Strukturen* at `2.5` pts each).
 - `VERIFY:` Review and approve `exports/schreiben_set1_review.md`–`set3_review.md`, then submit one strong and one weak Schreiben text in the live browser against Groq LLM to inspect live bilingual DE/EN corrections and scores.
+- `VERIFY:` Manual walkthrough of the M14 Visual & Reduced-Motion Check List above across mobile (`375px`), dark theme, `BotAvatar` + live `MicWaveform`, Hören progress ring, and `prefers-reduced-motion: reduce`.

@@ -212,3 +212,37 @@ def test_filter_spoken_mistakes_drops_stt_punctuation_and_spacing_artifacts() ->
     filtered = filter_spoken_mistakes(items)
     assert len(filtered) == 1
     assert filtered[0].mistake == "ich bin gehen"
+
+
+def test_overview_endpoint_returns_user_scoped_counts(tmp_path: Path) -> None:
+    """GET /api/overview requires authentication and scopes counts to current user."""
+    cfg = Settings(
+        app_env="test",
+        secret_key="overview-secret",
+        invite_codes=["code1"],
+        database_url=f"sqlite:///{(tmp_path / 'overview.db').as_posix()}",
+    )
+    app = create_app(cfg)
+    client = TestClient(app)
+
+    assert client.get("/api/overview").status_code == 401
+
+    assert (
+        client.post(
+            "/api/login", json={"invite_code": "code1", "display_name": "Nina"}
+        ).status_code
+        == 200
+    )
+    sid = create_exam_session(app.state.db_session_factory, display_name="Nina")
+    save_report_and_finish_session(
+        app.state.db_session_factory,
+        session_id=sid,
+        report_json="{}",
+        status="completed",
+    )
+
+    resp = client.get("/api/overview")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["completed_counts"]["sprechen"] == 1
+    assert data["unreviewed_mistakes"] == 0

@@ -5,6 +5,7 @@ import type {
   HoerenIconOption,
   HoerenPublicPayload,
 } from "../lib/ws";
+import { AnimatedCounter, ProgressBar } from "./ui/MotionPrimitives";
 
 interface HoerenPlayerProps {
   initialAttempt: AttemptStateResponse;
@@ -54,6 +55,7 @@ export function HoerenPlayer({
   );
   const [loadingClipId, setLoadingClipId] = useState<string | null>(null);
   const [playingClipId, setPlayingClipId] = useState<string | null>(null);
+  const [playbackPct, setPlaybackPct] = useState(0);
   const [repeatWait, setRepeatWait] = useState<{
     clipId: string;
     secondsLeft: number;
@@ -101,6 +103,7 @@ export function HoerenPlayer({
     if (activeAudioRef.current) {
       const audio = activeAudioRef.current;
       activeAudioRef.current = null;
+      audio.ontimeupdate = null;
       audio.onended = null;
       audio.onerror = null;
       try {
@@ -119,6 +122,7 @@ export function HoerenPlayer({
       window.speechSynthesis.cancel();
     }
     setPlayingClipId(null);
+    setPlaybackPct(0);
   }, []);
 
   useEffect(() => {
@@ -363,6 +367,15 @@ export function HoerenPlayer({
       activeAudioRef.current = audio;
       setPlayCounts((prev) => ({ ...prev, [clipId]: nextUsed }));
       setPlayingClipId(clipId);
+      setPlaybackPct(0);
+
+      audio.ontimeupdate = () => {
+        if (audio.duration && Number.isFinite(audio.duration)) {
+          setPlaybackPct(
+            Math.min(100, Math.round((audio.currentTime / audio.duration) * 100)),
+          );
+        }
+      };
 
       audio.onended = () => {
         if (activeAudioRef.current === audio) {
@@ -373,6 +386,7 @@ export function HoerenPlayer({
           activeBlobUrlRef.current = null;
         }
         setPlayingClipId(null);
+        setPlaybackPct(0);
         maybeScheduleRepeat(clipId, nextUsed);
       };
       audio.onerror = () => {
@@ -398,10 +412,13 @@ export function HoerenPlayer({
     const isPlaying = playingClipId === clipId;
     const isLoading = loadingClipId === clipId;
     const exhausted = remaining !== null && remaining <= 0;
+    const ringCircumference = 81.68;
+    const ringPct = isPlaying ? playbackPct : 0;
+    const ringOffset = ringCircumference * (1 - ringPct / 100);
 
     return (
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
-        <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+        <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
             disabled={isLoading || (!isPlaying && exhausted) || Boolean(result)}
@@ -412,37 +429,98 @@ export function HoerenPlayer({
                 void playClip(clipId);
               }
             }}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:cursor-not-allowed disabled:opacity-50 ${
+            aria-label={
+              isPlaying
+                ? `Stop ${label}`
+                : used > 0 && remaining !== 0
+                  ? `Play again (${label})`
+                  : `Play ${label}`
+            }
+            className={`sp-choice-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
               isPlaying
                 ? "bg-rose-700 text-white hover:bg-rose-600"
                 : "bg-slate-900 text-white hover:bg-slate-800"
             }`}
           >
-            {isLoading
-              ? "Loading audio..."
-              : isPlaying
-                ? "Stop audio"
-                : used > 0 && remaining !== 0
-                  ? `Play again (${label})`
-                  : `Play ${label}`}
+            <svg
+              viewBox="0 0 32 32"
+              className="h-7 w-7 shrink-0"
+              aria-hidden="true"
+            >
+              <circle
+                cx="16"
+                cy="16"
+                r="13"
+                fill="none"
+                stroke="currentColor"
+                strokeOpacity="0.25"
+                strokeWidth="2.5"
+              />
+              <circle
+                cx="16"
+                cy="16"
+                r="13"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeDasharray={ringCircumference}
+                strokeDashoffset={ringOffset}
+                strokeLinecap="round"
+                transform="rotate(-90 16 16)"
+              />
+              {isPlaying ? (
+                <rect x="12" y="12" width="8" height="8" rx="1" fill="currentColor" />
+              ) : (
+                <polygon points="13,11 22,16 13,21" fill="currentColor" />
+              )}
+            </svg>
+            <span>
+              {isLoading
+                ? "Loading..."
+                : isPlaying
+                  ? "Stop audio"
+                  : used > 0 && remaining !== 0
+                    ? `Play again (${label})`
+                    : `Play ${label}`}
+            </span>
           </button>
 
+          <div
+            className="flex h-6 items-end gap-1 px-1"
+            aria-hidden="true"
+            title={isPlaying ? "Audio playing" : "Audio idle"}
+          >
+            {[0, 120, 240, 80, 180, 300].map((delayMs, idx) => (
+              <span
+                key={idx}
+                className={`w-1 rounded-full ${
+                  isPlaying
+                    ? "sp-wave-bar-auto h-5 bg-sky-600"
+                    : "h-1.5 bg-slate-300"
+                }`}
+                style={
+                  isPlaying ? { animationDelay: `${delayMs}ms` } : undefined
+                }
+              />
+            ))}
+          </div>
+
           {repeatWait?.clipId === clipId && (
-            <div className="flex items-center gap-2 text-xs text-sky-900">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-sky-900">
               <span>
                 Pause before repeat: <strong>{repeatWait.secondsLeft}s</strong>
               </span>
               <button
                 type="button"
                 onClick={() => void playClip(clipId)}
-                className="rounded border border-sky-300 bg-white px-2 py-0.5 font-medium text-sky-900 hover:bg-sky-100"
+                className="rounded border border-sky-300 bg-white px-2.5 py-1 font-medium text-sky-900 hover:bg-sky-100"
               >
                 Play now
               </button>
               <button
                 type="button"
                 onClick={stopAudioPlayback}
-                className="rounded border border-slate-300 bg-white px-2 py-0.5 font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100"
               >
                 Cancel
               </button>
@@ -450,19 +528,38 @@ export function HoerenPlayer({
           )}
         </div>
 
-        <span
-          className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-            exhausted
-              ? "border-slate-300 bg-slate-200 text-slate-600"
-              : remaining === 1
-                ? "border-amber-300 bg-amber-50 text-amber-900"
-                : "border-emerald-300 bg-emerald-50 text-emerald-900"
-          }`}
-        >
-          {remaining === null
-            ? `Practice · played ${used}×`
-            : `${remaining} of ${maxPlays} play(s) left`}
-        </span>
+        <div className="flex items-center gap-2">
+          {maxPlays !== null && (
+            <span className="flex items-center gap-1" aria-hidden="true">
+              {Array.from({ length: maxPlays }, (_, idx) => {
+                const dotRemaining = idx < (remaining ?? 0);
+                return (
+                  <span
+                    key={idx}
+                    className={`h-2.5 w-2.5 rounded-full border ${
+                      dotRemaining
+                        ? "border-emerald-600 bg-emerald-500"
+                        : "border-slate-400 bg-transparent"
+                    }`}
+                  />
+                );
+              })}
+            </span>
+          )}
+          <span
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+              exhausted
+                ? "border-slate-300 bg-slate-200 text-slate-600"
+                : remaining === 1
+                  ? "border-amber-300 bg-amber-50 text-amber-900"
+                  : "border-emerald-300 bg-emerald-50 text-emerald-900"
+            }`}
+          >
+            {remaining === null
+              ? `Practice · played ${used}×`
+              : `${remaining} of ${maxPlays} play(s) left`}
+          </span>
+        </div>
       </div>
     );
   }
@@ -492,7 +589,7 @@ export function HoerenPlayer({
   }
 
   return (
-    <section className="mt-6 space-y-5" aria-label="Hören practice player">
+    <section className="sp-enter mt-6 space-y-5" aria-label="Hören practice player">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
@@ -511,7 +608,7 @@ export function HoerenPlayer({
           <span
             className={`rounded-full px-3 py-1 font-mono ${
               initialAttempt.mode !== "practice" && secondsClock <= 300
-                ? "bg-amber-600 text-white"
+                ? "sp-timer-urgent bg-amber-600 text-white"
                 : "bg-slate-800 text-slate-100"
             }`}
           >
@@ -532,6 +629,14 @@ export function HoerenPlayer({
           )}
         </div>
       </div>
+
+      {!result && (
+        <ProgressBar
+          value={answeredCount}
+          max={totalItems}
+          label="Hören Progress"
+        />
+      )}
 
       <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-sky-900">
         <strong>Format note:</strong> Official Goethe-Zertifikat A2 Hören Teil 2
@@ -566,10 +671,19 @@ export function HoerenPlayer({
             </div>
             <div className="text-right">
               <p className="text-2xl font-bold text-slate-900">
-                {result.scaled_score} / {result.max_scaled}
+                <AnimatedCounter
+                  value={result.scaled_score}
+                  decimals={result.scaled_score % 1 === 0 ? 0 : 2}
+                  suffix={` / ${result.max_scaled}`}
+                />
               </p>
               <p className="text-xs text-slate-600">
-                Raw: {result.raw_score} / {result.max_raw} (×1.25 scale)
+                Raw:{" "}
+                <AnimatedCounter
+                  value={result.raw_score}
+                  decimals={0}
+                  suffix={` / ${result.max_raw} (×1.25 scale)`}
+                />
               </p>
             </div>
           </div>

@@ -52,6 +52,7 @@ from app.db import (
     create_exam_session,
     create_session_factory,
     get_session_report_for_user,
+    get_user_overview,
     init_db,
     list_user_sessions,
     mark_session_ended,
@@ -868,6 +869,17 @@ def create_app(
             audio_path,
             media_type="audio/wav",
             headers={"Cache-Control": "private, max-age=3600"},
+        )
+
+    @application.get("/api/overview")
+    async def get_overview_route(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return lightweight skill progress & mistake count summary for the home hub."""
+        db_factory = request.app.state.db_session_factory
+        return await asyncio.to_thread(
+            get_user_overview, db_factory, display_name=user.display_name
         )
 
     @application.get("/api/sessions")
