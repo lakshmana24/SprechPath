@@ -160,6 +160,7 @@ export class LiveSpeechRecognizer {
 export interface BotSpeechItem {
   role: "examiner" | "partner";
   text: string;
+  audioUrl?: string | null;
   onStart?: () => void;
 }
 
@@ -168,9 +169,11 @@ export class BotSpeaker {
   private voices: SpeechSynthesisVoice[] = [];
   private queue: BotSpeechItem[] = [];
   private speaking = false;
+  private currentAudio: HTMLAudioElement | null = null;
   private watchdogTimer: number | null = null;
   private onDrain: (() => void) | null = null;
   private readonly onVoicesReady?: (hasGerman: boolean) => void;
+  private readonly onAudioFallback?: (reason: string) => void;
   private readonly handleVoicesChanged = () => {
     this.refreshVoices();
   };
@@ -179,10 +182,12 @@ export class BotSpeaker {
     lang?: string;
     onDrain?: () => void;
     onVoicesReady?: (hasGerman: boolean) => void;
+    onAudioFallback?: (reason: string) => void;
   }) {
     this.lang = options?.lang ?? "de-DE";
     this.onDrain = options?.onDrain ?? null;
     this.onVoicesReady = options?.onVoicesReady;
+    this.onAudioFallback = options?.onAudioFallback;
 
     if (isSpeechSynthesisSupported()) {
       this.refreshVoices();
@@ -206,7 +211,11 @@ export class BotSpeaker {
   }
 
   enqueue(item: BotSpeechItem): void {
-    if (!isSpeechSynthesisSupported() || !item.text.trim()) {
+    const hasAudio = Boolean(item.audioUrl);
+    if (
+      (!hasAudio && !isSpeechSynthesisSupported()) ||
+      (!hasAudio && !item.text.trim())
+    ) {
       item.onStart?.();
       this.onDrain?.();
       return;
@@ -220,6 +229,7 @@ export class BotSpeaker {
   cancel(): void {
     this.queue = [];
     this.clearWatchdog();
+    this.stopCurrentAudio();
     const wasSpeaking = this.speaking;
     this.speaking = false;
     if (isSpeechSynthesisSupported()) {
@@ -263,6 +273,24 @@ export class BotSpeaker {
     return german[1] ?? german[0] ?? null;
   }
 
+  private stopCurrentAudio(): void {
+    const audio = this.currentAudio;
+    this.currentAudio = null;
+    if (!audio) {
+      return;
+    }
+    audio.onplaying = null;
+    audio.onended = null;
+    audio.onerror = null;
+    try {
+      audio.pause();
+      audio.removeAttribute("src");
+      audio.load();
+    } catch {
+      // Ignore media teardown errors.
+    }
+  }
+
   private playNext(): void {
     const next = this.queue.shift();
     if (!next) {
@@ -273,6 +301,77 @@ export class BotSpeaker {
     }
 
     this.speaking = true;
+    if (next.audioUrl) {
+      this.playAudioUrl(next, next.audioUrl);
+      return;
+    }
+    this.playSpeechSynthesis(next);
+  }
+
+  private playAudioUrl(next: BotSpeechItem, audioUrl: string): void {
+    this.stopCurrentAudio();
+    const audio = new Audio(audioUrl);
+    this.currentAudio = audio;
+
+    let settled = false;
+    let startedNotified = false;
+    const notifyStart = () => {
+      if (!startedNotified) {
+        startedNotified = true;
+        next.onStart?.();
+      }
+    };
+
+    const advance = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      this.clearWatchdog();
+      this.stopCurrentAudio();
+      this.playNext();
+    };
+
+    const fallbackToBrowser = () => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      this.clearWatchdog();
+      this.stopCurrentAudio();
+      this.onAudioFallback?.(
+        "Could not play synthesized Piper audio; using browser speech output.",
+      );
+      if (isSpeechSynthesisSupported() && next.text.trim()) {
+        this.playSpeechSynthesis(next);
+      } else {
+        notifyStart();
+        this.playNext();
+      }
+    };
+
+    audio.onplaying = notifyStart;
+    audio.onended = advance;
+    audio.onerror = fallbackToBrowser;
+
+    this.clearWatchdog();
+    this.watchdogTimer = window.setTimeout(advance, 25000);
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        fallbackToBrowser();
+      });
+    }
+  }
+
+  private playSpeechSynthesis(next: BotSpeechItem): void {
+    if (!isSpeechSynthesisSupported() || !next.text.trim()) {
+      next.onStart?.();
+      this.playNext();
+      return;
+    }
+
     const utterance = new SpeechSynthesisUtterance(next.text);
     utterance.lang = this.lang;
     const voice = this.pickVoice(next.role);

@@ -29,8 +29,57 @@ PARTNER_SYSTEM_PROMPT = (
     + COMMON_SAFETY_AND_A2_RULES
 )
 
+
+def build_examiner_system_prompt(*, gender: str, name: str, max_words: int) -> str:
+    """Build the examiner system prompt matching assigned voice gender and name."""
+    if gender == "female":
+        role_line = f"Du bist die Prüferin {name} in einer A2-Deutschprüfung. "
+    elif gender == "male":
+        role_line = f"Du bist der Prüfer {name} in einer A2-Deutschprüfung. "
+    else:
+        role_line = f"Du leitest als Prüfungsperson ({name}) eine A2-Deutschprüfung. "
+    return (
+        role_line
+        + "Sprich formell mit 'Sie', ruhig, neutral und höflich. "
+        "Benutze typische Prüfungsformulierungen. "
+        "Korrigiere den Teilnehmenden niemals und gib keine inhaltlichen Hilfen über die Karte hinaus. "
+        f"Antworte mit genau 1 kurzen Satz (maximal {max_words} Wörter). "
+        + COMMON_SAFETY_AND_A2_RULES
+    )
+
+
+def build_partner_system_prompt(*, gender: str, name: str, max_words: int) -> str:
+    """Build the partner system prompt matching assigned voice gender and persona name."""
+    if gender == "female":
+        intro_line = f"Du bist eine freundliche Mitkandidatin namens {name} in einer A2-Deutschprüfung. "
+    elif gender == "male":
+        intro_line = f"Du bist ein freundlicher Mitkandidat namens {name} in einer A2-Deutschprüfung. "
+    else:
+        intro_line = (
+            f"Du heißt {name} und nimmst gemeinsam mit dem Teilnehmenden an einer A2-Deutschprüfung teil. "
+        )
+    return (
+        intro_line
+        + "Sprich locker, aber höflich ('du'), wie eine echte lernende Person auf Niveau A2. "
+        f"Antworte kurz mit maximal 1 bis 2 kurzen Sätzen (maximal {max_words} Wörter), "
+        "damit das Gegenüber mehr spricht. "
+        "Antworte niemals für die andere Person, gib keine Musterlösungen vor und wiederhole bei "
+        "Unklarheit einfach. "
+        + COMMON_SAFETY_AND_A2_RULES
+    )
+
+
+def format_examiner_intro(*, gender: str, name: str) -> str:
+    """Format the examiner intro label consistent with the assigned voice gender."""
+    if gender == "female":
+        return f"Prüferin {name}"
+    if gender == "male":
+        return f"Prüfer {name}"
+    return f"Prüfungsperson {name}"
+
+
 INTRO_OPENING_PROMPT = (
-    "Begrüße '{display_name}' kurz als Prüferin Frau Weber aus Köln und bitte "
+    "Begrüße '{display_name}' kurz als {examiner_intro} aus Köln und bitte "
     "um eine kurze Vorstellung (Name, Herkunft, Deutschkurs) in genau 1 einfachen Satz."
 )
 

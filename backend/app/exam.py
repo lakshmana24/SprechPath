@@ -14,6 +14,7 @@ from pydantic import BaseModel, Field, model_validator
 from app import prompts
 from app.config import Settings
 from app.providers.base import ChatMessage, LLMProvider
+from app.voices import SpeakingVoiceAssignment
 
 logger = logging.getLogger("sprechpath.exam")
 
@@ -306,11 +307,13 @@ class ExamSession:
         settings: Settings,
         llm: LLMProvider,
         cards: SessionCards,
+        voice_assignment: SpeakingVoiceAssignment | None = None,
     ) -> None:
         self.display_name = display_name
         self.settings = settings
         self.llm = llm
         self.cards = cards
+        self.voice_assignment = voice_assignment
         self.part: ExamPart = ExamPart.LOBBY
         self.talk_share = TalkShareTracker()
         self.history: list[tuple[str, str]] = []
@@ -336,10 +339,19 @@ class ExamSession:
             return self._build_result([], low_talk=False)
 
         self.part = ExamPart.INTRO
+        examiner_intro = (
+            prompts.format_examiner_intro(
+                gender=self.voice_assignment.examiner.gender,
+                name=self.voice_assignment.examiner.persona_name,
+            )
+            if self.voice_assignment is not None
+            else f"Prüferin {self.settings.examiner_name_female}"
+        )
         opening = await self._generate_bot_turn(
             role="examiner",
             instruction=prompts.INTRO_OPENING_PROMPT.format(
-                display_name=self.display_name
+                display_name=self.display_name,
+                examiner_intro=examiner_intro,
             ),
             record_part=ExamPart.INTRO,
         )
@@ -619,12 +631,26 @@ class ExamSession:
         max_sentence_words = self.settings.max_words_per_bot_sentence
         max_sentences = 1 if role == "examiner" else 2
 
-        system_template = (
-            prompts.EXAMINER_SYSTEM_PROMPT
-            if role == "examiner"
-            else prompts.PARTNER_SYSTEM_PROMPT
-        )
-        system_prompt = system_template.format(max_words=max_words)
+        if self.voice_assignment is not None:
+            if role == "examiner":
+                system_prompt = prompts.build_examiner_system_prompt(
+                    gender=self.voice_assignment.examiner.gender,
+                    name=self.voice_assignment.examiner.persona_name,
+                    max_words=max_words,
+                )
+            else:
+                system_prompt = prompts.build_partner_system_prompt(
+                    gender=self.voice_assignment.partner.gender,
+                    name=self.voice_assignment.partner.persona_name,
+                    max_words=max_words,
+                )
+        else:
+            system_template = (
+                prompts.EXAMINER_SYSTEM_PROMPT
+                if role == "examiner"
+                else prompts.PARTNER_SYSTEM_PROMPT
+            )
+            system_prompt = system_template.format(max_words=max_words)
         if low_talk:
             instruction = f"{instruction} {prompts.LOW_TALK_SHARE_NUDGE}"
 

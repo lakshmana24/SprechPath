@@ -55,6 +55,8 @@ class ExamSessionRow(Base):
         DateTime(timezone=True), nullable=True
     )
     status: Mapped[str] = mapped_column(String(32), nullable=False)
+    voice_seed: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    voice_assignment_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class TurnRow(Base):
@@ -171,7 +173,11 @@ def init_db(engine: Engine) -> None:
 
 
 def create_exam_session(
-    session_factory: sessionmaker[Session], *, display_name: str
+    session_factory: sessionmaker[Session],
+    *,
+    display_name: str,
+    voice_seed: int | None = None,
+    voice_assignment_json: str | None = None,
 ) -> str:
     """Insert a new in-progress exam session row and return its ID."""
     session_id = str(uuid4())
@@ -182,6 +188,8 @@ def create_exam_session(
             started_at=utc_now(),
             ended_at=None,
             status="in_progress",
+            voice_seed=voice_seed,
+            voice_assignment_json=voice_assignment_json,
         )
         db.add(row)
         db.commit()

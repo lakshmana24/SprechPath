@@ -126,6 +126,18 @@ class Settings(BaseSettings):
     piper_length_scale_hoeren: float = 1.2
     piper_length_scale_speaking: float = 1.1
     piper_timeout_seconds: int = 15
+    partner_names_female: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["Anna", "Lena", "Marie"]
+    )
+    partner_names_male: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["Lukas", "Jonas", "Felix"]
+    )
+    partner_names_neutral: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["Alex", "Kim", "Robin"]
+    )
+    examiner_name_female: str = "Frau Weber"
+    examiner_name_male: str = "Herr Weber"
+    examiner_name_neutral: str = "Weber"
     audio_cache_dir: str = "./audio_cache"
     audio_cache_max_mb: int = 500
     hoeren_pause_between_turns_ms: int = 600
@@ -147,6 +159,9 @@ class Settings(BaseSettings):
         "llm_models",
         "cors_origins",
         "a2_banned_patterns",
+        "partner_names_female",
+        "partner_names_male",
+        "partner_names_neutral",
         mode="before",
     )
     @classmethod

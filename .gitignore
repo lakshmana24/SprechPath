@@ -8,6 +8,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+.venv-piper/
 venv/
 .pytest_cache/
 *.egg-info/

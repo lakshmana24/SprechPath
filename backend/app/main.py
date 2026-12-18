@@ -1,6 +1,7 @@
 """FastAPI application entrypoint and core HTTP/WebSocket endpoints."""
 
 import asyncio
+from contextlib import asynccontextmanager
 import json
 import logging
 import time
@@ -18,6 +19,7 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from app.attempts import (
@@ -27,6 +29,7 @@ from app.attempts import (
     start_attempt,
     submit_attempt,
 )
+from app.audio_cache import is_valid_cache_filename, resolve_cached_audio_path
 from app.auth import (
     LoginRateLimiter,
     SessionUser,
@@ -36,7 +39,7 @@ from app.auth import (
     get_websocket_user,
     verify_invite_code,
 )
-from app.config import Settings, get_settings
+from app.config import Settings, get_settings, resolve_repo_path
 from app.content_bank import ModuleName, list_modules_summary
 from app.db import (
     create_db_engine,
@@ -70,7 +73,13 @@ from app.providers.base import (
     STTProvider,
     TTSProvider,
 )
+from app.providers.tts_piper import PiperTTSProvider
 from app.report import generate_report
+from app.voices import (
+    SpeakingVoiceAssignment,
+    assign_speaking_voices,
+    scan_voice_pool,
+)
 
 
 class LoginRequest(BaseModel):
@@ -124,21 +133,66 @@ async def _send_ws_error(websocket: WebSocket, code: str, message: str) -> None:
     await websocket.send_json({"type": "error", "code": code, "message": message})
 
 
-async def _synthesize_speak_flag(
+async def _synthesize_bot_reply(
     tts: TTSProvider,
     text: str,
     role: str,
     speak: bool,
+    voice_assignment: SpeakingVoiceAssignment | None,
     logger: logging.Logger,
-) -> bool:
+) -> tuple[bool, str | None]:
     if not speak:
-        return False
+        return False, None
+    voice_id = voice_assignment.voice_for_role(role) if voice_assignment else None
     try:
-        tts_res = await tts.synthesize(text, role=role)
-        return bool(tts_res.speak_in_browser)
-    except (NotImplementedError, ProviderError) as exc:
-        logger.warning("TTS unavailable (role=%s): %s", role, exc)
-        return False
+        if isinstance(tts, PiperTTSProvider):
+            if voice_id is None:
+                return True, None
+            tts_res = await tts.synthesize(text, role=role, voice_id=voice_id)
+        else:
+            tts_res = await tts.synthesize(text, role=role)
+        if tts_res.audio_filename:
+            return True, f"/api/audio/{tts_res.audio_filename}"
+        return bool(tts_res.speak_in_browser), None
+    except NotImplementedError as exc:
+        logger.warning("TTS stub unavailable (role=%s): %s", role, exc)
+        return False, None
+    except ProviderError as exc:
+        logger.warning("Piper TTS failed (role=%s); falling back to browser TTS: %s", role, exc)
+        return True, None
+
+
+def _build_voice_info(
+    assignment: SpeakingVoiceAssignment,
+    tts: TTSProvider,
+) -> dict[str, Any]:
+    fallback_reason: str | None = None
+    if isinstance(tts, PiperTTSProvider):
+        if not tts.available:
+            fallback_reason = (
+                tts.unavailable_reason
+                or "Piper TTS unavailable; falling back to browser speechSynthesis."
+            )
+        elif assignment.partner.tts_mode == "browser":
+            fallback_reason = (
+                "Only 1 enabled Piper voice found; partner uses browser speechSynthesis."
+            )
+    return {
+        "seed": assignment.seed,
+        "examiner": {
+            "tts_mode": assignment.examiner.tts_mode,
+            "voice": assignment.examiner.display_name,
+            "name": assignment.examiner.persona_name,
+            "gender": assignment.examiner.gender,
+        },
+        "partner": {
+            "tts_mode": assignment.partner.tts_mode,
+            "voice": assignment.partner.display_name,
+            "name": assignment.partner.persona_name,
+            "gender": assignment.partner.gender,
+        },
+        "fallback_reason": fallback_reason,
+    }
 
 
 async def _send_step_result(
@@ -159,8 +213,13 @@ async def _send_step_result(
         }
     )
     for turn in result.bot_turns:
-        speak_flag = await _synthesize_speak_flag(
-            tts, turn.text, turn.role, turn.speak, logger
+        speak_flag, audio_url = await _synthesize_bot_reply(
+            tts,
+            turn.text,
+            turn.role,
+            turn.speak,
+            session.voice_assignment,
+            logger,
         )
         await websocket.send_json(
             {
@@ -168,6 +227,7 @@ async def _send_step_result(
                 "role": turn.role,
                 "text": turn.text,
                 "speak": speak_flag,
+                "audio_url": audio_url,
             }
         )
 
@@ -364,7 +424,18 @@ def create_app(
             "Default SECRET_KEY is active outside dev/test; set a strong key in .env"
         )
 
-    application = FastAPI(title="SprechPath API", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(app_instance: FastAPI):
+        active_tts = app_instance.state.tts_provider
+        if isinstance(active_tts, PiperTTSProvider):
+            await active_tts.start()
+        try:
+            yield
+        finally:
+            if isinstance(active_tts, PiperTTSProvider):
+                await active_tts.close()
+
+    application = FastAPI(title="SprechPath API", version="0.1.0", lifespan=lifespan)
     application.state.settings = cfg
     application.state.limiter = SessionLimiter(cfg.max_concurrent_sessions)
     application.state.login_rate_limiter = LoginRateLimiter(
@@ -377,6 +448,7 @@ def create_app(
     application.state.db_session_factory = create_session_factory(
         application.state.db_engine
     )
+    application.state.voice_pool = scan_voice_pool(cfg)
     application.state.llm_provider = llm_provider or create_llm_provider(cfg)
     application.state.stt_provider = stt_provider or create_stt_provider(cfg)
     application.state.tts_provider = tts_provider or create_tts_provider(cfg)
@@ -579,6 +651,32 @@ def create_app(
             )
         return result
 
+    @application.get("/api/audio/{filename:path}")
+    async def get_cached_audio(
+        filename: str,
+        request: Request,
+        _user: SessionUser = Depends(get_current_user),
+    ) -> FileResponse:
+        """Serve content-addressed cached WAV files with strict path validation."""
+        if not is_valid_cache_filename(filename):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid audio filename.",
+            )
+        current_cfg: Settings = request.app.state.settings
+        cache_dir = resolve_repo_path(current_cfg.audio_cache_dir)
+        audio_path = resolve_cached_audio_path(cache_dir, filename)
+        if audio_path is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Audio clip not found.",
+            )
+        return FileResponse(
+            audio_path,
+            media_type="audio/wav",
+            headers={"Cache-Control": "private, max-age=3600"},
+        )
+
     @application.get("/api/sessions")
     async def list_sessions(
         request: Request,
@@ -632,11 +730,13 @@ def create_app(
         tts: TTSProvider = websocket.app.state.tts_provider
         safety: SafetyProvider = websocket.app.state.safety_provider
         card_bank = websocket.app.state.card_bank
+        voice_pool = websocket.app.state.voice_pool
         db_factory = websocket.app.state.db_session_factory
         db_session_id: str | None = None
         transcript_turns: list[tuple[str, str, str]] = []
         pending_interim = [""]
         session: ExamSession | None = None
+        voice_assignment: SpeakingVoiceAssignment | None = None
 
         try:
             async with limiter.hold():
@@ -646,11 +746,37 @@ def create_app(
                     limiter.active_count,
                     limiter.capacity,
                 )
+                if (
+                    isinstance(tts, PiperTTSProvider)
+                    and not tts.available
+                    and tts.unavailable_reason is None
+                ):
+                    await tts.start()
+
+                piper_active = isinstance(tts, PiperTTSProvider) and tts.available
+                active_pool = (
+                    tts.voice_pool if isinstance(tts, PiperTTSProvider) else voice_pool
+                )
+                voice_assignment = assign_speaking_voices(
+                    active_pool, cfg, piper_available=piper_active
+                )
+                if isinstance(tts, PiperTTSProvider) and tts.available:
+                    preload_ids = [
+                        vid
+                        for vid in (
+                            voice_assignment.examiner.voice_id,
+                            voice_assignment.partner.voice_id,
+                        )
+                        if vid is not None
+                    ]
+                    await tts.preload_voices(preload_ids)
+
                 session = ExamSession(
                     display_name=user.display_name,
                     settings=cfg,
                     llm=llm,
                     cards=pick_session_cards(card_bank),
+                    voice_assignment=voice_assignment,
                 )
                 await websocket.send_json(
                     {
@@ -661,6 +787,7 @@ def create_app(
                         "talk_share": session.talk_share.summary(
                             cfg.min_user_talk_share
                         ),
+                        "voice_info": _build_voice_info(voice_assignment, tts),
                     }
                 )
 
@@ -787,6 +914,14 @@ def create_app(
                                 create_exam_session,
                                 db_factory,
                                 display_name=user.display_name,
+                                voice_seed=(
+                                    voice_assignment.seed if voice_assignment else None
+                                ),
+                                voice_assignment_json=(
+                                    voice_assignment.to_json()
+                                    if voice_assignment
+                                    else None
+                                ),
                             )
                         result = await session.start()
                         await _persist_and_send_step_result(
@@ -863,8 +998,13 @@ def create_app(
                             )
                         else:
                             for turn in turns:
-                                speak_flag = await _synthesize_speak_flag(
-                                    tts, turn.text, turn.role, turn.speak, logger
+                                speak_flag, audio_url = await _synthesize_bot_reply(
+                                    tts,
+                                    turn.text,
+                                    turn.role,
+                                    turn.speak,
+                                    session.voice_assignment,
+                                    logger,
                                 )
                                 await websocket.send_json(
                                     {
@@ -872,6 +1012,7 @@ def create_app(
                                         "role": turn.role,
                                         "text": turn.text,
                                         "speak": speak_flag,
+                                        "audio_url": audio_url,
                                     }
                                 )
                     elif msg_type == "skip_card":

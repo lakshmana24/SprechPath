@@ -108,7 +108,13 @@ def test_oversized_audio_and_provider_outages_keep_exam_alive(tmp_path: Path) ->
         cfg,
         llm_provider=GroqLLMRouter(cfg, client=mock_http),
         stt_provider=_FailingSTT(),
-        tts_provider=PiperTTSProvider(),
+        tts_provider=PiperTTSProvider(
+            Settings(
+                app_env="test",
+                database_url=db_url,
+                piper_python="",
+            )
+        ),
     )
     client = _login(app)
 
@@ -119,8 +125,9 @@ def test_oversized_audio_and_provider_outages_keep_exam_alive(tmp_path: Path) ->
         bot_intro = ws.receive_json()
         assert bot_intro["type"] == "bot"
         assert bot_intro["text"] == "Entschuldigung, können Sie das bitte wiederholen?"
-        # Piper stub safely fell back to speak=False without crashing
-        assert bot_intro["speak"] is False
+        # Unconfigured Piper safely fell back to browser speech without crashing
+        assert bot_intro["speak"] is True
+        assert bot_intro["audio_url"] is None
 
         # Oversized WAV returns payload_too_large politely
         ws.send_bytes(b"RIFF" + b"\x00" * 6000)

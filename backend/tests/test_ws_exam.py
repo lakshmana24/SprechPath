@@ -128,6 +128,7 @@ def test_ws_full_text_exam_end_to_end(tmp_path: Path) -> None:
             "role": "examiner",
             "text": "Danke, bitte sprechen Sie weiter.",
             "speak": True,
+            "audio_url": None,
         }
 
         # Test repeat without increasing LLM call count

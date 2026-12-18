@@ -4,7 +4,7 @@ Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner,
 
 > **Disclaimer:** Every score produced by SprechPath is a **practice estimate, not an official result**. SprechPath is not affiliated with or endorsed by the Goethe-Institut or telc. Intended for adults (18+) only.
 
-## Current status (Phase 1 M0–M8 Complete; Phase 2 M9–M10 Complete)
+## Current status (Phase 1 M0–M8 Complete; Phase 2 M9–M11 Complete)
 
 - **M0 (Skeleton):** FastAPI backend (`GET /api/health`, `pydantic-settings` config) and React + Vite + TypeScript + Tailwind frontend wired through Vite's `/api` and `/ws` proxy.
 - **M1 (Auth & session cap):** Invite-code login, signed `HttpOnly` `SameSite=Lax` cookie, `/api/me`, per-IP login rate limit, and `MAX_CONCURRENT_SESSIONS` semaphore on `/ws/exam`.
@@ -17,6 +17,7 @@ Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner,
 - **M8 (Hardening):** Production `INFO` log redaction (`APP_ENV=prod` / `LOG_TRANSCRIPTS_AT_INFO=false`), TTS stub/outage protection, WS drop reconnect + STT-outage text fallback + mic retry in `ExamRoom`, size checks, and this 10-minute verification script.
 - **M9 (Content pipeline & review tools):** Pydantic schemas (`Lesen`, `Hören`, `Schreiben`) in `content_bank.py`, offline Groq content generator + independent blind solver pass + A2 readability/grammar checks (`app.tools.content`), approval gate, and key-free `GET /api/modules`.
 - **M10 (Lesen module):** Three generated Lesen sets (`set1`, `set2`, `set3`) exported for review in `exports/lesen_set*_review.md`, Alembic migration `0002` (`attempts` + `mistakes`), deterministic Lesen scoring (`20` raw × `SCORE_SCALE_FACTOR` = `25.0`, Teil 4 `X` / duplicate-ad edge cases), `/api/attempts` lifecycle with autosave/resume and mistake logging, and split-pane `LesenPlayer` (30-min exam countdown, Teile 1–3, Teil 4 tap/drag/keyboard matching + `X`, Practice vs. Exam results).
+- **M11 (Piper infrastructure and voices):** Isolated `PIPER_PYTHON` worker (`piper_worker.py`), async `PiperTTSProvider` with SHA-256 WAV cache + `AUDIO_CACHE_MAX_MB` cleanup, cookie-authenticated `/api/audio/{filename}` route with strict hex validation, voice pool (`voices.json` + `voices.py`), `app.tools.voices audition` CLI, migration `0003` (`voice_seed` + `voice_assignment_json` on `sessions`), distinct random Examiner/Partner voices + gender-aligned prompts, and `BotSpeaker` audio playback with seamless browser `speechSynthesis` fallback.
 
 ## Prerequisites
 
@@ -121,6 +122,19 @@ Offline content generation & review CLI (from `backend/`):
 .\.venv\Scripts\python.exe -m app.tools.content reject <item_id> --reason "Ambiguous"
 ```
 
+Piper German voices setup & audition (separate Python 3.12 venv, never in `backend/.venv`):
+```powershell
+uv venv --python 3.12 .venv-piper
+uv pip install --python .\.venv-piper\Scripts\python.exe piper-tts
+# In .env:
+#   PIPER_PYTHON=./.venv-piper/Scripts/python.exe
+#   TTS_PROVIDER=piper
+cd backend
+.\.venv\Scripts\python.exe -m app.tools.voices list
+.\.venv\Scripts\python.exe -m app.tools.voices audition
+```
+Listen to the WAV samples in `audio_cache/audition/` and update `gender` (`"female"` or `"male"`) in `backend/content/voices.json`.
+
 ## 10-Minute Manual Test Script (Personal Laptop)
 
 Run this checklist after pulling and configuring `.env` on your personal laptop:
@@ -155,3 +169,4 @@ Run this checklist after pulling and configuring `.env` on your personal laptop:
 - `VERIFY:` Live Groq LLM JSON report output across all 3 default models in a completed browser exam (mocked JSON + retry tested in `test_report_and_db.py` and `test_ws_exam.py`).
 - `VERIFY:` Live Groq `CONTENT_MODEL` + `SOLVER_MODEL` generation via `python -m app.tools.content generate` (pipeline, blind solver isolation, and mismatch detection verified with mocked LLM tests in `test_content_pipeline.py`; live Lesen sets `set1`–`set3` generated and exported to `exports/lesen_set*_review.md` awaiting your human approval, including 1 `needs_fix` Teil 4 item per set).
 - `VERIFY:` Manual end-to-end Lesen check in the browser for both **Practice** mode (per-item rationales) and **Exam** mode (30-minute timer, score only, refresh/resume via `#lesen=<attempt_id>`, Teil 4 tap/drag/keyboard matching + `X`) after approving items (or setting `ALLOW_UNAPPROVED_CONTENT=true` in `.env` during dev).
+- `VERIFY:` Listen to `audio_cache/audition/*.wav` from `python -m app.tools.voices audition` and fill in verified `gender` (`"female"` / `"male"`) in `backend/content/voices.json`, then run a full Sprechen exam in the browser with `TTS_PROVIDER=piper` to verify end-to-end audio playback and mic-mute timing.

@@ -12,6 +12,7 @@ import {
   ExamProgress,
   ExamReportData,
   ExamSocket,
+  SessionVoiceInfo,
   TalkShareSummary,
   TranscriptEntry,
 } from "../lib/ws";
@@ -111,6 +112,10 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
   const [micMuted, setMicMuted] = useState(false);
   const [ttsMuted, setTtsMuted] = useState(false);
   const [missingGermanVoice, setMissingGermanVoice] = useState(false);
+  const [voiceInfo, setVoiceInfo] = useState<SessionVoiceInfo | null>(null);
+  const [ttsFallbackNotice, setTtsFallbackNotice] = useState<string | null>(
+    null,
+  );
   const [lastLatencyMs, setLastLatencyMs] = useState<number | null>(null);
   const [micReady, setMicReady] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
@@ -161,6 +166,9 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
       onVoicesReady: (hasGerman) => {
         setMissingGermanVoice(!hasGerman);
       },
+      onAudioFallback: (reason) => {
+        setTtsFallbackNotice(reason);
+      },
     });
     speakerRef.current = speaker;
 
@@ -178,6 +186,10 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
           setProgress(msg.progress ?? {});
           if (msg.talk_share) {
             setTalkShare(msg.talk_share);
+          }
+          if (msg.voice_info) {
+            setVoiceInfo(msg.voice_info);
+            setTtsFallbackNotice(msg.voice_info.fallback_reason ?? null);
           }
           if (msg.part === "LOBBY" && !startedRef.current) {
             startedRef.current = true;
@@ -198,11 +210,17 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
         if (msg.type === "bot") {
           appendEntry(msg.role, msg.text);
           setWaitingBot(false);
-          if (msg.speak && !ttsMutedRef.current && isSpeechSynthesisSupported()) {
+          const hasAudioUrl = Boolean(msg.audio_url);
+          if (
+            msg.speak &&
+            !ttsMutedRef.current &&
+            (hasAudioUrl || isSpeechSynthesisSupported())
+          ) {
             setBotSpeaking(true);
             speaker.enqueue({
               role: msg.role,
               text: msg.text,
+              audioUrl: msg.audio_url ?? null,
               onStart: () => {
                 recordReplyLatency("bot_reply_start");
               },
@@ -376,6 +394,8 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
     setProgress({});
     setEntries([]);
     setInterimText("");
+    setVoiceInfo(null);
+    setTtsFallbackNotice(null);
     setReadyReport(null);
     setElapsedSeconds(0);
     setWaitingBot(true);
@@ -441,6 +461,11 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
     return null;
   })();
 
+  const allPiperActive =
+    voiceInfo?.examiner.tts_mode === "piper" &&
+    voiceInfo?.partner.tts_mode === "piper" &&
+    !ttsFallbackNotice;
+
   const micMeta = MIC_STATE_META[micUiState];
 
   return (
@@ -491,11 +516,26 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
         </div>
       )}
 
-      {(!ttsSupported || missingGermanVoice) && (
+      {ttsFallbackNotice && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+          {ttsFallbackNotice}
+        </div>
+      )}
+
+      {voiceInfo && !ttsFallbackNotice && voiceInfo.examiner.tts_mode === "piper" && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-700">
+          <strong>Session voices (seed {voiceInfo.seed}):</strong> Examiner{" "}
+          {voiceInfo.examiner.name} ({voiceInfo.examiner.voice ?? "browser"}) ·
+          Partner {voiceInfo.partner.name} (
+          {voiceInfo.partner.voice ?? "browser"})
+        </div>
+      )}
+
+      {!allPiperActive && (!ttsSupported || missingGermanVoice) && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
           {!ttsSupported
             ? "Browser speech output is unavailable here; bot replies are shown in the transcript."
-            : "No German (de-DE) system voice was detected; bot audio will use your browser's default voice."}
+            : "No German (de-DE) system voice was detected; browser fallback will use your system default voice."}
         </div>
       )}
 

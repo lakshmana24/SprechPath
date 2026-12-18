@@ -128,6 +128,20 @@ export interface SessionReportRecord {
   turns: StoredTurnItem[];
 }
 
+export interface SessionVoiceRoleInfo {
+  tts_mode: "piper" | "browser";
+  voice: string | null;
+  name: string;
+  gender: "female" | "male" | "unknown";
+}
+
+export interface SessionVoiceInfo {
+  seed: number;
+  examiner: SessionVoiceRoleInfo;
+  partner: SessionVoiceRoleInfo;
+  fallback_reason: string | null;
+}
+
 export type ServerMessage =
   | {
       type: "state";
@@ -135,6 +149,7 @@ export type ServerMessage =
       card: ExamCard;
       progress: ExamProgress;
       talk_share?: TalkShareSummary;
+      voice_info?: SessionVoiceInfo;
     }
   | { type: "user_final"; text: string }
   | {
@@ -142,6 +157,7 @@ export type ServerMessage =
       role: "examiner" | "partner";
       text: string;
       speak: boolean;
+      audio_url?: string | null;
     }
   | { type: "report"; session_id: string | null; data: ExamReportData }
   | { type: "error"; code: string; message: string };

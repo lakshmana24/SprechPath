@@ -30,7 +30,7 @@ def create_tts_provider(settings: Settings) -> TTSProvider:
     if provider == "browser":
         return BrowserTTSProvider()
     if provider == "piper":
-        return PiperTTSProvider()
+        return PiperTTSProvider(settings)
     raise ValueError(f"Unsupported TTS_PROVIDER: {settings.tts_provider}")
 
 

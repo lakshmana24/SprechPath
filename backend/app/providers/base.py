@@ -44,6 +44,9 @@ class TTSResult:
     audio_bytes: bytes | None
     mime_type: str | None
     speak_in_browser: bool
+    audio_filename: str | None = None
+    duration_ms: int | None = None
+    fallback_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

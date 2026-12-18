@@ -1,0 +1,25 @@
+{
+  "voices": [
+    {
+      "id": "de_DE-kerstin-medium",
+      "display_name": "Kerstin (Medium)",
+      "gender": "unknown",
+      "enabled": true,
+      "length_scale": null
+    },
+    {
+      "id": "de_DE-ramona-low",
+      "display_name": "Ramona (Low)",
+      "gender": "unknown",
+      "enabled": true,
+      "length_scale": null
+    },
+    {
+      "id": "de_DE-thorsten-medium",
+      "display_name": "Thorsten (Medium)",
+      "gender": "unknown",
+      "enabled": true,
+      "length_scale": null
+    }
+  ]
+}

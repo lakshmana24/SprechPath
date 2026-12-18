@@ -226,9 +226,10 @@ async def test_stubs_and_factories() -> None:
     with pytest.raises(NotImplementedError, match="STT_PROVIDER=groq"):
         await local_stt.transcribe(b"RIFF")
 
-    piper_tts = create_tts_provider(_make_settings(tts_provider="piper"))
+    piper_tts = create_tts_provider(_make_settings(tts_provider="piper", piper_python=""))
     assert isinstance(piper_tts, PiperTTSProvider)
-    with pytest.raises(NotImplementedError, match="TTS_PROVIDER=browser"):
+    assert await piper_tts.start() is False
+    with pytest.raises(ProviderError, match="PIPER_PYTHON"):
         await piper_tts.synthesize("Hallo")
 
 
