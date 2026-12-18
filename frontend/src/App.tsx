@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Consent } from "./components/Consent";
 import { ExamRoom } from "./components/ExamRoom";
 import { History } from "./components/History";
+import { HoerenPlayer } from "./components/HoerenPlayer";
 import { LesenPlayer } from "./components/LesenPlayer";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
@@ -13,7 +14,14 @@ import type {
   StoredTurnItem,
 } from "./lib/ws";
 
-type Screen = "consent" | "lobby" | "exam" | "lesen" | "report" | "history";
+type Screen =
+  | "consent"
+  | "lobby"
+  | "exam"
+  | "lesen"
+  | "hoeren"
+  | "report"
+  | "history";
 
 interface HealthResponse {
   status: string;
@@ -34,11 +42,18 @@ function getHashReportId(): string | null {
   return null;
 }
 
-function getHashLesenId(): string | null {
+function getHashAttemptTarget(): {
+  screen: "lesen" | "hoeren";
+  attemptId: string;
+} | null {
   const hash = window.location.hash;
   if (hash.startsWith("#lesen=")) {
     const id = hash.slice("#lesen=".length).trim();
-    return id || null;
+    return id ? { screen: "lesen", attemptId: id } : null;
+  }
+  if (hash.startsWith("#hoeren=")) {
+    const id = hash.slice("#hoeren=".length).trim();
+    return id ? { screen: "hoeren", attemptId: id } : null;
   }
   return null;
 }
@@ -47,8 +62,9 @@ function resolveInitialScreen(): Screen {
   if (getHashReportId()) {
     return "report";
   }
-  if (getHashLesenId()) {
-    return "lesen";
+  const hashAttempt = getHashAttemptTarget();
+  if (hashAttempt) {
+    return hashAttempt.screen;
   }
   if (window.location.hash === "#history") {
     return "history";
@@ -70,9 +86,9 @@ export function App() {
     startedAt?: string;
   } | null>(null);
   const [reportLoadError, setReportLoadError] = useState<string | null>(null);
-  const [activeLesenAttempt, setActiveLesenAttempt] =
+  const [activeAttempt, setActiveAttempt] =
     useState<AttemptStateResponse | null>(null);
-  const [lesenLoadError, setLesenLoadError] = useState<string | null>(null);
+  const [attemptLoadError, setAttemptLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -98,19 +114,22 @@ export function App() {
           const me = (await meRes.json()) as MeResponse;
           setUser(me.display_name);
 
-          const hashLesenId = getHashLesenId();
-          if (hashLesenId) {
-            const lesenRes = await fetch(`/api/attempts/${hashLesenId}`, {
-              signal: controller.signal,
-              credentials: "include",
-            });
-            if (lesenRes.ok) {
-              const attempt = (await lesenRes.json()) as AttemptStateResponse;
-              setActiveLesenAttempt(attempt);
-              setLesenLoadError(null);
-              setScreen("lesen");
+          const hashAttempt = getHashAttemptTarget();
+          if (hashAttempt) {
+            const attRes = await fetch(
+              `/api/attempts/${hashAttempt.attemptId}`,
+              {
+                signal: controller.signal,
+                credentials: "include",
+              },
+            );
+            if (attRes.ok) {
+              const attempt = (await attRes.json()) as AttemptStateResponse;
+              setActiveAttempt(attempt);
+              setAttemptLoadError(null);
+              setScreen(attempt.module === "hoeren" ? "hoeren" : "lesen");
             } else {
-              setLesenLoadError("Could not find that saved Lesen session.");
+              setAttemptLoadError("Could not find that saved session.");
             }
           } else {
             const hashReportId = getHashReportId();
@@ -163,8 +182,8 @@ export function App() {
     setUser(null);
     setActiveReport(null);
     setReportLoadError(null);
-    setActiveLesenAttempt(null);
-    setLesenLoadError(null);
+    setActiveAttempt(null);
+    setAttemptLoadError(null);
     setScreen(
       window.sessionStorage.getItem("sprechpath_consent") === "accepted"
         ? "lobby"
@@ -181,12 +200,13 @@ export function App() {
   function openLobby() {
     window.location.hash = "";
     setReportLoadError(null);
-    setActiveLesenAttempt(null);
-    setLesenLoadError(null);
+    setActiveAttempt(null);
+    setAttemptLoadError(null);
     setScreen("lobby");
   }
 
-  async function handleStartLesen(
+  async function handleStartAttempt(
+    module: "lesen" | "hoeren",
     setId: string | null,
     mode: "practice" | "exam",
   ) {
@@ -195,13 +215,13 @@ export function App() {
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({
-        module: "lesen",
+        module,
         set_id: setId,
         mode,
       }),
     });
     if (!res.ok) {
-      let detail = "Could not start Lesen session.";
+      let detail = `Could not start ${module} session.`;
       try {
         const body = (await res.json()) as { detail?: string };
         if (body.detail) {
@@ -213,10 +233,10 @@ export function App() {
       throw new Error(detail);
     }
     const attempt = (await res.json()) as AttemptStateResponse;
-    setActiveLesenAttempt(attempt);
-    setLesenLoadError(null);
-    window.location.hash = `lesen=${attempt.attempt_id}`;
-    setScreen("lesen");
+    setActiveAttempt(attempt);
+    setAttemptLoadError(null);
+    window.location.hash = `${module}=${attempt.attempt_id}`;
+    setScreen(module);
   }
 
   function openHistory() {
@@ -323,31 +343,42 @@ export function App() {
               window.location.hash = "";
               setScreen("exam");
             }}
-            onStartLesen={handleStartLesen}
+            onStartAttempt={handleStartAttempt}
             onOpenHistory={openHistory}
           />
         )}
 
-        {authChecked && user && screen === "lesen" && activeLesenAttempt && (
+        {authChecked && user && screen === "lesen" && activeAttempt && (
           <LesenPlayer
-            key={activeLesenAttempt.attempt_id}
-            initialAttempt={activeLesenAttempt}
+            key={activeAttempt.attempt_id}
+            initialAttempt={activeAttempt}
             onExitLobby={openLobby}
           />
         )}
 
-        {authChecked && user && screen === "lesen" && !activeLesenAttempt && (
-          <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
-            <p>{lesenLoadError ?? "Loading saved Lesen session..."}</p>
-            <button
-              type="button"
-              onClick={openLobby}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Back to lobby
-            </button>
-          </div>
+        {authChecked && user && screen === "hoeren" && activeAttempt && (
+          <HoerenPlayer
+            key={activeAttempt.attempt_id}
+            initialAttempt={activeAttempt}
+            onExitLobby={openLobby}
+          />
         )}
+
+        {authChecked &&
+          user &&
+          (screen === "lesen" || screen === "hoeren") &&
+          !activeAttempt && (
+            <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+              <p>{attemptLoadError ?? "Loading saved session..."}</p>
+              <button
+                type="button"
+                onClick={openLobby}
+                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Back to lobby
+              </button>
+            </div>
+          )}
 
         {authChecked && user && screen === "exam" && (
           <ExamRoom

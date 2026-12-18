@@ -339,6 +339,71 @@ export interface LesenPublicPayload {
   teile: LesenPublicTeil[];
 }
 
+export interface HoerenIconOption {
+  icon: string;
+  label: string;
+}
+
+export interface HoerenTeil1PublicItem {
+  id: string;
+  teil: 1;
+  plays: 2;
+  prompt: string;
+  options: Record<"a" | "b" | "c", string>;
+}
+
+export interface HoerenTeil2PublicItem {
+  id: string;
+  teil: 2;
+  prompt: string;
+}
+
+export interface HoerenTeil3PublicItem {
+  id: string;
+  teil: 3;
+  plays: 1;
+  prompt: string;
+  options: Record<"a" | "b" | "c", HoerenIconOption>;
+}
+
+export interface HoerenTeil4PublicItem {
+  id: string;
+  teil: 4;
+  statement: string;
+}
+
+export type HoerenPublicTeil =
+  | { teil: 1; items: HoerenTeil1PublicItem[] }
+  | {
+      teil: 2;
+      plays: 1;
+      title: string;
+      options: Record<
+        "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i",
+        HoerenIconOption
+      >;
+      items: HoerenTeil2PublicItem[];
+    }
+  | { teil: 3; items: HoerenTeil3PublicItem[] }
+  | {
+      teil: 4;
+      plays: 2;
+      title: string;
+      items: HoerenTeil4PublicItem[];
+    };
+
+export interface HoerenPublicPayload {
+  module: "hoeren";
+  set_id: string;
+  teile: HoerenPublicTeil[];
+}
+
+export interface HoerenMeta {
+  max_plays_by_clip: Record<string, number | null>;
+  play_counts: Record<string, number>;
+  pause_before_repeat_ms: number;
+}
+
 export interface AttemptResultItem {
   item_id: string;
   teil: number;
@@ -374,6 +439,7 @@ export interface AttemptStateResponse {
   timer_minutes: number | null;
   remaining_seconds?: number | null;
   answers: Record<string, string>;
-  payload: LesenPublicPayload;
+  payload: LesenPublicPayload | HoerenPublicPayload;
+  hoeren_meta?: HoerenMeta;
   result?: AttemptSubmitResult;
 }

@@ -5,6 +5,7 @@ Usage (from backend/):
     python -m app.tools.content export-review <module> <set>
     python -m app.tools.content approve <item_id...>
     python -m app.tools.content reject <item_id> --reason "..."
+    python -m app.tools.content render-audio <set_id>
     python -m app.tools.content status
 """
 
@@ -20,6 +21,9 @@ from pydantic import ValidationError
 
 from app import prompts
 from app.config import Settings, get_settings, resolve_repo_path
+from app.hoeren_audio import synthesize_hoeren_clip
+from app.providers.tts_piper import PiperTTSProvider
+from app.voices import assign_hoeren_voices, hoeren_clip_id_for_teil, scan_voice_pool
 from app.content_bank import (
     HoerenSet,
     HoerenTeil1,
@@ -510,6 +514,61 @@ def collect_status_rows(settings: Settings) -> list[dict[str, Any]]:
     return rows
 
 
+async def _render_hoeren_set_audio(
+    set_id: str,
+    settings: Settings,
+    *,
+    seed: int = 0,
+) -> int:
+    """Pre-render and cache all multi-turn WAV clips for a Hören set."""
+    mod_dir = resolve_repo_path(settings.content_dir) / "hoeren"
+    target = mod_dir / f"{set_id}.json"
+    if not target.is_file():
+        sys.stderr.write(f"ERROR: Hören set not found at {target}\n")
+        return 1
+
+    hoeren_set = validate_content_file(target, "hoeren")
+    assert isinstance(hoeren_set, HoerenSet)
+    pool = scan_voice_pool(settings)
+    assignment = assign_hoeren_voices(hoeren_set, pool, settings, seed=seed)
+    piper = PiperTTSProvider(settings, voice_pool=pool)
+    if not await piper.start():
+        sys.stderr.write(f"ERROR: {piper.unavailable_reason}\n")
+        return 1
+
+    try:
+        clips_meta: dict[str, Any] = assignment["clips"]
+        for teil in hoeren_set.teile:
+            if isinstance(teil, (HoerenTeil2, HoerenTeil4)):
+                cid = hoeren_clip_id_for_teil(hoeren_set.set_id, int(teil.teil), "")
+                voices = clips_meta.get(cid, {}).get("speakers", {})
+                wav_path, _ = await synthesize_hoeren_clip(
+                    clip_id=cid,
+                    turns=list(teil.script),
+                    speaker_voices=voices,
+                    piper=piper,
+                    settings=settings,
+                )
+                sys.stdout.write(f"[OK] {cid} ({voices}) -> {wav_path}\n")
+            else:
+                for item in teil.items:
+                    cid = hoeren_clip_id_for_teil(
+                        hoeren_set.set_id, int(teil.teil), item.id
+                    )
+                    voices = clips_meta.get(cid, {}).get("speakers", {})
+                    wav_path, _ = await synthesize_hoeren_clip(
+                        clip_id=cid,
+                        turns=list(item.script),
+                        speaker_voices=voices,
+                        piper=piper,
+                        settings=settings,
+                    )
+                    sys.stdout.write(f"[OK] {cid} ({voices}) -> {wav_path}\n")
+    finally:
+        await piper.close()
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     """CLI entrypoint for offline content generation and review."""
     parser = argparse.ArgumentParser(prog="python -m app.tools.content")
@@ -535,6 +594,12 @@ def main(argv: list[str] | None = None) -> int:
     p_rej = sub.add_parser("reject", help="Reject an item ID with a reason")
     p_rej.add_argument("item_id")
     p_rej.add_argument("--reason", required=True)
+
+    p_ren = sub.add_parser(
+        "render-audio", help="Pre-synthesize and cache Piper WAVs for a Hören set"
+    )
+    p_ren.add_argument("set_id")
+    p_ren.add_argument("--seed", type=int, default=0)
 
     sub.add_parser("status", help="Show item counts per module, set, and status")
 
@@ -576,6 +641,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         sys.stdout.write(f"Rejected: {', '.join(rejected)}\n")
         return 0
+
+    if args.command == "render-audio":
+        return asyncio.run(_render_hoeren_set_audio(args.set_id, settings, seed=args.seed))
 
     rows = collect_status_rows(settings)
     if not rows:

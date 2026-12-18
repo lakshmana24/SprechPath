@@ -19,17 +19,20 @@ from fastapi import (
     status,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from app.attempts import (
     AttemptMode,
     get_attempt,
+    prepare_hoeren_audio_request,
+    record_hoeren_play,
     save_attempt_answers,
     start_attempt,
     submit_attempt,
 )
 from app.audio_cache import is_valid_cache_filename, resolve_cached_audio_path
+from app.hoeren_audio import synthesize_hoeren_clip
 from app.auth import (
     LoginRateLimiter,
     SessionUser,
@@ -650,6 +653,126 @@ def create_app(
                 detail="Attempt not found.",
             )
         return result
+
+    @application.get("/api/attempts/{attempt_id}/audio/{item_id}")
+    async def get_attempt_audio_route(
+        attempt_id: str,
+        item_id: str,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> Response:
+        """Serve Hören audio for an attempt and enforce server-side play limits."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        active_tts: TTSProvider = request.app.state.tts_provider
+
+        try:
+            prep = await asyncio.to_thread(
+                prepare_hoeren_audio_request,
+                db_factory,
+                current_cfg,
+                attempt_id=attempt_id,
+                item_id=item_id,
+                display_name=user.display_name,
+            )
+        except PermissionError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+            ) from exc
+        except (FileNotFoundError, ValueError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+            ) from exc
+
+        if prep is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Attempt not found."
+            )
+
+        clip_id: str = prep["clip_id"]
+        max_plays: int | None = prep["max_plays"]
+        speaker_voices: dict[str, str | None] = prep["speaker_voices"]
+        turns = prep["turns"]
+
+        piper_ready = False
+        fallback_reason: str | None = None
+        if isinstance(active_tts, PiperTTSProvider):
+            if not active_tts.available and active_tts.unavailable_reason is None:
+                await active_tts.start()
+            piper_ready = active_tts.available and all(
+                bool(speaker_voices.get(t.speaker.strip() or "Sprecher"))
+                for t in turns
+            )
+            if not active_tts.available:
+                fallback_reason = active_tts.unavailable_reason
+            elif not piper_ready:
+                fallback_reason = "No Piper voices assigned; using browser speech output."
+        else:
+            fallback_reason = "TTS_PROVIDER=browser; using browser speech output."
+
+        if piper_ready and isinstance(active_tts, PiperTTSProvider):
+            try:
+                wav_path, _ = await synthesize_hoeren_clip(
+                    clip_id=clip_id,
+                    turns=turns,
+                    speaker_voices=speaker_voices,
+                    piper=active_tts,
+                    settings=current_cfg,
+                )
+                try:
+                    new_count = await asyncio.to_thread(
+                        record_hoeren_play,
+                        db_factory,
+                        attempt_id=attempt_id,
+                        clip_id=clip_id,
+                        max_plays=max_plays,
+                    )
+                except PermissionError as exc:
+                    raise HTTPException(
+                        status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+                    ) from exc
+
+                return FileResponse(
+                    wav_path,
+                    media_type="audio/wav",
+                    headers={
+                        "Cache-Control": "no-store",
+                        "X-Clip-Id": clip_id,
+                        "X-Plays-Used": str(new_count),
+                    },
+                )
+            except (ProviderError, RuntimeError, OSError) as exc:
+                logger.warning(
+                    "Piper Hören synthesis failed for %s; falling back to browser TTS: %s",
+                    clip_id,
+                    exc,
+                )
+                fallback_reason = f"Piper synthesis failed ({exc}); using browser speech output."
+
+        try:
+            new_count = await asyncio.to_thread(
+                record_hoeren_play,
+                db_factory,
+                attempt_id=attempt_id,
+                clip_id=clip_id,
+                max_plays=max_plays,
+            )
+        except PermissionError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+            ) from exc
+
+        return JSONResponse(
+            {
+                "mode": "browser_tts",
+                "clip_id": clip_id,
+                "plays_used": new_count,
+                "max_plays": max_plays,
+                "fallback_reason": fallback_reason,
+                "turns": [t.model_dump() for t in turns],
+            },
+            headers={"Cache-Control": "no-store"},
+        )
 
     @application.get("/api/audio/{filename:path}")
     async def get_cached_audio(

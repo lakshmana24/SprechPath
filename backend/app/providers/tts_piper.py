@@ -58,6 +58,7 @@ class PiperTTSProvider:
         )
         self._voices_by_id: dict[str, VoiceSpec] = {v.id: v for v in self._pool}
         self._process: asyncio.subprocess.Process | None = None
+        self._worker_loop: asyncio.AbstractEventLoop | None = None
         self._lock = asyncio.Lock()
         self._available = False
         self._unavailable_reason: str | None = None
@@ -138,6 +139,16 @@ class PiperTTSProvider:
             return False
 
     async def _ensure_worker_locked(self) -> asyncio.subprocess.Process:
+        running_loop = asyncio.get_running_loop()
+        if self._process is not None and self._worker_loop is not running_loop:
+            if self._process.returncode is None:
+                try:
+                    self._process.kill()
+                except Exception:
+                    pass
+            self._process = None
+            self._worker_loop = None
+
         if self._process is not None and self._process.returncode is None:
             return self._process
         if self._python_path is None or not self._python_path.is_file():
@@ -159,6 +170,7 @@ class PiperTTSProvider:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
+        self._worker_loop = running_loop
         return self._process
 
     async def _kill_worker_locked(self) -> None:
@@ -195,7 +207,7 @@ class PiperTTSProvider:
             raise ProviderError(
                 f"Piper synthesis timed out after {self.settings.piper_timeout_seconds}s"
             ) from exc
-        except (BrokenPipeError, ConnectionResetError, OSError) as exc:
+        except (BrokenPipeError, ConnectionResetError, OSError, RuntimeError, AttributeError) as exc:
             await self._kill_worker_locked()
             raise ProviderError(f"Piper worker pipe failed: {exc}") from exc
 

@@ -1,0 +1,544 @@
+{
+  "module": "hoeren",
+  "set_id": "set1",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set1_t1_1",
+          "set_id": "set1",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht die Bibliothek. Die Öffnungszeiten ändern sich am Montag."
+            }
+          ],
+          "prompt": "Wann hat die Bibliothek neue Öffnungszeiten?",
+          "options": {
+            "a": "Montag",
+            "b": "Dienstag",
+            "c": "Freitag"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht, dass die Öffnungszeiten am Montag ändern.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t1_2",
+          "set_id": "set1",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist die Post. Ihr Paket kommt morgen früh."
+            }
+          ],
+          "prompt": "Wann kommt das Paket?",
+          "options": {
+            "a": "heute",
+            "b": "morgen",
+            "c": "übermorgen"
+          },
+          "answer_key": "b",
+          "rationale": "Der Sprecher sagt, das Paket kommt morgen früh.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t1_3",
+          "set_id": "set1",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Abend, das Fitnessstudio schließt heute um 20 Uhr wegen Wartung."
+            }
+          ],
+          "prompt": "Um wie viel Uhr schließt das Fitnessstudio?",
+          "options": {
+            "a": "18 Uhr",
+            "b": "19 Uhr",
+            "c": "20 Uhr"
+          },
+          "answer_key": "c",
+          "rationale": "Im Text wird die Schließzeit mit 20 Uhr angegeben.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t1_4",
+          "set_id": "set1",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, das Café an der Ecke hat heute Sonderangebot: ein Kaffee für einen Euro."
+            }
+          ],
+          "prompt": "Wie viel kostet ein Kaffee heute?",
+          "options": {
+            "a": "ein Euro",
+            "b": "zwei Euro",
+            "c": "drei Euro"
+          },
+          "answer_key": "a",
+          "rationale": "Der Sprecher nennt den Preis: ein Euro.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t1_5",
+          "set_id": "set1",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Morgen, die Schule informiert: Der Ausflug findet am Freitag statt."
+            }
+          ],
+          "prompt": "An welchem Tag ist der Ausflug?",
+          "options": {
+            "a": "Montag",
+            "b": "Freitag",
+            "c": "Samstag"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass der Ausflug am Freitag stattfindet.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Wochenendplanung",
+      "script": [
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Hallo Anna, hast du am Samstag Zeit?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ja, ich habe Zeit. Was möchtest du machen?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Ich fahre mit dem Fahrrad zum Park."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Das klingt gut. Wir können uns um zehn Uhr treffen."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Super, danach gehen wir ins Kino."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ich muss noch arbeiten, aber ich komme."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Nach dem Film machen wir ein Picknick."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ja, das ist eine schöne Idee."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🎵",
+          "label": "Ich fahre mit dem Fahrrad."
+        },
+        "b": {
+          "icon": "🎵",
+          "label": "Wir treffen uns um zehn Uhr."
+        },
+        "c": {
+          "icon": "🎵",
+          "label": "Ich habe keine Zeit."
+        },
+        "d": {
+          "icon": "🎵",
+          "label": "Wir gehen ins Kino."
+        },
+        "e": {
+          "icon": "🎵",
+          "label": "Ich kaufe Brot."
+        },
+        "f": {
+          "icon": "🎵",
+          "label": "Ich muss arbeiten."
+        },
+        "g": {
+          "icon": "🎵",
+          "label": "Wir besuchen die Großeltern."
+        },
+        "h": {
+          "icon": "🎵",
+          "label": "Ich lese ein Buch."
+        },
+        "i": {
+          "icon": "🎵",
+          "label": "Wir machen ein Picknick."
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set1_t2_1",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Was plant Tom für den Samstag?",
+          "answer_key": "a",
+          "rationale": "Tom sagt, er fährt mit dem Fahrrad.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t2_2",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Wann wollen Anna und Tom sich treffen?",
+          "answer_key": "b",
+          "rationale": "Anna schlägt vor, sich um zehn Uhr zu treffen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t2_3",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Was hat Anna am Sonntag vor?",
+          "answer_key": "d",
+          "rationale": "Tom erwähnt, dass sie danach ins Kino gehen.",
+          "status": "needs_fix",
+          "solver_answer": "f",
+          "flags": [
+            "Solver mismatch: key='d', solver='f'"
+          ]
+        },
+        {
+          "id": "hoeren_set1_t2_4",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Was muss Tom noch erledigen?",
+          "answer_key": "f",
+          "rationale": "Anna sagt, sie muss noch arbeiten.",
+          "status": "machine_checked",
+          "solver_answer": "f",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t2_5",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Was machen sie am Nachmittag?",
+          "answer_key": "i",
+          "rationale": "Tom schlägt ein Picknick nach dem Film vor.",
+          "status": "machine_checked",
+          "solver_answer": "i",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set1_t3_1",
+          "set_id": "set1",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Mann",
+              "gender": "male",
+              "text": "Guten Morgen! Was möchten Sie?"
+            },
+            {
+              "speaker": "Frau",
+              "gender": "female",
+              "text": "Ich möchte ein Stück Kuchen, bitte."
+            }
+          ],
+          "prompt": "Was will die Frau kaufen?",
+          "options": {
+            "a": {
+              "icon": "icon_bread",
+              "label": "Brot"
+            },
+            "b": {
+              "icon": "icon_cake",
+              "label": "Kuchen"
+            },
+            "c": {
+              "icon": "icon_croissant",
+              "label": "Croissant"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sie sagt ausdrücklich, sie möchte ein Stück Kuchen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t3_2",
+          "set_id": "set1",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Frau",
+              "gender": "female",
+              "text": "Entschuldigung, wo ist die nächste U‑Bahn‑Station?"
+            },
+            {
+              "speaker": "Mann",
+              "gender": "male",
+              "text": "Gehen Sie geradeaus und dann links."
+            }
+          ],
+          "prompt": "Wie kommt man zur U‑Bahn‑Station?",
+          "options": {
+            "a": {
+              "icon": "icon_right",
+              "label": "Geradeaus, dann rechts"
+            },
+            "b": {
+              "icon": "icon_left",
+              "label": "Geradeaus, dann links"
+            },
+            "c": {
+              "icon": "icon_back",
+              "label": "Zurück, dann rechts"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Der Mann sagt: geradeaus und dann links.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t3_3",
+          "set_id": "set1",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Mann",
+              "gender": "male",
+              "text": "Möchtest du heute Abend ins Kino gehen?"
+            },
+            {
+              "speaker": "Frau",
+              "gender": "female",
+              "text": "Ja, aber ich habe keine Zeit am Freitag."
+            }
+          ],
+          "prompt": "Warum kann die Frau nicht am Freitag ins Kino?",
+          "options": {
+            "a": {
+              "icon": "icon_busy",
+              "label": "Sie hat keine Zeit"
+            },
+            "b": {
+              "icon": "icon_money",
+              "label": "Sie hat kein Geld"
+            },
+            "c": {
+              "icon": "icon_sick",
+              "label": "Sie ist krank"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Sie sagt, sie hat keine Zeit am Freitag.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t3_4",
+          "set_id": "set1",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Frau",
+              "gender": "female",
+              "text": "Kann ich bitte einen Kaffee zum Mitnehmen haben?"
+            },
+            {
+              "speaker": "Mann",
+              "gender": "male",
+              "text": "Natürlich, das macht drei Euro."
+            }
+          ],
+          "prompt": "Wie viel kostet der Kaffee?",
+          "options": {
+            "a": {
+              "icon": "icon_two",
+              "label": "Zwei Euro"
+            },
+            "b": {
+              "icon": "icon_three",
+              "label": "Drei Euro"
+            },
+            "c": {
+              "icon": "icon_four",
+              "label": "Vier Euro"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Der Mann nennt den Preis: drei Euro.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t3_5",
+          "set_id": "set1",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Mann",
+              "gender": "male",
+              "text": "Ich habe meine Schlüssel verloren."
+            },
+            {
+              "speaker": "Frau",
+              "gender": "female",
+              "text": "Hast du im Park nachgesehen?"
+            }
+          ],
+          "prompt": "Wo soll die Person nach den Schlüsseln suchen?",
+          "options": {
+            "a": {
+              "icon": "icon_home",
+              "label": "Zu Hause"
+            },
+            "b": {
+              "icon": "icon_park",
+              "label": "Im Park"
+            },
+            "c": {
+              "icon": "icon_office",
+              "label": "Im Büro"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Die Frau fragt, ob er im Park nachgesehen hat.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Neues veganes Gebäck im Stadtzentrum",
+      "script": [
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Willkommen beim Stadtradio. Heute spricht Mark von seiner Bäckerei über veganes Gebäck."
+        },
+        {
+          "speaker": "Mark",
+          "gender": "male",
+          "text": "Wir haben seit Montag vegane Croissants und Muffins. Viele Kunden probieren sie und finden den Geschmack gut. Ich arbeite seit fünf Jahren hier und wir verkaufen auch herzhafte Brezeln."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set1_t4_1",
+          "set_id": "set1",
+          "teil": 4,
+          "statement": "Das vegane Gebäck gibt es seit Montag.",
+          "answer_key": "richtig",
+          "rationale": "Mark sagt, das Angebot besteht seit Montag.",
+          "status": "machine_checked",
+          "solver_answer": "richtig",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t4_2",
+          "set_id": "set1",
+          "teil": 4,
+          "statement": "Die Bäckerei verkauft nur süße Backwaren.",
+          "answer_key": "falsch",
+          "rationale": "Mark erwähnt auch herzhafte Brezeln.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t4_3",
+          "set_id": "set1",
+          "teil": 4,
+          "statement": "Viele Kunden finden das vegane Gebäck zu süß.",
+          "answer_key": "falsch",
+          "rationale": "Im Interview heißt es, Kunden finden den Geschmack gut.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t4_4",
+          "set_id": "set1",
+          "teil": 4,
+          "statement": "Anna ist die Besitzerin der Bäckerei.",
+          "answer_key": "falsch",
+          "rationale": "Anna ist die Moderatorin, nicht die Bäckerin.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set1_t4_5",
+          "set_id": "set1",
+          "teil": 4,
+          "statement": "Mark arbeitet seit fünf Jahren in der Bäckerei.",
+          "answer_key": "richtig",
+          "rationale": "Mark sagt, er arbeitet seit fünf Jahren hier.",
+          "status": "machine_checked",
+          "solver_answer": "richtig",
+          "flags": []
+        }
+      ]
+    }
+  ]
+}

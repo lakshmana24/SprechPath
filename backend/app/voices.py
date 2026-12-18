@@ -270,3 +270,101 @@ def assign_speaking_voices(
         examiner=examiner_assigned,
         partner=partner_assigned,
     )
+
+
+def hoeren_clip_id_for_teil(set_id: str, teil: int, item_id: str) -> str:
+    """Return canonical Hören audio clip ID (shared per dialogue in Teil 2 and Teil 4)."""
+    if teil == 2:
+        return f"hoeren_{set_id}_t2"
+    if teil == 4:
+        return f"hoeren_{set_id}_t4"
+    return item_id
+
+
+def assign_hoeren_voices(
+    hoeren_set: Any,
+    pool: list[VoiceSpec],
+    settings: Settings,
+    *,
+    seed: int | None = None,
+) -> dict[str, Any]:
+    """Assign random Piper voices per Hören clip obeying distinct-dialogue & gender rules."""
+    actual_seed = seed if seed is not None else secrets.randbits(32)
+    rng = random.Random(actual_seed)
+    enabled_voices = sorted((v for v in pool if v.enabled), key=lambda v: v.id)
+    clips: dict[str, dict[str, Any]] = {}
+
+    if not enabled_voices:
+        logger.warning("No enabled Piper voices for Hören; clips will use browser fallback.")
+
+    def _pick_for_speaker(
+        target_gender: str,
+        *,
+        exclude_ids: set[str],
+        avoid_neighbor_ids: set[str],
+    ) -> VoiceSpec | None:
+        if not enabled_voices:
+            return None
+
+        unused = [v for v in enabled_voices if v.id not in exclude_ids]
+        candidates = unused or list(enabled_voices)
+        if target_gender in ("female", "male"):
+            gendered = [v for v in candidates if v.gender == target_gender]
+            if gendered:
+                candidates = gendered
+            else:
+                logger.warning(
+                    "No unused enabled voice with gender='%s' for Hören; degrading gracefully.",
+                    target_gender,
+                )
+
+        non_neighbor = [v for v in candidates if v.id not in avoid_neighbor_ids]
+        if non_neighbor:
+            candidates = non_neighbor
+        return rng.choice(candidates)
+
+    prev_clip_voices: set[str] = set()
+
+    for teil in hoeren_set.teile:
+        teil_num = int(teil.teil)
+        if teil_num in (2, 4):
+            clip_id = hoeren_clip_id_for_teil(hoeren_set.set_id, teil_num, "")
+            speakers: dict[str, str | None] = {}
+            genders: dict[str, str] = {}
+            used_in_clip: set[str] = set()
+            for turn in teil.script:
+                spk = turn.speaker.strip() or "Sprecher"
+                genders.setdefault(spk, turn.gender)
+                if spk not in speakers:
+                    chosen = _pick_for_speaker(
+                        turn.gender,
+                        exclude_ids=used_in_clip,
+                        avoid_neighbor_ids=prev_clip_voices if len(used_in_clip) == 0 else set(),
+                    )
+                    if chosen is not None:
+                        used_in_clip.add(chosen.id)
+                    speakers[spk] = chosen.id if chosen else None
+            clips[clip_id] = {"speakers": speakers, "genders": genders}
+            prev_clip_voices = set(used_in_clip)
+        else:
+            for item in teil.items:
+                clip_id = hoeren_clip_id_for_teil(hoeren_set.set_id, teil_num, item.id)
+                speakers = {}
+                genders = {}
+                used_in_clip = set()
+                for turn in item.script:
+                    spk = turn.speaker.strip() or "Sprecher"
+                    genders.setdefault(spk, turn.gender)
+                    if spk not in speakers:
+                        chosen = _pick_for_speaker(
+                            turn.gender,
+                            exclude_ids=used_in_clip,
+                            avoid_neighbor_ids=prev_clip_voices if len(used_in_clip) == 0 else set(),
+                        )
+                        if chosen is not None:
+                            used_in_clip.add(chosen.id)
+                        speakers[spk] = chosen.id if chosen else None
+                clips[clip_id] = {"speakers": speakers, "genders": genders}
+                prev_clip_voices = set(used_in_clip)
+
+    return {"seed": actual_seed, "clips": clips}

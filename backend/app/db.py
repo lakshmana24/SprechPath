@@ -130,6 +130,7 @@ class AttemptRow(Base):
     scaled_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     answers_json: Mapped[str] = mapped_column(Text, nullable=False)
     voice_assignment_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    play_counts_json: Mapped[str | None] = mapped_column(Text, nullable=True)
     status: Mapped[str] = mapped_column(String(32), nullable=False)
 
 

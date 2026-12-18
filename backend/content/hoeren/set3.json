@@ -1,0 +1,622 @@
+{
+  "module": "hoeren",
+  "set_id": "set3",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set3_t1_1",
+          "set_id": "set3",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Die Bibliothek ist heute wegen Reinigung geschlossen. Sie öffnet wieder am Montag."
+            }
+          ],
+          "prompt": "An welchem Tag öffnet die Bibliothek wieder?",
+          "options": {
+            "a": "Dienstag",
+            "b": "Montag",
+            "c": "Freitag"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass die Bibliothek am Montag wieder öffnet.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t1_2",
+          "set_id": "set3",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Hallo, hier ist Anna. Ich rufe wegen des Termins am Mittwoch zurück. Ich kann leider nicht kommen."
+            }
+          ],
+          "prompt": "Warum ruft Anna zurück?",
+          "options": {
+            "a": "Sie hat den Termin vergessen",
+            "b": "Sie kann nicht kommen",
+            "c": "Sie will ein Geschenk geben"
+          },
+          "answer_key": "b",
+          "rationale": "Anna sagt, sie kann leider nicht kommen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t1_3",
+          "set_id": "set3",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Der Zug nach Berlin fährt in fünf Minuten von Gleis drei ab."
+            }
+          ],
+          "prompt": "Von welchem Gleis fährt der Zug ab?",
+          "options": {
+            "a": "Gleis drei",
+            "b": "Gleis vier",
+            "c": "Gleis eins"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text nennt Gleis drei als Abfahrtsgleis.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t1_4",
+          "set_id": "set3",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Guten Tag, hier ist Herr Müller. Ihr Paket wurde heute zugestellt. Bitte holen Sie es ab."
+            }
+          ],
+          "prompt": "Was wurde zugestellt?",
+          "options": {
+            "a": "Ein Brief",
+            "b": "Ein Paket",
+            "c": "Ein Telefon"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass Ihr Paket zugestellt wurde.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t1_5",
+          "set_id": "set3",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Bitte beachten Sie, dass die Kasse drei wegen einer Störung geschlossen ist."
+            }
+          ],
+          "prompt": "Welche Kasse ist geschlossen?",
+          "options": {
+            "a": "Kasse eins",
+            "b": "Kasse drei",
+            "c": "Kasse fünf"
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis nennt ausdrücklich Kasse drei als geschlossen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Im Park",
+      "script": [
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Hallo Anna, hast du heute Zeit im Park?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ja, ich möchte ein Buch lesen und spazieren gehen."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Ich habe ein Picknick vorbereitet, willst du mitkommen?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Gerne, ich bringe Saft und ein paar Kekse mit."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Wir können um drei Uhr am Eingang treffen."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Super, bis später!"
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🥪",
+          "label": "Picknick"
+        },
+        "b": {
+          "icon": "📖",
+          "label": "Buch"
+        },
+        "c": {
+          "icon": "🥤",
+          "label": "Saft"
+        },
+        "d": {
+          "icon": "🍪",
+          "label": "Kekse"
+        },
+        "e": {
+          "icon": "⏰",
+          "label": "Treffen"
+        },
+        "f": {
+          "icon": "🌳",
+          "label": "Park"
+        },
+        "g": {
+          "icon": "🚶",
+          "label": "Spazieren"
+        },
+        "h": {
+          "icon": "⏳",
+          "label": "Zeit"
+        },
+        "i": {
+          "icon": "🚪",
+          "label": "Eingang"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set3_t2_1",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Was hat Thomas vorbereitet?",
+          "answer_key": "a",
+          "rationale": "Thomas sagt, er hat ein Picknick vorbereitet.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t2_2",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Was will Anna lesen?",
+          "answer_key": "b",
+          "rationale": "Anna möchte ein Buch lesen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t2_3",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Was bringt Anna zum Picknick?",
+          "answer_key": "c",
+          "rationale": "Anna sagt, sie bringt Saft und Kekse mit.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t2_4",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Um wie viel Uhr ist das Treffen?",
+          "answer_key": "e",
+          "rationale": "Sie vereinbaren, um drei Uhr zu treffen.",
+          "status": "machine_checked",
+          "solver_answer": "e",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t2_5",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Wo treffen sie sich?",
+          "answer_key": "i",
+          "rationale": "Sie treffen sich am Eingang.",
+          "status": "machine_checked",
+          "solver_answer": "i",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set3_t3_1",
+          "set_id": "set3",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Ich möchte einen Kaffee, bitte."
+            },
+            {
+              "speaker": "Tom",
+              "gender": "male",
+              "text": "Möchten Sie Milch dazu?"
+            },
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Ja, bitte."
+            }
+          ],
+          "prompt": "Was bestellt Anna?",
+          "options": {
+            "a": {
+              "icon": "coffee.png",
+              "label": "Kaffee"
+            },
+            "b": {
+              "icon": "tea.png",
+              "label": "Tee"
+            },
+            "c": {
+              "icon": "juice.png",
+              "label": "Saft"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Anna sagt, dass sie einen Kaffee möchte.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
+          ]
+        },
+        {
+          "id": "hoeren_set3_t3_2",
+          "set_id": "set3",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Wir treffen uns heute um 15 Uhr im Park."
+            },
+            {
+              "speaker": "Maria",
+              "gender": "female",
+              "text": "Ich komme mit meinem Hund, weil er Bewegung braucht."
+            },
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Super, bis dann."
+            }
+          ],
+          "prompt": "Wohin gehen Lukas und Maria?",
+          "options": {
+            "a": {
+              "icon": "cinema.png",
+              "label": "Kino"
+            },
+            "b": {
+              "icon": "park.png",
+              "label": "Park"
+            },
+            "c": {
+              "icon": "supermarket.png",
+              "label": "Supermarkt"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sie verabreden sich im Park.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
+          ]
+        },
+        {
+          "id": "hoeren_set3_t3_3",
+          "set_id": "set3",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Peter",
+              "gender": "male",
+              "text": "Der Zug hat Verspätung von zehn Minuten."
+            },
+            {
+              "speaker": "Claudia",
+              "gender": "female",
+              "text": "Oh, das ist ärgerlich, aber wir können noch pünktlich sein."
+            },
+            {
+              "speaker": "Peter",
+              "gender": "male",
+              "text": "Ja, wir laufen schnell."
+            }
+          ],
+          "prompt": "Wie lange Verspätung hat der Zug?",
+          "options": {
+            "a": {
+              "icon": "5min.png",
+              "label": "fünf Minuten"
+            },
+            "b": {
+              "icon": "10min.png",
+              "label": "zehn Minuten"
+            },
+            "c": {
+              "icon": "20min.png",
+              "label": "zwanzig Minuten"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Peter nennt zehn Minuten Verspätung.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
+          ]
+        },
+        {
+          "id": "hoeren_set3_t3_4",
+          "set_id": "set3",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Sarah",
+              "gender": "female",
+              "text": "Ich koche heute Spaghetti."
+            },
+            {
+              "speaker": "Mark",
+              "gender": "male",
+              "text": "Möchtest du, dass ich den Salat mache?"
+            },
+            {
+              "speaker": "Sarah",
+              "gender": "female",
+              "text": "Ja, das wäre gut."
+            }
+          ],
+          "prompt": "Was kocht Sarah?",
+          "options": {
+            "a": {
+              "icon": "pizza.png",
+              "label": "Pizza"
+            },
+            "b": {
+              "icon": "spaghetti.png",
+              "label": "Spaghetti"
+            },
+            "c": {
+              "icon": "soup.png",
+              "label": "Suppe"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sarah sagt, sie kocht Spaghetti.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
+          ]
+        },
+        {
+          "id": "hoeren_set3_t3_5",
+          "set_id": "set3",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Jana",
+              "gender": "female",
+              "text": "Am Wochenende fahre ich nach Berlin."
+            },
+            {
+              "speaker": "Erik",
+              "gender": "male",
+              "text": "Willst du mich besuchen?"
+            },
+            {
+              "speaker": "Jana",
+              "gender": "female",
+              "text": "Vielleicht, wenn ich Zeit habe."
+            }
+          ],
+          "prompt": "Wohin fährt Jana am Wochenende?",
+          "options": {
+            "a": {
+              "icon": "munich.png",
+              "label": "München"
+            },
+            "b": {
+              "icon": "berlin.png",
+              "label": "Berlin"
+            },
+            "c": {
+              "icon": "hamburg.png",
+              "label": "Hamburg"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Jana erwähnt, dass sie nach Berlin fährt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Neue Bäckerei im Stadtzentrum",
+      "script": [
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Guten Tag, hier ist Thomas von Radio Stadt."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Heute spreche ich mit Anna, die eine neue Bäckerei eröffnet."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Hallo, ich bin Anna."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wir haben letzte Woche unsere Bäckerei 'Süß & Lecker' eröffnet."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Wie viele Sorten Brot gibt es jetzt?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wir haben fünf Brotsorten und drei Kuchen."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Warum haben Sie die Bäckerei im Stadtzentrum eröffnet?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Weil viele Menschen dort arbeiten und wir ihnen frische Backwaren bieten."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Welche Öffnungszeiten haben Sie?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Montag bis Freitag von acht bis achtzehn Uhr."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Samstag von acht bis vierzehn Uhr."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Möchten Sie etwas Besonderes empfehlen?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ja, unser Schokoladenkuchen ist sehr beliebt."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set3_t4_1",
+          "set_id": "set3",
+          "teil": 4,
+          "statement": "Anna hat die Bäckerei letzte Woche eröffnet.",
+          "answer_key": "richtig",
+          "rationale": "Im Interview sagt Anna, dass sie die Bäckerei letzte Woche eröffnet hat.",
+          "status": "machine_checked",
+          "solver_answer": "richtig",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t4_2",
+          "set_id": "set3",
+          "teil": 4,
+          "statement": "Die Bäckerei heißt 'Süß & Lecker'.",
+          "answer_key": "richtig",
+          "rationale": "Anna nennt den Namen der Bäckerei als 'Süß & Lecker'.",
+          "status": "machine_checked",
+          "solver_answer": "richtig",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t4_3",
+          "set_id": "set3",
+          "teil": 4,
+          "statement": "Es gibt zehn Brotsorten in der Bäckerei.",
+          "answer_key": "falsch",
+          "rationale": "Anna sagt, dass es fünf Brotsorten gibt, nicht zehn.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t4_4",
+          "set_id": "set3",
+          "teil": 4,
+          "statement": "Die Bäckerei hat montags geschlossen.",
+          "answer_key": "falsch",
+          "rationale": "Die Öffnungszeiten beinhalten Montag von acht bis achtzehn Uhr, also ist sie geöffnet.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set3_t4_5",
+          "set_id": "set3",
+          "teil": 4,
+          "statement": "Der Schokoladenkuchen ist nicht sehr beliebt.",
+          "answer_key": "falsch",
+          "rationale": "Anna sagt, der Schokoladenkuchen ist sehr beliebt.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        }
+      ]
+    }
+  ]
+}

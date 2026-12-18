@@ -2,6 +2,7 @@ import { KeyboardEvent, useEffect, useRef, useState } from "react";
 import type {
   AttemptStateResponse,
   AttemptSubmitResult,
+  LesenPublicPayload,
   LesenPublicTeil,
 } from "../lib/ws";
 
@@ -18,7 +19,7 @@ function formatClock(totalSeconds: number): string {
 }
 
 export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
-  const teile = initialAttempt.payload.teile;
+  const teile = (initialAttempt.payload as LesenPublicPayload).teile;
   const [activeTeilIndex, setActiveTeilIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(
     initialAttempt.answers ?? {},

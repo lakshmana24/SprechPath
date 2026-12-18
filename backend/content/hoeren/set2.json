@@ -1,0 +1,582 @@
+{
+  "module": "hoeren",
+  "set_id": "set2",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set2_t1_1",
+          "set_id": "set2",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier ist die Zahnarztpraxis Müller. Ihr Termin ist morgen um zehn Uhr. Bitte kommen Sie pünktlich."
+            }
+          ],
+          "prompt": "Wann ist der Termin?",
+          "options": {
+            "a": "Morgen um zehn Uhr",
+            "b": "Heute um zehn Uhr",
+            "c": "Morgen um neun Uhr"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht: \"Ihr Termin ist morgen um zehn Uhr\".",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t1_2",
+          "set_id": "set2",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Achtung, der Zug nach Berlin fährt jetzt von Gleis drei statt von Gleis zwei."
+            }
+          ],
+          "prompt": "Von welchem Gleis fährt der Zug jetzt?",
+          "options": {
+            "a": "Gleis zwei",
+            "b": "Gleis drei",
+            "c": "Gleis vier"
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis lautet: \"fährt jetzt von Gleis drei\".",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t1_3",
+          "set_id": "set2",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Hallo, hier ist die Stadtbibliothek. Sie haben das Buch 'Deutsch für Anfänger' nicht zurückgebracht. Bitte bringen Sie es morgen zurück."
+            }
+          ],
+          "prompt": "Was muss der Hörer tun?",
+          "options": {
+            "a": "Ein neues Buch ausleihen",
+            "b": "Das Buch morgen zurückbringen",
+            "c": "Eine Gebühr bezahlen"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"Bitte bringen Sie es morgen zurück\".",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t1_4",
+          "set_id": "set2",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Liebe Kunden, heute gibt es 20 Prozent Rabatt auf frisches Obst und Gemüse."
+            }
+          ],
+          "prompt": "Wie hoch ist der Rabatt?",
+          "options": {
+            "a": "10 Prozent",
+            "b": "20 Prozent",
+            "c": "30 Prozent"
+          },
+          "answer_key": "b",
+          "rationale": "Der Satz sagt: \"20 Prozent Rabatt\".",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t1_5",
+          "set_id": "set2",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Abend, das Paket konnte nicht zugestellt werden. Wir kommen morgen wieder."
+            }
+          ],
+          "prompt": "Was passiert morgen?",
+          "options": {
+            "a": "Das Paket wird abgeholt",
+            "b": "Das Paket wird zugestellt",
+            "c": "Das Paket wird storniert"
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis lautet: \"Wir kommen morgen wieder\", also wird das Paket zugestellt.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Ein Tag im Büro",
+      "script": [
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Hallo Markus. Was machst du heute?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Ich schreibe eine E-Mail an den Chef."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Und dann? Hast du Zeit für einen Kaffee?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Ja, ich trinke gern Kaffee. Aber zuerst rufe ich meine Mutter an."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Gute Idee. Ich lerne heute Vokabeln für die Prüfung."
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Viel Erfolg! Ich gehe danach ins Fitnessstudio."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Schön. Ich kaufe dann ein neues Buch."
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Was ist dein Hobby? Ich spiele gern Gitarre."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ich koche gern. Und du? Was isst du heute?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Ich esse ein Sandwich. Es ist sehr lecker."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "📧",
+          "label": "eine E-Mail schreiben"
+        },
+        "b": {
+          "icon": "☕",
+          "label": "einen Kaffee trinken"
+        },
+        "c": {
+          "icon": "📞",
+          "label": "die Mutter anrufen"
+        },
+        "d": {
+          "icon": "📚",
+          "label": "Vokabeln lernen"
+        },
+        "e": {
+          "icon": "🏋️",
+          "label": "ins Fitnessstudio gehen"
+        },
+        "f": {
+          "icon": "📖",
+          "label": "ein Buch kaufen"
+        },
+        "g": {
+          "icon": "🎸",
+          "label": "Gitarre spielen"
+        },
+        "h": {
+          "icon": "🍳",
+          "label": "gerne kochen"
+        },
+        "i": {
+          "icon": "🥪",
+          "label": "ein Sandwich essen"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set2_t2_1",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Was macht Markus zuerst im Büro?",
+          "answer_key": "a",
+          "rationale": "Markus sagt: 'Ich schreibe eine E-Mail an den Chef.'",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t2_2",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Was macht Markus nach der E-Mail?",
+          "answer_key": "c",
+          "rationale": "Markus sagt: 'Aber zuerst rufe ich meine Mutter an.'",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t2_3",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Was macht Anna heute Nachmittag?",
+          "answer_key": "d",
+          "rationale": "Anna sagt: 'Ich lerne heute Vokabeln für die Prüfung.'",
+          "status": "machine_checked",
+          "solver_answer": "d",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t2_4",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Was ist das Hobby von Markus?",
+          "answer_key": "g",
+          "rationale": "Markus sagt: 'Ich spiele gern Gitarre.'",
+          "status": "machine_checked",
+          "solver_answer": "g",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t2_5",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Was isst Markus heute?",
+          "answer_key": "i",
+          "rationale": "Markus sagt: 'Ich esse ein Sandwich.'",
+          "status": "machine_checked",
+          "solver_answer": "i",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set2_t3_1",
+          "set_id": "set2",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Tom",
+              "gender": "male",
+              "text": "Ich möchte einen Kaffee, bitte."
+            },
+            {
+              "speaker": "Lisa",
+              "gender": "female",
+              "text": "Ich nehme auch einen Kaffee."
+            }
+          ],
+          "prompt": "Was bestellen die beiden?",
+          "options": {
+            "a": {
+              "icon": "coffee",
+              "label": "Kaffee"
+            },
+            "b": {
+              "icon": "tea",
+              "label": "Tee"
+            },
+            "c": {
+              "icon": "juice",
+              "label": "Saft"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Beide sagen, dass sie einen Kaffee wollen.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t3_2",
+          "set_id": "set2",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Mark",
+              "gender": "male",
+              "text": "Wir gehen heute ins Freibad."
+            },
+            {
+              "speaker": "Sophie",
+              "gender": "female",
+              "text": "Ja, ich nehme mein Badetuch mit."
+            }
+          ],
+          "prompt": "Wohin gehen sie?",
+          "options": {
+            "a": {
+              "icon": "park",
+              "label": "Park"
+            },
+            "b": {
+              "icon": "swim",
+              "label": "Schwimmbad"
+            },
+            "c": {
+              "icon": "cinema",
+              "label": "Kino"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sie sprechen vom Freibad, also vom Schwimmbad.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t3_3",
+          "set_id": "set2",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Ich lese ein spannendes Buch."
+            },
+            {
+              "speaker": "Peter",
+              "gender": "male",
+              "text": "Welches Buch ist das?"
+            }
+          ],
+          "prompt": "Was macht Anna?",
+          "options": {
+            "a": {
+              "icon": "cook",
+              "label": "Kochen"
+            },
+            "b": {
+              "icon": "read",
+              "label": "Lesen"
+            },
+            "c": {
+              "icon": "write",
+              "label": "Schreiben"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Anna sagt, dass sie ein Buch liest.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t3_4",
+          "set_id": "set2",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Laura",
+              "gender": "female",
+              "text": "Ich brauche ein Ticket für den Zug."
+            },
+            {
+              "speaker": "Felix",
+              "gender": "male",
+              "text": "Einfach am Schalter kaufen."
+            }
+          ],
+          "prompt": "Was braucht Laura?",
+          "options": {
+            "a": {
+              "icon": "ticket",
+              "label": "Ticket"
+            },
+            "b": {
+              "icon": "bread",
+              "label": "Brot"
+            },
+            "c": {
+              "icon": "phone",
+              "label": "Handy"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Laura erwähnt ausdrücklich ein Ticket.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t3_5",
+          "set_id": "set2",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Mia",
+              "gender": "female",
+              "text": "Ich koche heute Pasta."
+            },
+            {
+              "speaker": "Jonas",
+              "gender": "male",
+              "text": "Kann ich dir helfen?"
+            }
+          ],
+          "prompt": "Was kocht Mia?",
+          "options": {
+            "a": {
+              "icon": "pizza",
+              "label": "Pizza"
+            },
+            "b": {
+              "icon": "pasta",
+              "label": "Pasta"
+            },
+            "c": {
+              "icon": "soup",
+              "label": "Suppe"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Mia sagt, dass sie Pasta kocht.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Neue Bäckerei in der Stadt",
+      "script": [
+        {
+          "speaker": "Moderatorin",
+          "gender": "female",
+          "text": "Willkommen beim Radio. Heute sprechen wir mit dem Bäcker Thomas."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Guten Tag. Wir haben letzten Monat eine kleine Bäckerei eröffnet."
+        },
+        {
+          "speaker": "Moderatorin",
+          "gender": "female",
+          "text": "Was bieten Sie jeden Morgen an?"
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Frisches Brot, Brötchen und ein Stück Apfelkuchen."
+        },
+        {
+          "speaker": "Moderatorin",
+          "gender": "female",
+          "text": "Wie lange dauert das Backen von Brot?"
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Es dauert etwa drei Stunden, weil der Teig gehen muss."
+        },
+        {
+          "speaker": "Moderatorin",
+          "gender": "female",
+          "text": "Kommen Sie gern zu uns, wenn wir ein neues Rezept testen?"
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Ja, ich möchte immer neue Ideen ausprobieren."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set2_t4_1",
+          "set_id": "set2",
+          "teil": 4,
+          "statement": "Die Bäckerei wurde vor einem Monat eröffnet.",
+          "answer_key": "richtig",
+          "rationale": "Thomas sagt, dass sie letzten Monat eröffnet haben.",
+          "status": "machine_checked",
+          "solver_answer": "richtig",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t4_2",
+          "set_id": "set2",
+          "teil": 4,
+          "statement": "Thomas backt nur Kuchen, kein Brot.",
+          "answer_key": "falsch",
+          "rationale": "Er erwähnt frisches Brot und Brötchen im Angebot.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t4_3",
+          "set_id": "set2",
+          "teil": 4,
+          "statement": "Das Brot braucht drei Stunden zum Backen.",
+          "answer_key": "richtig",
+          "rationale": "Thomas erklärt, dass das Backen etwa drei Stunden dauert.",
+          "status": "machine_checked",
+          "solver_answer": "richtig",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t4_4",
+          "set_id": "set2",
+          "teil": 4,
+          "statement": "Die Moderatorin fragt, ob Thomas gern Kaffee trinkt.",
+          "answer_key": "falsch",
+          "rationale": "Eine solche Frage kommt im Interview nicht vor.",
+          "status": "machine_checked",
+          "solver_answer": "falsch",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set2_t4_5",
+          "set_id": "set2",
+          "teil": 4,
+          "statement": "Thomas möchte neue Rezepte testen.",
+          "answer_key": "richtig",
+          "rationale": "Er sagt, er möchte immer neue Ideen ausprobieren.",
+          "status": "machine_checked",
+          "solver_answer": "richtig",
+          "flags": []
+        }
+      ]
+    }
+  ]
+}

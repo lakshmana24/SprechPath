@@ -1,8 +1,9 @@
 """Attempt lifecycle, deterministic Lesen scoring, and mistake-bank recording."""
 
+from collections import Counter
+from datetime import timezone
 import json
 import random
-from collections import Counter
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -10,14 +11,21 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.config import Settings
 from app.content_bank import (
+    HoerenSet,
+    HoerenTeil1,
+    HoerenTeil2,
+    HoerenTeil3,
+    HoerenTeil4,
     LesenSet,
     LesenTeil4,
     ModuleName,
+    ScriptTurn,
     list_modules_summary,
     load_module_set,
     to_public_payload,
 )
 from app.db import AttemptRow, MistakeRow, utc_now
+from app.voices import assign_hoeren_voices, hoeren_clip_id_for_teil, scan_voice_pool
 
 AttemptMode = Literal["practice", "exam", "mock"]
 
@@ -98,6 +106,96 @@ def score_lesen(
     }
 
 
+def score_hoeren(
+    hoeren_set: HoerenSet,
+    answers: dict[str, str],
+    *,
+    scale_factor: float = 1.25,
+) -> dict[str, Any]:
+    """Deterministically score a HoerenSet (1 pt/item; Teil 2 options unique a–i)."""
+    reused_teil2_options: set[str] = set()
+    for teil in hoeren_set.teile:
+        if isinstance(teil, HoerenTeil2):
+            counts = Counter(
+                str(answers.get(item.id, "") or "").strip().lower()
+                for item in teil.items
+                if str(answers.get(item.id, "") or "").strip()
+            )
+            reused_teil2_options = {opt for opt, cnt in counts.items() if cnt > 1}
+
+    item_results: list[dict[str, Any]] = []
+    raw_points = 0
+    total_items = 0
+
+    for teil in hoeren_set.teile:
+        for item in teil.items:
+            total_items += 1
+            raw_user = str(answers.get(item.id, "") or "").strip()
+            norm_user = raw_user.lower()
+
+            if not norm_user:
+                correct = False
+                flag: str | None = "unanswered"
+            elif item.teil == 2 and norm_user in reused_teil2_options:
+                correct = False
+                flag = "double_used_option"
+            elif norm_user == item.answer_key.lower():
+                correct = True
+                flag = None
+                raw_points += 1
+            else:
+                correct = False
+                flag = "wrong"
+
+            item_results.append(
+                {
+                    "item_id": item.id,
+                    "teil": item.teil,
+                    "user_answer": raw_user,
+                    "correct_answer": item.answer_key,
+                    "correct": correct,
+                    "rationale": item.rationale,
+                    "flag": flag,
+                }
+            )
+
+    scaled_score = round(raw_points * scale_factor, 2)
+    max_scaled = round(total_items * scale_factor, 2)
+    return {
+        "raw_score": float(raw_points),
+        "max_raw": total_items,
+        "scaled_score": scaled_score,
+        "max_scaled": max_scaled,
+        "items": item_results,
+    }
+
+
+def _build_hoeren_meta(
+    hoeren_set: HoerenSet,
+    play_counts: dict[str, int],
+    mode: AttemptMode,
+    settings: Settings,
+) -> dict[str, Any]:
+    max_plays_by_clip: dict[str, int | None] = {}
+    for teil in hoeren_set.teile:
+        if isinstance(teil, HoerenTeil2):
+            cid = hoeren_clip_id_for_teil(hoeren_set.set_id, 2, "")
+            max_plays_by_clip[cid] = None if mode == "practice" else int(teil.plays)
+        elif isinstance(teil, HoerenTeil4):
+            cid = hoeren_clip_id_for_teil(hoeren_set.set_id, 4, "")
+            max_plays_by_clip[cid] = None if mode == "practice" else int(teil.plays)
+        else:
+            for item in teil.items:
+                cid = hoeren_clip_id_for_teil(hoeren_set.set_id, int(item.teil), item.id)
+                max_plays_by_clip[cid] = None if mode == "practice" else int(item.plays)
+
+    return {
+        "max_plays_by_clip": max_plays_by_clip,
+        "play_counts": {k: int(v) for k, v in play_counts.items()},
+        "pause_before_repeat_ms": settings.hoeren_pause_before_repeat_ms,
+    }
+
+
 def _timer_minutes_for(module: ModuleName, mode: AttemptMode, settings: Settings) -> int | None:
     if mode == "practice":
         return None
@@ -130,6 +228,13 @@ def start_attempt(
     loaded = load_module_set(module, chosen_set_id, settings)
     attempt_id = str(uuid4())
     now = utc_now()
+    voice_assignment_json: str | None = None
+    play_counts_json: str | None = None
+    if isinstance(loaded, HoerenSet):
+        pool = scan_voice_pool(settings)
+        assignment = assign_hoeren_voices(loaded, pool, settings)
+        voice_assignment_json = json.dumps(assignment, ensure_ascii=False)
+        play_counts_json = "{}"
 
     with db_factory() as db:
         db.add(
@@ -144,13 +249,14 @@ def start_attempt(
                 raw_score=None,
                 scaled_score=None,
                 answers_json="{}",
-                voice_assignment_json=None,
+                voice_assignment_json=voice_assignment_json,
+                play_counts_json=play_counts_json,
                 status="in_progress",
             )
         )
         db.commit()
 
-    return {
+    response: dict[str, Any] = {
         "attempt_id": attempt_id,
         "module": module,
         "set_id": chosen_set_id,
@@ -161,6 +267,9 @@ def start_attempt(
         "answers": {},
         "payload": to_public_payload(loaded),
     }
+    if isinstance(loaded, HoerenSet):
+        response["hoeren_meta"] = _build_hoeren_meta(loaded, {}, mode, settings)
+    return response
 
 
 def get_attempt(
@@ -184,7 +293,12 @@ def get_attempt(
 
     remaining_seconds: int | None = None
     if timer_minutes is not None and row.status == "in_progress":
-        elapsed = (utc_now() - row.started_at).total_seconds()
+        started_at = (
+            row.started_at
+            if row.started_at.tzinfo is not None
+            else row.started_at.replace(tzinfo=timezone.utc)
+        )
+        elapsed = (utc_now() - started_at).total_seconds()
         remaining_seconds = max(0, int(timer_minutes * 60 - elapsed))
 
     response: dict[str, Any] = {
@@ -200,7 +314,12 @@ def get_attempt(
         "answers": answers,
         "payload": to_public_payload(loaded),
     }
-    if row.status == "submitted" and isinstance(loaded, LesenSet):
+    if isinstance(loaded, HoerenSet):
+        play_counts = json.loads(row.play_counts_json or "{}")
+        response["hoeren_meta"] = _build_hoeren_meta(
+            loaded, play_counts, mode, settings
+        )
+    if row.status == "submitted" and isinstance(loaded, (LesenSet, HoerenSet)):
         response["result"] = _format_submitted_result(
             loaded, answers, row, mode, settings
         )
@@ -245,7 +364,7 @@ def submit_attempt(
         mode: AttemptMode = row.mode  # type: ignore[assignment]
         loaded = load_module_set(module, row.set_id, settings)
 
-        if not isinstance(loaded, LesenSet):
+        if not isinstance(loaded, (LesenSet, HoerenSet)):
             raise NotImplementedError(
                 f"Submission for module '{module}' arrives in a later milestone."
             )
@@ -260,9 +379,14 @@ def submit_attempt(
             current_answers = {str(k): str(v) for k, v in answers.items()}
             row.answers_json = json.dumps(current_answers, ensure_ascii=False)
 
-        scored = score_lesen(
-            loaded, current_answers, scale_factor=settings.score_scale_factor
-        )
+        if isinstance(loaded, LesenSet):
+            scored = score_lesen(
+                loaded, current_answers, scale_factor=settings.score_scale_factor
+            )
+        else:
+            scored = score_hoeren(
+                loaded, current_answers, scale_factor=settings.score_scale_factor
+            )
         now = utc_now()
         row.raw_score = scored["raw_score"]
         row.scaled_score = scored["scaled_score"]
@@ -289,13 +413,16 @@ def submit_attempt(
 
 
 def _format_submitted_result(
-    loaded: LesenSet,
+    loaded: LesenSet | HoerenSet,
     answers: dict[str, str],
     row: AttemptRow,
     mode: AttemptMode,
     settings: Settings,
 ) -> dict[str, Any]:
-    scored = score_lesen(loaded, answers, scale_factor=settings.score_scale_factor)
+    if isinstance(loaded, LesenSet):
+        scored = score_lesen(loaded, answers, scale_factor=settings.score_scale_factor)
+    else:
+        scored = score_hoeren(loaded, answers, scale_factor=settings.score_scale_factor)
     base: dict[str, Any] = {
         "attempt_id": row.id,
         "module": row.module,
@@ -316,3 +443,101 @@ def _format_submitted_result(
     else:
         base["items"] = []
     return base
+
+
+def _resolve_hoeren_clip(
+    hoeren_set: HoerenSet, item_id: str
+) -> tuple[str, int, list[ScriptTurn]]:
+    t2_clip = hoeren_clip_id_for_teil(hoeren_set.set_id, 2, "")
+    t4_clip = hoeren_clip_id_for_teil(hoeren_set.set_id, 4, "")
+
+    for teil in hoeren_set.teile:
+        if isinstance(teil, HoerenTeil1):
+            for it in teil.items:
+                if it.id == item_id:
+                    return it.id, int(it.plays), list(it.script)
+        elif isinstance(teil, HoerenTeil2):
+            if item_id == t2_clip or any(it.id == item_id for it in teil.items):
+                return t2_clip, int(teil.plays), list(teil.script)
+        elif isinstance(teil, HoerenTeil3):
+            for it in teil.items:
+                if it.id == item_id:
+                    return it.id, int(it.plays), list(it.script)
+        elif isinstance(teil, HoerenTeil4):
+            if item_id == t4_clip or any(it.id == item_id for it in teil.items):
+                return t4_clip, int(teil.plays), list(teil.script)
+
+    raise FileNotFoundError(f"Unknown Hören item '{item_id}'.")
+
+
+def prepare_hoeren_audio_request(
+    db_factory: sessionmaker[Session],
+    settings: Settings,
+    *,
+    attempt_id: str,
+    item_id: str,
+    display_name: str,
+) -> dict[str, Any] | None:
+    """Validate ownership & play limit before synthesis without leaking keys."""
+    with db_factory() as db:
+        row = db.get(AttemptRow, attempt_id)
+        if row is None or row.user_display_name != display_name:
+            return None
+        if row.module != "hoeren":
+            raise ValueError("Audio playback is only supported for Hören attempts.")
+
+        loaded = load_module_set("hoeren", row.set_id, settings)
+        assert isinstance(loaded, HoerenSet)
+        clip_id, max_plays, turns = _resolve_hoeren_clip(loaded, item_id)
+
+        play_counts = json.loads(row.play_counts_json or "{}")
+        used = int(play_counts.get(clip_id, 0))
+        if row.mode in ("exam", "mock") and used >= max_plays:
+            raise PermissionError(
+                f"Play limit reached ({max_plays} play(s) allowed in {row.mode} mode)."
+            )
+
+        assignment = json.loads(row.voice_assignment_json or "{}")
+        if not assignment:
+            assignment = assign_hoeren_voices(
+                loaded, scan_voice_pool(settings), settings
+            )
+            row.voice_assignment_json = json.dumps(assignment, ensure_ascii=False)
+            db.commit()
+
+    clip_voices = (
+        assignment.get("clips", {}).get(clip_id, {}).get("speakers", {})
+    )
+    return {
+        "clip_id": clip_id,
+        "mode": row.mode,
+        "max_plays": None if row.mode == "practice" else max_plays,
+        "used_before": used,
+        "turns": turns,
+        "speaker_voices": clip_voices,
+    }
+
+
+def record_hoeren_play(
+    db_factory: sessionmaker[Session],
+    *,
+    attempt_id: str,
+    clip_id: str,
+    max_plays: int | None,
+) -> int:
+    """Atomically verify remaining plays and increment play count in DB."""
+    with db_factory() as db:
+        row = db.get(AttemptRow, attempt_id)
+        if row is None:
+            raise FileNotFoundError("Attempt not found.")
+        play_counts = json.loads(row.play_counts_json or "{}")
+        used = int(play_counts.get(clip_id, 0))
+        if row.mode in ("exam", "mock") and max_plays is not None and used >= max_plays:
+            raise PermissionError(
+                f"Play limit reached ({max_plays} play(s) allowed in {row.mode} mode)."
+            )
+        new_count = used + 1
+        play_counts[clip_id] = new_count
+        row.play_counts_json = json.dumps(play_counts, ensure_ascii=False)
+        db.commit()
+        return new_count
