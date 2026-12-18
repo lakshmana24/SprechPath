@@ -1,0 +1,46 @@
+{
+  "module": "schreiben",
+  "set_id": "set2",
+  "tasks": [
+    {
+      "id": "schreiben_set2_t1",
+      "set_id": "set2",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du möchtest deine Freundin zu deinem Geburtstag einladen und ihr kurz per SMS die wichtigsten Infos geben.",
+      "content_points": [
+        "Datum und Uhrzeit nennen",
+        "Ort angeben",
+        "Bitte um Rückmeldung"
+      ],
+      "sample_solution": "Hey Lena, ich feiere am Samstag um 18 Uhr in meiner Wohnung. Hast du Zeit? Bring gern etwas zu trinken mit. Freue mich!",
+      "rationale": "Die Aufgabe verlangt kurze, alltägliche Informationen in einem informellen SMS‑Stil. Sie übt das Schreiben von Datum, Uhrzeit, Ort und einer kurzen Bitte – typische A2‑Themen mit einfachem Vokabular und kurzen Sätzen.",
+      "status": "machine_checked",
+      "solver_answer": "ok",
+      "flags": []
+    },
+    {
+      "id": "schreiben_set2_t2",
+      "set_id": "set2",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie erhalten eine Einladung zu einer Produktpräsentation und möchten wegen einer Terminüberschneidung um einen neuen Termin bitten.",
+      "content_points": [
+        "Dank für die Einladung ausdrücken",
+        "Absage wegen Terminüberschneidung formulieren",
+        "Vorschlag für neuen Termin machen"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller, vielen Dank für Ihre Einladung zur Produktpräsentation am 12. Mai. Ich nehme gern teil, habe jedoch eine Terminüberschneidung. Könnten wir den Termin auf den 14. Mai verschieben? Mit freundlichen Grüßen, Anna Schmidt",
+      "rationale": "Die Aufgabe verlangt einen kurzen, höflichen Brief im Sie‑Register. Mit 36 Wörtern liegt der Text im geforderten Umfang (30‑40 Wörter). Die geforderten Punkte führen zu typischen A2‑Strukturen: Dank, Entschuldigung, Terminvorschlag. Dabei werden Präsens, Perfekt und Modalverb (könnten) verwendet, was dem A2‑Sprachniveau entspricht.",
+      "status": "machine_checked",
+      "solver_answer": "ok",
+      "flags": []
+    }
+  ]
+}

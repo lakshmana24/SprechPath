@@ -19,12 +19,15 @@ from app.content_bank import (
     LesenSet,
     LesenTeil4,
     ModuleName,
+    SchreibenSet,
     ScriptTurn,
     list_modules_summary,
     load_module_set,
     to_public_payload,
 )
 from app.db import AttemptRow, MistakeRow, utc_now
+from app.providers.base import LLMProvider
+from app.schreiben import evaluate_schreiben_task
 from app.voices import assign_hoeren_voices, hoeren_clip_id_for_teil, scan_voice_pool
 
 AttemptMode = Literal["practice", "exam", "mock"]
@@ -319,10 +322,19 @@ def get_attempt(
         response["hoeren_meta"] = _build_hoeren_meta(
             loaded, play_counts, mode, settings
         )
-    if row.status == "submitted" and isinstance(loaded, (LesenSet, HoerenSet)):
-        response["result"] = _format_submitted_result(
-            loaded, answers, row, mode, settings
-        )
+    if isinstance(loaded, SchreibenSet):
+        evals = json.loads(row.evaluations_json or "{}")
+        response["evaluations"] = evals if mode == "practice" else {}
+    if row.status == "submitted":
+        if isinstance(loaded, (LesenSet, HoerenSet)):
+            response["result"] = _format_submitted_result(
+                loaded, answers, row, mode, settings
+            )
+        elif isinstance(loaded, SchreibenSet):
+            evals = json.loads(row.evaluations_json or "{}")
+            response["result"] = _format_schreiben_submitted_result(
+                loaded, evals, row, mode, settings
+            )
     return response
 
 
@@ -541,3 +553,206 @@ def record_hoeren_play(
         row.play_counts_json = json.dumps(play_counts, ensure_ascii=False)
         db.commit()
         return new_count
+
+
+def get_attempt_module_for_user(
+    db_factory: sessionmaker[Session],
+    *,
+    attempt_id: str,
+    display_name: str,
+) -> str | None:
+    """Return the module name for an attempt owned by display_name, or None."""
+    with db_factory() as db:
+        row = db.get(AttemptRow, attempt_id)
+        if row is None or row.user_display_name != display_name:
+            return None
+        return str(row.module)
+
+
+def _format_schreiben_submitted_result(
+    loaded: SchreibenSet,
+    evaluations: dict[str, dict[str, Any]],
+    row: AttemptRow,
+    mode: AttemptMode,
+    settings: Settings,
+) -> dict[str, Any]:
+    raw_total = round(
+        sum(
+            float((evaluations.get(task.id) or {}).get("raw_score", 0.0))
+            for task in loaded.tasks
+        ),
+        2,
+    )
+    max_raw = float(len(loaded.tasks) * 10)
+    scaled_score = round(raw_total * settings.score_scale_factor, 2)
+    max_scaled = round(max_raw * settings.score_scale_factor, 2)
+    tasks_list = (
+        [evaluations[task.id] for task in loaded.tasks if task.id in evaluations]
+        if mode == "practice"
+        else []
+    )
+    return {
+        "attempt_id": row.id,
+        "module": "schreiben",
+        "set_id": row.set_id,
+        "mode": mode,
+        "raw_score": raw_total,
+        "max_raw": max_raw,
+        "scaled_score": scaled_score,
+        "max_scaled": max_scaled,
+        "disclaimer": (
+            "Practice estimate, not an official result. "
+            "SprechPath is not affiliated with the Goethe-Institut or telc."
+        ),
+        "feedback_hidden": mode != "practice",
+        "items": [],
+        "tasks": tasks_list,
+    }
+
+
+async def evaluate_schreiben_for_attempt(
+    db_factory: sessionmaker[Session],
+    settings: Settings,
+    *,
+    attempt_id: str,
+    task_id: str,
+    text: str,
+    display_name: str,
+    llm: LLMProvider,
+) -> dict[str, Any] | None:
+    """Evaluate one Schreiben task text, persist draft + evaluation, and return feedback."""
+    with db_factory() as db:
+        row = db.get(AttemptRow, attempt_id)
+        if row is None or row.user_display_name != display_name:
+            return None
+        if row.module != "schreiben":
+            raise ValueError("Evaluation is only supported for Schreiben attempts.")
+        if row.status != "in_progress":
+            raise ValueError("Attempt has already been submitted.")
+        loaded = load_module_set("schreiben", row.set_id, settings)
+        assert isinstance(loaded, SchreibenSet)
+        task = next((t for t in loaded.tasks if t.id == task_id), None)
+        if task is None:
+            raise FileNotFoundError(f"Unknown Schreiben task '{task_id}'.")
+        mode: AttemptMode = row.mode  # type: ignore[assignment]
+
+    evaluation = await evaluate_schreiben_task(
+        task=task, learner_text=text, llm=llm, settings=settings
+    )
+    evaluation["evaluated_text"] = text.strip()
+
+    with db_factory() as db:
+        row = db.get(AttemptRow, attempt_id)
+        if row is None:
+            return None
+        answers = json.loads(row.answers_json or "{}")
+        answers[task_id] = text
+        row.answers_json = json.dumps(answers, ensure_ascii=False)
+        evals = json.loads(row.evaluations_json or "{}")
+        evals[task_id] = evaluation
+        row.evaluations_json = json.dumps(evals, ensure_ascii=False)
+        db.commit()
+
+    if mode != "practice":
+        return {
+            "attempt_id": attempt_id,
+            "task_id": task_id,
+            "feedback_hidden": True,
+            "raw_score": None,
+        }
+    return {
+        "attempt_id": attempt_id,
+        "task_id": task_id,
+        "feedback_hidden": False,
+        "evaluation": evaluation,
+    }
+
+
+async def submit_schreiben_attempt(
+    db_factory: sessionmaker[Session],
+    settings: Settings,
+    *,
+    attempt_id: str,
+    display_name: str,
+    answers: dict[str, str] | None,
+    llm: LLMProvider,
+) -> dict[str, Any] | None:
+    """Evaluate all tasks in a Schreiben attempt, persist score + mistakes, and finalize."""
+    with db_factory() as db:
+        row = db.get(AttemptRow, attempt_id)
+        if row is None or row.user_display_name != display_name:
+            return None
+        loaded = load_module_set("schreiben", row.set_id, settings)
+        assert isinstance(loaded, SchreibenSet)
+        mode: AttemptMode = row.mode  # type: ignore[assignment]
+        current_answers = json.loads(row.answers_json or "{}")
+        evals = json.loads(row.evaluations_json or "{}")
+        if row.status == "submitted":
+            return _format_schreiben_submitted_result(
+                loaded, evals, row, mode, settings
+            )
+        if answers is not None:
+            current_answers = {str(k): str(v) for k, v in answers.items()}
+
+    for task in loaded.tasks:
+        learner_text = str(current_answers.get(task.id, "") or "")
+        existing = evals.get(task.id)
+        if existing and existing.get("evaluated_text") == learner_text.strip():
+            continue
+        evaluated = await evaluate_schreiben_task(
+            task=task, learner_text=learner_text, llm=llm, settings=settings
+        )
+        evaluated["evaluated_text"] = learner_text.strip()
+        evals[task.id] = evaluated
+
+    raw_total = round(
+        sum(float((evals.get(t.id) or {}).get("raw_score", 0.0)) for t in loaded.tasks),
+        2,
+    )
+    scaled_score = round(raw_total * settings.score_scale_factor, 2)
+    now = utc_now()
+
+    with db_factory() as db:
+        row = db.get(AttemptRow, attempt_id)
+        if row is None:
+            return None
+        row.answers_json = json.dumps(current_answers, ensure_ascii=False)
+        row.evaluations_json = json.dumps(evals, ensure_ascii=False)
+        row.raw_score = raw_total
+        row.scaled_score = scaled_score
+        row.finished_at = now
+        row.status = "submitted"
+
+        for task in loaded.tasks:
+            ev = evals.get(task.id, {})
+            missing_pts = [
+                cp["point"]
+                for cp in ev.get("content_points", [])
+                if not cp.get("covered")
+            ]
+            if missing_pts or float(ev.get("raw_score", 0.0)) < 6.0:
+                first_corr = (ev.get("corrections") or [None])[0]
+                rationale = (
+                    f"Missing points: {', '.join(missing_pts)}. "
+                    if missing_pts
+                    else ""
+                ) + (
+                    first_corr["explanation_en"]
+                    if first_corr
+                    else "Review word count, register, and task points."
+                )
+                db.add(
+                    MistakeRow(
+                        user_display_name=display_name,
+                        module="schreiben",
+                        item_id=task.id,
+                        user_answer=str(current_answers.get(task.id, "") or "(empty)")[:400],
+                        correct_answer=task.sample_solution,
+                        rationale=rationale.strip(),
+                        created_at=now,
+                        reviewed_at=None,
+                    )
+                )
+        db.commit()
+
+    return _format_schreiben_submitted_result(loaded, evals, row, mode, settings)

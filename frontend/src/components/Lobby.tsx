@@ -5,7 +5,7 @@ interface LobbyProps {
   displayName: string;
   onStartExam: () => void;
   onStartAttempt: (
-    module: "lesen" | "hoeren",
+    module: "lesen" | "hoeren" | "schreiben",
     setId: string | null,
     mode: "practice" | "exam",
   ) => Promise<void>;
@@ -13,7 +13,7 @@ interface LobbyProps {
 }
 
 interface WrittenModuleCardProps {
-  module: "lesen" | "hoeren";
+  module: "lesen" | "hoeren" | "schreiben";
   title: string;
   badge: string;
   description: string;
@@ -41,7 +41,12 @@ function WrittenModuleCard({
   const [startError, setStartError] = useState<string | null>(null);
 
   const hasPlayable = sets.some((s) => allowUnapproved || s.approved_items > 0);
-  const labelCap = module === "lesen" ? "Lesen" : "Hören";
+  const labelCap =
+    module === "lesen"
+      ? "Lesen"
+      : module === "hoeren"
+        ? "Hören"
+        : "Schreiben";
 
   async function handleStartClick() {
     setStarting(true);
@@ -119,11 +124,10 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "practice"}
                   onClick={() => setMode("practice")}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400 ${
-                    mode === "practice"
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400 ${mode === "practice"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                  }`}
+                    }`}
                 >
                   Practice
                 </button>
@@ -131,11 +135,10 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "exam"}
                   onClick={() => setMode("exam")}
-                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400 ${
-                    mode === "exam"
+                  className={`rounded-lg border px-3 py-2 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-slate-400 ${mode === "exam"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                  }`}
+                    }`}
                 >
                   Exam (30m)
                 </button>
@@ -185,6 +188,7 @@ export function Lobby({
 }: LobbyProps) {
   const [lesenSets, setLesenSets] = useState<ModuleSetSummary[]>([]);
   const [hoerenSets, setHoerenSets] = useState<ModuleSetSummary[]>([]);
+  const [schreibenSets, setSchreibenSets] = useState<ModuleSetSummary[]>([]);
   const [allowUnapproved, setAllowUnapproved] = useState(false);
   const [modulesLoading, setModulesLoading] = useState(true);
   const [modulesError, setModulesError] = useState<string | null>(null);
@@ -204,6 +208,7 @@ export function Lobby({
       .then((data) => {
         setLesenSets(data.modules.lesen ?? []);
         setHoerenSets(data.modules.hoeren ?? []);
+        setSchreibenSets(data.modules.schreiben ?? []);
         setAllowUnapproved(Boolean(data.allow_unapproved));
         setModulesError(null);
       })
@@ -236,7 +241,8 @@ export function Lobby({
         <p className="mt-2 text-sm text-slate-700">
           Ready to practise, <span className="font-semibold">{displayName}</span>?
           Choose <strong>Sprechen</strong> (speaking), <strong>Lesen</strong>{" "}
-          (reading), or <strong>Hören</strong> (listening).
+          (reading), <strong>Hören</strong> (listening), or{" "}
+          <strong>Schreiben</strong> (writing).
         </p>
       </div>
 
@@ -311,6 +317,18 @@ export function Lobby({
         badge="30 min exam timer · 20 items · strict exam play limits"
         description="Short announcements (2 plays), dialogue matching a–i (1 play), short conversations (1 play), and radio interview richtig/falsch (2 plays)."
         sets={hoerenSets}
+        allowUnapproved={allowUnapproved}
+        loading={modulesLoading}
+        loadError={modulesError}
+        onStartAttempt={onStartAttempt}
+      />
+
+      <WrittenModuleCard
+        module="schreiben"
+        title="Schreiben (Writing · Teile 1–2)"
+        badge="30 min exam timer · SMS (20–30w) & Email (30–40w)"
+        description="Informal SMS (du) and semi-formal email (Sie) with 3 content points each, live word counter, deterministic register checks, and AI feedback."
+        sets={schreibenSets}
         allowUnapproved={allowUnapproved}
         loading={modulesLoading}
         loadError={modulesError}

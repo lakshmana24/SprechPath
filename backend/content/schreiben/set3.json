@@ -1,0 +1,46 @@
+{
+  "module": "schreiben",
+  "set_id": "set3",
+  "tasks": [
+    {
+      "id": "schreiben_set3_t1",
+      "set_id": "set3",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Deine Freundin Lisa lädt dich zu ihrer Geburtstagsfeier am Samstag ein. Antworte ihr per SMS, ob du kommst und frage nach dem Kuchen.",
+      "content_points": [
+        "Bestätigung der Teilnahme",
+        "Tag und Uhrzeit nennen",
+        "Frage nach Kuchen"
+      ],
+      "sample_solution": "Hey Lisa, danke für die Einladung! Ich komme gern am Samstag um 18 Uhr. Bringst du Kuchen mit? Freue mich und wir können zusammen tanzen.",
+      "rationale": "Die Aufgabe verlangt kurze, alltägliche Sätze, die typische A2‑Vokabeln und Grammatik (Präsens, Modalverb gern, Frageformen) enthalten. Der informelle SMS‑Stil fördert das Du‑Register und das Schreiben von 20‑30 Wörtern, passend zum A2‑Niveau.",
+      "status": "machine_checked",
+      "solver_answer": "ok",
+      "flags": []
+    },
+    {
+      "id": "schreiben_set3_t2",
+      "set_id": "set3",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie erhalten eine Einladung zu einer Produktpräsentation am 12. Mai und müssen höflich absagen.",
+      "content_points": [
+        "Dank für die Einladung",
+        "Begründung der Absage",
+        "Wünsche für die Veranstaltung"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller, vielen Dank für Ihre Einladung zur Präsentation am 12. Mai. Ich kann leider nicht kommen, weil ich an diesem Tag einen Arzttermin habe. Ich wünsche Ihnen viel Erfolg. Mit freundlichen Grüßen, Anna Schmidt",
+      "rationale": "Die Aufgabe prüft, ob die Lernenden eine kurze, semi‑formelle E‑Mail im Sie‑Register schreiben können, einen Grund angeben und höflich abschließen – typische A2‑Kompetenzen in Grammatik und Wortschatz.",
+      "status": "machine_checked",
+      "solver_answer": "ok",
+      "flags": []
+    }
+  ]
+}

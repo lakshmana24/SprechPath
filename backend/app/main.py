@@ -24,12 +24,15 @@ from pydantic import BaseModel, Field
 
 from app.attempts import (
     AttemptMode,
+    evaluate_schreiben_for_attempt,
     get_attempt,
+    get_attempt_module_for_user,
     prepare_hoeren_audio_request,
     record_hoeren_play,
     save_attempt_answers,
     start_attempt,
     submit_attempt,
+    submit_schreiben_attempt,
 )
 from app.audio_cache import is_valid_cache_filename, resolve_cached_audio_path
 from app.hoeren_audio import synthesize_hoeren_clip
@@ -104,6 +107,13 @@ class AnswersPayload(BaseModel):
     """Request payload for autosaving or submitting item answers."""
 
     answers: dict[str, str] | None = None
+
+
+class SchreibenEvaluateRequest(BaseModel):
+    """Request payload to evaluate one Schreiben task response."""
+
+    task_id: str = Field(min_length=1, max_length=64)
+    text: str = Field(default="", max_length=4000)
 
 
 class _StructuredFormatter(logging.Formatter):
@@ -624,6 +634,42 @@ def create_app(
             )
         return result
 
+    @application.post("/api/schreiben/{attempt_id}/evaluate")
+    async def evaluate_schreiben_route(
+        attempt_id: str,
+        payload: SchreibenEvaluateRequest,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, Any]:
+        """Run deterministic + LLM evaluation on one Schreiben task inside an attempt."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        llm: LLMProvider = request.app.state.llm_provider
+        try:
+            result = await evaluate_schreiben_for_attempt(
+                db_factory,
+                current_cfg,
+                attempt_id=attempt_id,
+                task_id=payload.task_id,
+                text=payload.text,
+                display_name=user.display_name,
+                llm=llm,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+            ) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+            ) from exc
+        if result is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Attempt not found.",
+            )
+        return result
+
     @application.post("/api/attempts/{attempt_id}/submit")
     async def submit_attempt_route(
         attempt_id: str,
@@ -634,19 +680,43 @@ def create_app(
         """Score and submit an attempt, returning practice feedback or exam score only."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
-        try:
-            result = await asyncio.to_thread(
-                submit_attempt,
+        module = await asyncio.to_thread(
+            get_attempt_module_for_user,
+            db_factory,
+            attempt_id=attempt_id,
+            display_name=user.display_name,
+        )
+        if module is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Attempt not found.",
+            )
+
+        answers_val = payload.answers if payload is not None else None
+        if module == "schreiben":
+            llm: LLMProvider = request.app.state.llm_provider
+            result = await submit_schreiben_attempt(
                 db_factory,
                 current_cfg,
                 attempt_id=attempt_id,
                 display_name=user.display_name,
-                answers=payload.answers if payload is not None else None,
+                answers=answers_val,
+                llm=llm,
             )
-        except NotImplementedError as exc:
-            raise HTTPException(
-                status_code=status.HTTP_501_NOT_IMPLEMENTED, detail=str(exc)
-            ) from exc
+        else:
+            try:
+                result = await asyncio.to_thread(
+                    submit_attempt,
+                    db_factory,
+                    current_cfg,
+                    attempt_id=attempt_id,
+                    display_name=user.display_name,
+                    answers=answers_val,
+                )
+            except NotImplementedError as exc:
+                raise HTTPException(
+                    status_code=status.HTTP_501_NOT_IMPLEMENTED, detail=str(exc)
+                ) from exc
         if result is None:
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,

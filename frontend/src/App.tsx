@@ -7,6 +7,7 @@ import { LesenPlayer } from "./components/LesenPlayer";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
 import { Report } from "./components/Report";
+import { SchreibenPlayer } from "./components/SchreibenPlayer";
 import type {
   AttemptStateResponse,
   ExamReportData,
@@ -20,6 +21,7 @@ type Screen =
   | "exam"
   | "lesen"
   | "hoeren"
+  | "schreiben"
   | "report"
   | "history";
 
@@ -43,7 +45,7 @@ function getHashReportId(): string | null {
 }
 
 function getHashAttemptTarget(): {
-  screen: "lesen" | "hoeren";
+  screen: "lesen" | "hoeren" | "schreiben";
   attemptId: string;
 } | null {
   const hash = window.location.hash;
@@ -54,6 +56,10 @@ function getHashAttemptTarget(): {
   if (hash.startsWith("#hoeren=")) {
     const id = hash.slice("#hoeren=".length).trim();
     return id ? { screen: "hoeren", attemptId: id } : null;
+  }
+  if (hash.startsWith("#schreiben=")) {
+    const id = hash.slice("#schreiben=".length).trim();
+    return id ? { screen: "schreiben", attemptId: id } : null;
   }
   return null;
 }
@@ -127,7 +133,7 @@ export function App() {
               const attempt = (await attRes.json()) as AttemptStateResponse;
               setActiveAttempt(attempt);
               setAttemptLoadError(null);
-              setScreen(attempt.module === "hoeren" ? "hoeren" : "lesen");
+              setScreen(attempt.module);
             } else {
               setAttemptLoadError("Could not find that saved session.");
             }
@@ -206,7 +212,7 @@ export function App() {
   }
 
   async function handleStartAttempt(
-    module: "lesen" | "hoeren",
+    module: "lesen" | "hoeren" | "schreiben",
     setId: string | null,
     mode: "practice" | "exam",
   ) {
@@ -364,9 +370,19 @@ export function App() {
           />
         )}
 
+        {authChecked && user && screen === "schreiben" && activeAttempt && (
+          <SchreibenPlayer
+            key={activeAttempt.attempt_id}
+            initialAttempt={activeAttempt}
+            onExitLobby={openLobby}
+          />
+        )}
+
         {authChecked &&
           user &&
-          (screen === "lesen" || screen === "hoeren") &&
+          (screen === "lesen" ||
+            screen === "hoeren" ||
+            screen === "schreiben") &&
           !activeAttempt && (
             <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
               <p>{attemptLoadError ?? "Loading saved session..."}</p>

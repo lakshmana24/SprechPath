@@ -1,0 +1,48 @@
+{
+  "module": "schreiben",
+  "set_id": "set1",
+  "tasks": [
+    {
+      "id": "schreiben_set1_t1",
+      "set_id": "set1",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du hast am Wochenende ein Fußballspiel mit Freunden geplant, aber das Wetter ist stark regnerisch. Schreibe deinem Freund eine kurze SMS, um das Spiel zu verschieben und einen neuen Termin vorzuschlagen.",
+      "content_points": [
+        "Entschuldige das schlechte Wetter",
+        "Schlage einen neuen Termin vor",
+        "Bitte um kurze Rückmeldung"
+      ],
+      "sample_solution": "Hey, das Wetter ist heute stark regnerisch, deshalb können wir das Spiel nicht spielen. Wollen wir es auf Samstag verschieben? Sag Bescheid!",
+      "rationale": "Die Aufgabe verlangt ein kurzes, informelles SMS zu schreiben, das typische A2‑Vokabular (Wetter, Spiel, verschieben, Samstag) und einfache Strukturen (weil, deshalb, wollen) nutzt. Die Wortzahl (22) liegt im geforderten Bereich und fördert das Schreiben im Du‑Register sowie das Verwenden von Modalverben und Connectors.",
+      "status": "needs_fix",
+      "solver_answer": "missing:Entschuldigung fehlt",
+      "flags": [
+        "Solver check flagged: missing:Entschuldigung fehlt"
+      ]
+    },
+    {
+      "id": "schreiben_set1_t2",
+      "set_id": "set1",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie haben sich für einen Weiterbildungskurs angemeldet und benötigen die Kursunterlagen vorher per E‑Mail.",
+      "content_points": [
+        "Bitte um Zusendung der Unterlagen",
+        "Nennen Sie die gewünschte Frist (Freitag)",
+        "Dank und freundlicher Abschluss"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller, ich möchte Sie bitten, mir die Unterlagen für den Kurs bis Freitag zuzusenden. Ich danke Ihnen im Voraus und freue mich auf Ihre Rückmeldung. Mit freundlichen Grüßen, Anna Schmidt",
+      "rationale": "Die Aufgabe trainiert das Schreiben einer kurzen, höflichen E‑Mail im Sie‑Register. Sie fordert das Verwenden von typischen A2‑Vokabeln, einfachen Satzverbindungen und Modalverben, was dem Prüfungsniveau entspricht.",
+      "status": "machine_checked",
+      "solver_answer": "ok",
+      "flags": []
+    }
+  ]
+}

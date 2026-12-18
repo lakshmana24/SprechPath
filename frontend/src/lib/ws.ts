@@ -404,6 +404,67 @@ export interface HoerenMeta {
   pause_before_repeat_ms: number;
 }
 
+export interface SchreibenPublicTask {
+  id: string;
+  set_id: string;
+  teil: 1 | 2;
+  task_type: "sms" | "email";
+  register: "du" | "Sie";
+  word_min: number;
+  word_max: number;
+  situation: string;
+  content_points: [string, string, string];
+}
+
+export interface SchreibenPublicPayload {
+  module: "schreiben";
+  set_id: string;
+  tasks: SchreibenPublicTask[];
+}
+
+export interface SchreibenDeterministicChecks {
+  word_count: number;
+  word_min: number;
+  word_max: number;
+  word_status: string;
+  under_50_percent: boolean;
+  has_greeting: boolean;
+  has_closing: boolean;
+  expected_register: string;
+  detected_register: string;
+  register_ok: boolean;
+  register_note: string;
+}
+
+export interface SchreibenCriterion {
+  grade: "A" | "B" | "C" | "D" | "E";
+  score: number;
+  reason: string;
+}
+
+export interface SchreibenCorrection {
+  original: string;
+  correction: string;
+  explanation_de: string;
+  explanation_en: string;
+}
+
+export interface SchreibenTaskEvaluation {
+  task_id: string;
+  teil: 1 | 2;
+  raw_score: number;
+  max_raw: number;
+  deterministic: SchreibenDeterministicChecks;
+  grade_e_zeroed: boolean;
+  content_points: { point: string; covered: boolean; quote: string }[];
+  criteria: Record<
+    "task_fulfilment" | "coherence" | "vocabulary" | "structures",
+    SchreibenCriterion
+  >;
+  corrections: SchreibenCorrection[];
+  generated_by_model: string;
+}
+
 export interface AttemptResultItem {
   item_id: string;
   teil: number;
@@ -426,6 +487,7 @@ export interface AttemptSubmitResult {
   disclaimer: string;
   feedback_hidden: boolean;
   items: AttemptResultItem[];
+  tasks?: SchreibenTaskEvaluation[];
 }
 
 export interface AttemptStateResponse {
@@ -439,7 +501,8 @@ export interface AttemptStateResponse {
   timer_minutes: number | null;
   remaining_seconds?: number | null;
   answers: Record<string, string>;
-  payload: LesenPublicPayload | HoerenPublicPayload;
+  payload: LesenPublicPayload | HoerenPublicPayload | SchreibenPublicPayload;
   hoeren_meta?: HoerenMeta;
+  evaluations?: Record<string, SchreibenTaskEvaluation>;
   result?: AttemptSubmitResult;
 }
