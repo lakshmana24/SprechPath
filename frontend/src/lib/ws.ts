@@ -264,3 +264,100 @@ export class ExamSocket {
     }
   }
 }
+
+export type ModuleName = "lesen" | "hoeren" | "schreiben";
+export type AttemptMode = "practice" | "exam" | "mock";
+
+export interface ModuleSetSummary {
+  set_id: string;
+  approved_items: number;
+  total_items: number;
+  expected_items: number;
+  complete: boolean;
+  available_teile: number[];
+}
+
+export interface ModulesResponse {
+  modules: Record<ModuleName, ModuleSetSummary[]>;
+  allow_unapproved: boolean;
+}
+
+export interface LesenChoicePublicItem {
+  id: string;
+  teil: 1 | 2 | 3;
+  prompt: string;
+  options: Record<"a" | "b" | "c", string>;
+}
+
+export interface LesenAdPublic {
+  label: "a" | "b" | "c" | "d" | "e" | "f";
+  title: string;
+  body: string;
+}
+
+export interface LesenMatchPublicItem {
+  id: string;
+  teil: 4;
+  person_name: string;
+  situation: string;
+}
+
+export type LesenPublicTeil =
+  | {
+      teil: 1 | 2 | 3;
+      title: string;
+      text_type: string;
+      body: string;
+      items: LesenChoicePublicItem[];
+    }
+  | {
+      teil: 4;
+      title: string;
+      ads: LesenAdPublic[];
+      items: LesenMatchPublicItem[];
+    };
+
+export interface LesenPublicPayload {
+  module: "lesen";
+  set_id: string;
+  teile: LesenPublicTeil[];
+}
+
+export interface AttemptResultItem {
+  item_id: string;
+  teil: number;
+  user_answer: string;
+  correct_answer: string;
+  correct: boolean;
+  rationale: string;
+  flag: string | null;
+}
+
+export interface AttemptSubmitResult {
+  attempt_id: string;
+  module: string;
+  set_id: string;
+  mode: AttemptMode;
+  raw_score: number;
+  max_raw: number;
+  scaled_score: number;
+  max_scaled: number;
+  disclaimer: string;
+  feedback_hidden: boolean;
+  items: AttemptResultItem[];
+}
+
+export interface AttemptStateResponse {
+  attempt_id: string;
+  module: ModuleName;
+  set_id: string;
+  mode: AttemptMode;
+  status: string;
+  started_at: string;
+  finished_at?: string | null;
+  timer_minutes: number | null;
+  remaining_seconds?: number | null;
+  answers: Record<string, string>;
+  payload: LesenPublicPayload;
+  result?: AttemptSubmitResult;
+}

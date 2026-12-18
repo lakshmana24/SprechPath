@@ -150,25 +150,30 @@ CONTENT_GENERATOR_SYSTEM_PROMPT = (
 LESEN_TEIL_PROMPTS = {
     1: (
         "Create Lesen Teil 1 (newspaper-style short article, ~100–130 words) for set '{set_id}'. "
-        "Return JSON: {{\"teil\": 1, \"title\": \"...\", \"text_type\": \"newspaper\", \"body\": \"...\", "
+        "Return JSON with EXACT keys: {{\"teil\": 1, \"title\": \"...\", \"text_type\": \"newspaper\", \"body\": \"...\", "
         "\"items\": [{{\"id\": \"lesen_{set_id}_t1_1\", \"set_id\": \"{set_id}\", \"teil\": 1, "
         "\"prompt\": \"...\", \"options\": {{\"a\": \"...\", \"b\": \"...\", \"c\": \"...\"}}, "
         "\"answer_key\": \"a|b|c\", \"rationale\": \"short explanation\"}}]}} with exactly 5 items (t1_1..t1_5)."
     ),
     2: (
         "Create Lesen Teil 2 (information board or notice, ~90–120 words) for set '{set_id}'. "
-        "Return JSON matching LesenTeilPassage with teil=2, text_type='notice', and 5 a/b/c items "
-        "(id: lesen_{set_id}_t2_1..t2_5). Options may include 'anders/nicht genannt' where natural."
+        "Return JSON with EXACT keys: {{\"teil\": 2, \"title\": \"...\", \"text_type\": \"notice\", \"body\": \"...\", "
+        "\"items\": [{{\"id\": \"lesen_{set_id}_t2_1\", \"set_id\": \"{set_id}\", \"teil\": 2, "
+        "\"prompt\": \"...\", \"options\": {{\"a\": \"...\", \"b\": \"...\", \"c\": \"...\"}}, "
+        "\"answer_key\": \"a|b|c\", \"rationale\": \"short explanation\"}}]}} with exactly 5 items (t2_1..t2_5). "
+        "Options may include 'anders/nicht genannt' where natural."
     ),
     3: (
         "Create Lesen Teil 3 (private email between friends/colleagues, ~100–130 words) for set '{set_id}'. "
-        "Return JSON matching LesenTeilPassage with teil=3, text_type='email', and 5 a/b/c items "
-        "(id: lesen_{set_id}_t3_1..t3_5)."
+        "Return JSON with EXACT keys: {{\"teil\": 3, \"title\": \"...\", \"text_type\": \"email\", \"body\": \"...\", "
+        "\"items\": [{{\"id\": \"lesen_{set_id}_t3_1\", \"set_id\": \"{set_id}\", \"teil\": 3, "
+        "\"prompt\": \"...\", \"options\": {{\"a\": \"...\", \"b\": \"...\", \"c\": \"...\"}}, "
+        "\"answer_key\": \"a|b|c\", \"rationale\": \"short explanation\"}}]}} with exactly 5 items (t3_1..t3_5)."
     ),
     4: (
         "Create Lesen Teil 4 for set '{set_id}': 6 short classified ads (labels a..f) and 5 people with needs "
         "(id: lesen_{set_id}_t4_1..t4_5). Include at least one 'X' (no matching ad) and never reuse an ad letter. "
-        "Return JSON: {{\"teil\": 4, \"title\": \"...\", \"ads\": [{{\"label\": \"a\", \"title\": \"...\", \"body\": \"...\"}}], "
+        "Return JSON with EXACT keys: {{\"teil\": 4, \"title\": \"...\", \"ads\": [{{\"label\": \"a\", \"title\": \"...\", \"body\": \"...\"}}], "
         "\"items\": [{{\"id\": \"lesen_{set_id}_t4_1\", \"set_id\": \"{set_id}\", \"teil\": 4, "
         "\"person_name\": \"...\", \"situation\": \"...\", \"answer_key\": \"a|b|c|d|e|f|X\", \"rationale\": \"...\"}}]}}"
     ),
@@ -178,7 +183,7 @@ HOEREN_TEIL_PROMPTS = {
     1: (
         "Create Hören Teil 1 for set '{set_id}': 5 short everyday announcements/voicemails (plays=2), "
         "each with 1 speaker (gender: male or female) and 1 a/b/c question (id: hoeren_{set_id}_t1_1..t1_5). "
-        "Return JSON: {{\"teil\": 1, \"items\": [{{\"id\": \"hoeren_{set_id}_t1_1\", \"set_id\": \"{set_id}\", "
+        "Return JSON with EXACT keys: {{\"teil\": 1, \"items\": [{{\"id\": \"hoeren_{set_id}_t1_1\", \"set_id\": \"{set_id}\", "
         "\"teil\": 1, \"plays\": 2, \"script\": [{{\"speaker\": \"Ansage\", \"gender\": \"female\", \"text\": \"...\"}}], "
         "\"prompt\": \"...\", \"options\": {{\"a\": \"...\", \"b\": \"...\", \"c\": \"...\"}}, "
         "\"answer_key\": \"a|b|c\", \"rationale\": \"...\"}}]}}"
@@ -186,28 +191,44 @@ HOEREN_TEIL_PROMPTS = {
     2: (
         "Create Hören Teil 2 for set '{set_id}': 1 longer dialogue (plays=1, 2 speakers with distinct genders) "
         "with 9 icon+label options a..i and 5 items (id: hoeren_{set_id}_t2_1..t2_5) each using a unique option. "
-        "Return JSON matching HoerenTeil2 with icon emojis and short German labels."
+        "Return JSON with EXACT keys: {{\"teil\": 2, \"plays\": 1, \"title\": \"...\", "
+        "\"script\": [{{\"speaker\": \"...\", \"gender\": \"male|female\", \"text\": \"...\"}}], "
+        "\"options\": {{\"a\": {{\"icon\": \"🎵\", \"label\": \"...\"}}, ... \"i\": {{...}}}}, "
+        "\"items\": [{{\"id\": \"hoeren_{set_id}_t2_1\", \"set_id\": \"{set_id}\", \"teil\": 2, \"prompt\": \"...\", "
+        "\"answer_key\": \"a..i\", \"rationale\": \"...\"}}]}}"
     ),
     3: (
         "Create Hören Teil 3 for set '{set_id}': 5 short dialogues (plays=1, 2 speakers each) with 3 icon+label options a/b/c "
-        "per item (id: hoeren_{set_id}_t3_1..t3_5). Return JSON matching HoerenTeil3."
+        "per item (id: hoeren_{set_id}_t3_1..t3_5). "
+        "Return JSON with EXACT keys: {{\"teil\": 3, \"items\": [{{\"id\": \"hoeren_{set_id}_t3_1\", \"set_id\": \"{set_id}\", "
+        "\"teil\": 3, \"plays\": 1, \"script\": [{{\"speaker\": \"...\", \"gender\": \"male|female\", \"text\": \"...\"}}], "
+        "\"prompt\": \"...\", \"options\": {{\"a\": {{\"icon\": \"...\", \"label\": \"...\"}}, \"b\": {{...}}, \"c\": {{...}}}}, "
+        "\"answer_key\": \"a|b|c\", \"rationale\": \"...\"}}]}}"
     ),
     4: (
         "Create Hören Teil 4 for set '{set_id}': 1 short radio interview (plays=2, 2 speakers) and 5 richtig/falsch "
-        "statements (id: hoeren_{set_id}_t4_1..t4_5). Return JSON matching HoerenTeil4."
+        "statements (id: hoeren_{set_id}_t4_1..t4_5). "
+        "Return JSON with EXACT keys: {{\"teil\": 4, \"plays\": 2, \"title\": \"...\", "
+        "\"script\": [{{\"speaker\": \"...\", \"gender\": \"male|female\", \"text\": \"...\"}}], "
+        "\"items\": [{{\"id\": \"hoeren_{set_id}_t4_1\", \"set_id\": \"{set_id}\", \"teil\": 4, "
+        "\"statement\": \"...\", \"answer_key\": \"richtig|falsch\", \"rationale\": \"...\"}}]}}"
     ),
 }
 
 SCHREIBEN_TEIL_PROMPTS = {
     1: (
-        "Create Schreiben Teil 1 for set '{set_id}': informal SMS task (id: schreiben_{set_id}_t1, "
-        "task_type='sms', register='du', word_min=20, word_max=30, exactly 3 content_points, plus a 22–28 word sample_solution). "
-        "Return JSON matching SchreibenTask."
+        "Create Schreiben Teil 1 for set '{set_id}': informal SMS task. "
+        "Return JSON with EXACT keys: {{\"id\": \"schreiben_{set_id}_t1\", \"set_id\": \"{set_id}\", \"teil\": 1, "
+        "\"task_type\": \"sms\", \"register\": \"du\", \"word_min\": 20, \"word_max\": 30, "
+        "\"situation\": \"...\", \"content_points\": [\"p1\", \"p2\", \"p3\"], "
+        "\"sample_solution\": \"22-28 word A2 SMS\", \"rationale\": \"...\"}}"
     ),
     2: (
-        "Create Schreiben Teil 2 for set '{set_id}': semi-formal email task (id: schreiben_{set_id}_t2, "
-        "task_type='email', register='Sie', word_min=30, word_max=40, exactly 3 content_points, plus a 32–38 word sample_solution). "
-        "Return JSON matching SchreibenTask."
+        "Create Schreiben Teil 2 for set '{set_id}': semi-formal email task. "
+        "Return JSON with EXACT keys: {{\"id\": \"schreiben_{set_id}_t2\", \"set_id\": \"{set_id}\", \"teil\": 2, "
+        "\"task_type\": \"email\", \"register\": \"Sie\", \"word_min\": 30, \"word_max\": 40, "
+        "\"situation\": \"...\", \"content_points\": [\"p1\", \"p2\", \"p3\"], "
+        "\"sample_solution\": \"32-38 word A2 email\", \"rationale\": \"...\"}}"
     ),
 }
 

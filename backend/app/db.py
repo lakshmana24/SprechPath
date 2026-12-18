@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Engine,
+    Float,
     ForeignKey,
     Integer,
     String,
@@ -96,6 +97,59 @@ class ReportRow(Base):
     json: Mapped[str] = mapped_column(Text, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
+    )
+
+
+class AttemptRow(Base):
+    """Persisted written/listening module attempt (no raw audio)."""
+
+    __tablename__ = "attempts"
+    __table_args__ = (
+        CheckConstraint(
+            "mode IN ('practice', 'exam', 'mock')",
+            name="ck_attempts_mode",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_display_name: Mapped[str] = mapped_column(
+        String(64), index=True, nullable=False
+    )
+    module: Mapped[str] = mapped_column(String(16), nullable=False)
+    set_id: Mapped[str] = mapped_column(String(32), nullable=False)
+    mode: Mapped[str] = mapped_column(String(16), nullable=False)
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    raw_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    scaled_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    answers_json: Mapped[str] = mapped_column(Text, nullable=False)
+    voice_assignment_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+
+
+class MistakeRow(Base):
+    """Persisted learner mistake item for mistake-bank review."""
+
+    __tablename__ = "mistakes"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_display_name: Mapped[str] = mapped_column(
+        String(64), index=True, nullable=False
+    )
+    module: Mapped[str] = mapped_column(String(16), nullable=False)
+    item_id: Mapped[str] = mapped_column(String(64), nullable=False)
+    user_answer: Mapped[str] = mapped_column(Text, nullable=False)
+    correct_answer: Mapped[str] = mapped_column(Text, nullable=False)
+    rationale: Mapped[str] = mapped_column(Text, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    reviewed_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
     )
 
 

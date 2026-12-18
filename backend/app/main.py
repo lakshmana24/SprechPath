@@ -20,6 +20,13 @@ from fastapi import (
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
+from app.attempts import (
+    AttemptMode,
+    get_attempt,
+    save_attempt_answers,
+    start_attempt,
+    submit_attempt,
+)
 from app.auth import (
     LoginRateLimiter,
     SessionUser,
@@ -30,7 +37,7 @@ from app.auth import (
     verify_invite_code,
 )
 from app.config import Settings, get_settings
-from app.content_bank import list_modules_summary
+from app.content_bank import ModuleName, list_modules_summary
 from app.db import (
     create_db_engine,
     create_exam_session,
@@ -71,6 +78,20 @@ class LoginRequest(BaseModel):
 
     invite_code: str = Field(min_length=1, max_length=128)
     display_name: str = Field(min_length=1, max_length=40)
+
+
+class StartAttemptRequest(BaseModel):
+    """Request payload to start a Lesen/Hören/Schreiben attempt."""
+
+    module: ModuleName
+    set_id: str | None = None
+    mode: AttemptMode = "practice"
+
+
+class AnswersPayload(BaseModel):
+    """Request payload for autosaving or submitting item answers."""
+
+    answers: dict[str, str] | None = None
 
 
 class _StructuredFormatter(logging.Formatter):
@@ -443,6 +464,120 @@ def create_app(
             "modules": summary,
             "allow_unapproved": current_cfg.allow_unapproved_content,
         }
+
+    @application.post("/api/attempts")
+    async def create_attempt_route(
+        payload: StartAttemptRequest,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, Any]:
+        """Start a module attempt and return key-free questions."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        try:
+            return await asyncio.to_thread(
+                start_attempt,
+                db_factory,
+                current_cfg,
+                display_name=user.display_name,
+                module=payload.module,
+                set_id=payload.set_id,
+                mode=payload.mode,
+            )
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+            ) from exc
+        except PermissionError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+            ) from exc
+
+    @application.get("/api/attempts/{attempt_id}")
+    async def get_attempt_route(
+        attempt_id: str,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, Any]:
+        """Fetch an attempt for resume or result view."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        try:
+            record = await asyncio.to_thread(
+                get_attempt,
+                db_factory,
+                current_cfg,
+                attempt_id=attempt_id,
+                display_name=user.display_name,
+            )
+        except (FileNotFoundError, PermissionError) as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+            ) from exc
+        if record is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Attempt not found.",
+            )
+        return record
+
+    @application.post("/api/attempts/{attempt_id}/answers")
+    async def save_answers_route(
+        attempt_id: str,
+        payload: AnswersPayload,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, Any]:
+        """Autosave in-progress attempt answers."""
+        db_factory = request.app.state.db_session_factory
+        try:
+            result = await asyncio.to_thread(
+                save_attempt_answers,
+                db_factory,
+                attempt_id=attempt_id,
+                display_name=user.display_name,
+                answers=payload.answers or {},
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT, detail=str(exc)
+            ) from exc
+        if result is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Attempt not found.",
+            )
+        return result
+
+    @application.post("/api/attempts/{attempt_id}/submit")
+    async def submit_attempt_route(
+        attempt_id: str,
+        request: Request,
+        payload: AnswersPayload | None = None,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, Any]:
+        """Score and submit an attempt, returning practice feedback or exam score only."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        try:
+            result = await asyncio.to_thread(
+                submit_attempt,
+                db_factory,
+                current_cfg,
+                attempt_id=attempt_id,
+                display_name=user.display_name,
+                answers=payload.answers if payload is not None else None,
+            )
+        except NotImplementedError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_501_NOT_IMPLEMENTED, detail=str(exc)
+            ) from exc
+        if result is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Attempt not found.",
+            )
+        return result
 
     @application.get("/api/sessions")
     async def list_sessions(

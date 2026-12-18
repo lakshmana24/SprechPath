@@ -1,0 +1,370 @@
+{
+  "module": "lesen",
+  "set_id": "set1",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Neugestaltung des Stadtparks",
+      "text_type": "newspaper",
+      "body": "Der kleine Stadtpark wird neu gestaltet. Die Stadtverwaltung hat im Mai mit den Arbeiten begonnen. Bäume werden gefällt und neue Bänke werden aufgestellt. Die Bürgerinnen und Bürger können im Sommer ein Fest im Park besuchen. Dort gibt es ein Grillbuffet und Musik von lokalen Bands. Familien dürfen ihre Picknickdecken mitbringen. Kinder können auf dem neuen Spielplatz spielen. Die Kosten für das Projekt betragen 150.000 Euro, die aus dem Stadthaushalt kommen. Die Bauarbeiten dauern bis Ende September. Viele Menschen freuen sich, weil der Park jetzt sicherer und schöner ist. Am Wochenende gibt es ein Kinderprogramm mit Bastelaktionen. Die Stadt lädt alle Nachbarn ein, das Ergebnis zu feiern. Ein kostenloser Fahrradverleih steht neben dem Haupteingang.",
+      "items": [
+        {
+          "id": "lesen_set1_t1_1",
+          "set_id": "set1",
+          "teil": 1,
+          "prompt": "Wann haben die Bauarbeiten begonnen?",
+          "options": {
+            "a": "im Mai",
+            "b": "im Juni",
+            "c": "im Juli"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: \"hat im Mai mit den Arbeiten begonnen\".",
+          "status": "approved",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t1_2",
+          "set_id": "set1",
+          "teil": 1,
+          "prompt": "Was gibt es beim Fest zu essen?",
+          "options": {
+            "a": "Pizza",
+            "b": "Grillbuffet",
+            "c": "Kuchen"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"es gibt ein Grillbuffet\".",
+          "status": "approved",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t1_3",
+          "set_id": "set1",
+          "teil": 1,
+          "prompt": "Wie viel kostet das Projekt?",
+          "options": {
+            "a": "100.000 Euro",
+            "b": "150.000 Euro",
+            "c": "200.000 Euro"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text nennt: \"150.000 Euro\".",
+          "status": "approved",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t1_4",
+          "set_id": "set1",
+          "teil": 1,
+          "prompt": "Welches neue Angebot gibt es für Kinder?",
+          "options": {
+            "a": "Schwimmkurs",
+            "b": "Bastelaktionen",
+            "c": "Fußballturnier"
+          },
+          "answer_key": "b",
+          "rationale": "Es heißt: \"Kinderprogramm mit Bastelaktionen\".",
+          "status": "approved",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t1_5",
+          "set_id": "set1",
+          "teil": 1,
+          "prompt": "Wo steht der Fahrradverleih?",
+          "options": {
+            "a": "neben dem Haupteingang",
+            "b": "hinter dem Spielplatz",
+            "c": "an der Bushaltestelle"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: \"Ein kostenloser Fahrradverleih steht neben dem Haupteingang\".",
+          "status": "approved",
+          "solver_answer": "a",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Neue Öffnungszeiten und Regeln",
+      "text_type": "notice",
+      "body": "Liebe Besucherinnen und Besucher, die Bibliothek hat ab dem 1. Mai neue Öffnungszeiten. Wir öffnen Montag bis Freitag von 9:00 bis 18:00 Uhr und Samstag von 10:00 bis 14:00 Uhr. Die Bibliothek ist sonntags geschlossen. Bitte bringen Sie Ihren Bibliotheksausweis mit, wenn Sie Bücher ausleihen möchten. Jeder darf maximal drei Bücher gleichzeitig ausleihen und muss sie innerhalb von vier Wochen zurückbringen. Verlängern können Sie ein Buch online oder an der Rückgabe. Wenn ein Buch zu spät zurückkommt, zahlen Sie eine kleine Gebühr. Wir freuen uns auf Ihren Besuch! Es gibt kostenfreie WLAN und gemütliche Leseecken. Bitte halten Sie die Ruhe.",
+      "items": [
+        {
+          "id": "lesen_set1_t2_1",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "An welchen Tagen ist die Bibliothek geöffnet?",
+          "options": {
+            "a": "Montag bis Freitag",
+            "b": "Montag bis Samstag",
+            "c": "Dienstag bis Sonntag"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass die Bibliothek Montag‑Freitag und Samstag geöffnet ist.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t2_2",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Wie lange kann man ein Buch ausleihen?",
+          "options": {
+            "a": "zwei Wochen",
+            "b": "drei Wochen",
+            "c": "vier Wochen"
+          },
+          "answer_key": "c",
+          "rationale": "Der Text nennt eine Rückgabefrist von vier Wochen.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t2_3",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Was muss man mitbringen, um ein Buch zu leihen?",
+          "options": {
+            "a": "Personalausweis",
+            "b": "Bibliotheksausweis",
+            "c": "Führerschein"
+          },
+          "answer_key": "b",
+          "rationale": "Im Hinweis steht, dass man den Bibliotheksausweis mitbringen soll.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t2_4",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Wie kann man ein Buch verlängern?",
+          "options": {
+            "a": "telefonisch",
+            "b": "online oder an der Rückgabe",
+            "c": "per Post"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt, dass man online oder an der Rückgabe verlängern kann.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t2_5",
+          "set_id": "set1",
+          "teil": 2,
+          "prompt": "Was gibt es in der Bibliothek zusätzlich?",
+          "options": {
+            "a": "kostenfreie WLAN",
+            "b": "Café",
+            "c": "Fitnessraum"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text wird kostenfreies WLAN erwähnt.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Freundliche Einladung",
+      "text_type": "email",
+      "body": "Liebe Anna,\n\nich hoffe, dir geht es gut. Letzte Woche habe ich das neue Café an der Ecke ausprobiert. Es war sehr gemütlich und das Frühstück war lecker. Ich habe einen Cappuccino und ein Croissant bestellt. Der Service war freundlich, aber das WLAN war langsam. Morgen habe ich frei und möchte gern mit dir ins Kino gehen. Der Film startet um 19 Uhr. Hast du Lust? Wenn ja, sag mir bitte, ob du mit dem Bus oder mit dem Auto kommen willst. Wir können danach noch einen Spaziergang am Fluss machen. Ich freue mich auf deine Nachricht.\n\nViele Grüße,\nLena",
+      "items": [
+        {
+          "id": "lesen_set1_t3_1",
+          "set_id": "set1",
+          "teil": 3,
+          "prompt": "Wo liegt das neue Café?",
+          "options": {
+            "a": "an der Ecke",
+            "b": "im Zentrum",
+            "c": "am Bahnhof"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht: \"das neue Café an der Ecke\".",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t3_2",
+          "set_id": "set1",
+          "teil": 3,
+          "prompt": "Was hat die Autorin bestellt?",
+          "options": {
+            "a": "Tee und Kuchen",
+            "b": "Cappuccino und Croissant",
+            "c": "Saft und Brötchen"
+          },
+          "answer_key": "b",
+          "rationale": "Sie schreibt: \"Ich habe einen Cappuccino und ein Croissant bestellt.\"",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t3_3",
+          "set_id": "set1",
+          "teil": 3,
+          "prompt": "Wie war das WLAN?",
+          "options": {
+            "a": "schnell",
+            "b": "langsam",
+            "c": "nicht vorhanden"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt: \"das WLAN war langsam.\"",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t3_4",
+          "set_id": "set1",
+          "teil": 3,
+          "prompt": "Was möchte die Autorin morgen machen?",
+          "options": {
+            "a": "ins Museum gehen",
+            "b": "ins Kino gehen",
+            "c": "schwimmen gehen"
+          },
+          "answer_key": "b",
+          "rationale": "Sie schreibt: \"möchte gern mit dir ins Kino gehen.\"",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t3_5",
+          "set_id": "set1",
+          "teil": 3,
+          "prompt": "Welches Verkehrsmittel wird im Text erwähnt?",
+          "options": {
+            "a": "Fahrrad",
+            "b": "Zug",
+            "c": "Bus"
+          },
+          "answer_key": "c",
+          "rationale": "Im Satz: \"ob du mit dem Bus oder mit dem Auto kommen willst\" wird Bus genannt.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Kleinanzeigen Zuordnen",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Zimmer in WG",
+          "body": "Ich vermiete ein Zimmer in einer WG. Es ist hell und möbliert. Der Bahnhof ist nah. Miete 350 Euro."
+        },
+        {
+          "label": "b",
+          "title": "Babysitter gesucht",
+          "body": "Ich suche einen Babysitter für meine Tochter. Dienstag und Donnerstag ab 18 Uhr. Erfahrung ist wichtig."
+        },
+        {
+          "label": "c",
+          "title": "Fahrrad zu verkaufen",
+          "body": "Ich verkaufe mein gebrauchtes Fahrrad. Es hat 21 Gänge und ist noch gut. Preis 120 Euro."
+        },
+        {
+          "label": "d",
+          "title": "Hundespaziergang angeboten",
+          "body": "Ich biete tägliche Hundespaziergänge an. Ich habe ein Auto. Preis 10 Euro pro Stunde."
+        },
+        {
+          "label": "e",
+          "title": "Mathe Nachhilfe",
+          "body": "Ich gebe Mathe Nachhilfe für Grundschüler. Der Unterricht ist nach der Schule. 15 Euro pro Stunde."
+        },
+        {
+          "label": "f",
+          "title": "Gartenarbeit Hilfe",
+          "body": "Ich helfe beim Rasenmähen und Unkraut jäten. Flexible Zeiten. 12 Euro pro Stunde."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set1_t4_1",
+          "set_id": "set1",
+          "teil": 4,
+          "person_name": "Anna",
+          "situation": "Anna sucht ein Zimmer in einer WG, weil sie in die Stadt zieht.",
+          "answer_key": "a",
+          "rationale": "Die Anzeige a bietet ein Zimmer in einer WG nahe dem Bahnhof, genau was Anna braucht.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t4_2",
+          "set_id": "set1",
+          "teil": 4,
+          "person_name": "Lukas",
+          "situation": "Lukas braucht abends jemanden, der auf seine kleine Schwester aufpasst.",
+          "answer_key": "b",
+          "rationale": "Anzeige b sucht einen Babysitter für Dienstag und Donnerstag ab 18 Uhr, passend für Lukas.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t4_3",
+          "set_id": "set1",
+          "teil": 4,
+          "person_name": "Mia",
+          "situation": "Mia möchte ein gebrauchtes Fahrrad kaufen, weil ihr altes kaputt ist.",
+          "answer_key": "c",
+          "rationale": "Anzeige c verkauft ein gebrauchtes Fahrrad mit 21 Gängen, genau das, was Mia sucht.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t4_4",
+          "set_id": "set1",
+          "teil": 4,
+          "person_name": "Jonas",
+          "situation": "Jonas hat einen Hund und braucht tägliche Spaziergänge.",
+          "answer_key": "d",
+          "rationale": "Anzeige d bietet tägliche Hundespaziergänge an, das passt zu Jonas' Bedarf.",
+          "status": "machine_checked",
+          "solver_answer": "d",
+          "flags": []
+        },
+        {
+          "id": "lesen_set1_t4_5",
+          "set_id": "set1",
+          "teil": 4,
+          "person_name": "Sara",
+          "situation": "Sara sucht jemanden, der ihr beim Umzug hilft, aber keine Anzeige passt.",
+          "answer_key": "X",
+          "rationale": "Keine der Anzeigen bietet Umzugs‑Hilfe, deshalb ist die Antwort X.",
+          "status": "needs_fix",
+          "solver_answer": "keine",
+          "flags": [
+            "Solver mismatch: key='X', solver='keine'"
+          ]
+        }
+      ]
+    }
+  ]
+}

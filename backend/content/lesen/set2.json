@@ -1,0 +1,370 @@
+{
+  "module": "lesen",
+  "set_id": "set2",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Neuer Gemeinschaftsgarten eröffnet",
+      "text_type": "newspaper",
+      "body": "Der neue Gemeinschaftsgarten öffnet am Samstag. Viele Nachbarn freuen sich. Der Garten liegt hinter der alten Schule. Er hat Beete für Gemüse und Blumen. Freiwillige haben die Beete bereits vorbereitet. Am Eröffnungstag gibt es ein kleines Fest. Es gibt Kuchen, Saft und Musik. Kinder können auf dem Spielplatz spielen. Wer mithelfen will, kann sich am Infostand anmelden. Die Gartenleitung sucht Menschen für das Gießen und Unkrautjäten. Das Wetter soll sonnig sein, deshalb ist das Fest ideal. Besucher können die Pflanzen anschauen und Tipps bekommen. Der Garten soll die Nachbarschaft verbinden. Am Samstag beginnt um zehn Uhr die Eröffnung. Es gibt Führungen durch den Garten. Die Führungen dauern etwa eine halbe Stunde. Interessierte können Fragen stellen. Die Kosten für das Fest sind kostenlos.",
+      "items": [
+        {
+          "id": "lesen_set2_t1_1",
+          "set_id": "set2",
+          "teil": 1,
+          "prompt": "Wann öffnet der Gemeinschaftsgarten?",
+          "options": {
+            "a": "am Samstag",
+            "b": "am Sonntag",
+            "c": "am Montag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: Der neue Gemeinschaftsgarten öffnet am Samstag.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t1_2",
+          "set_id": "set2",
+          "teil": 1,
+          "prompt": "Was gibt es am Eröffnungstag?",
+          "options": {
+            "a": "ein Konzert",
+            "b": "Kuchen und Musik",
+            "c": "ein Fußballspiel"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: Es gibt Kuchen, Saft und Musik.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t1_3",
+          "set_id": "set2",
+          "teil": 1,
+          "prompt": "Wer kann beim Gießen helfen?",
+          "options": {
+            "a": "die Gartenleitung",
+            "b": "Freiwillige",
+            "c": "die Kinder"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text: Die Gartenleitung sucht Menschen für das Gießen und Unkrautjäten.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t1_4",
+          "set_id": "set2",
+          "teil": 1,
+          "prompt": "Wie lange dauert eine Führung?",
+          "options": {
+            "a": "zehn Minuten",
+            "b": "eine halbe Stunde",
+            "c": "eine Stunde"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text: Die Führungen dauern etwa eine halbe Stunde.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t1_5",
+          "set_id": "set2",
+          "teil": 1,
+          "prompt": "Was kostet das Fest?",
+          "options": {
+            "a": "zehn Euro",
+            "b": "fünf Euro",
+            "c": "nichts"
+          },
+          "answer_key": "c",
+          "rationale": "Der Text: Die Kosten für das Fest sind kostenlos.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Hinweis zur Bibliotheksnutzung",
+      "text_type": "notice",
+      "body": "Liebe Besucherinnen und Besucher, die Bibliothek ist von Montag bis Freitag von 9 bis 18 Uhr geöffnet. Am Samstag haben wir von 10 bis 14 Uhr geöffnet. Sie können Bücher, Zeitschriften und Hörbücher ausleihen. Bitte bringen Sie Ihren Bibliotheksausweis mit. Ein Buch kann maximal drei Wochen ausgeliehen werden, danach können Sie es um zwei Wochen verlängern. Wenn Sie ein Buch verlieren, müssen Sie eine Gebühr bezahlen. Das Rauchen ist im Gebäude nicht erlaubt. Kinder dürfen die Leseecke nur mit einer erwachsenen Begleitung benutzen. Wir freuen uns, wenn Sie leise sprechen.",
+      "items": [
+        {
+          "id": "lesen_set2_t2_1",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "An welchen Tagen ist die Bibliothek von 9 bis 18 Uhr geöffnet?",
+          "options": {
+            "a": "Montag bis Freitag",
+            "b": "Samstag",
+            "c": "Sonntag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text nennt Montag bis Freitag als Öffnungszeiten von 9 bis 18 Uhr.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t2_2",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Wie lange kann man ein Buch maximal ausleihen?",
+          "options": {
+            "a": "eine Woche",
+            "b": "drei Wochen",
+            "c": "einen Monat"
+          },
+          "answer_key": "b",
+          "rationale": "Im Hinweis steht, ein Buch kann maximal drei Wochen ausgeliehen werden.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t2_3",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Was muss man tun, wenn man ein Buch verliert?",
+          "options": {
+            "a": "das Buch zurückgeben",
+            "b": "eine Gebühr bezahlen",
+            "c": "nichts"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt, bei Verlust eines Buches muss man eine Gebühr bezahlen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t2_4",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Dürfen Kinder die Leseecke allein benutzen?",
+          "options": {
+            "a": "ja",
+            "b": "nein",
+            "c": "nur mit einer erwachsenen Begleitung"
+          },
+          "answer_key": "c",
+          "rationale": "Der Hinweis fordert, Kinder dürfen die Leseecke nur mit einer erwachsenen Begleitung benutzen.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t2_5",
+          "set_id": "set2",
+          "teil": 2,
+          "prompt": "Ist Rauchen im Gebäude erlaubt?",
+          "options": {
+            "a": "ja",
+            "b": "nein",
+            "c": "nur im Freien"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, das Rauchen ist im Gebäude nicht erlaubt.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Einladung zum Wochenende",
+      "text_type": "email",
+      "body": "Liebe Lisa, ich hoffe, dir geht es gut. Letztes Wochenende habe ich das neue Rezept für Spaghetti Bolognese ausprobiert und es war super lecker. Am Samstag möchte ich dich zum Essen einladen. Wir können um 18 Uhr bei mir zu Hause beginnen. Ich kaufe die Zutaten am Freitag und koche dann frisch. Wenn du möchtest, kannst du einen Salat mitbringen. Danach könnten wir zusammen einen Film schauen. Hast du Zeit? Schreib mir bitte kurz, ob du kommen kannst. Am Sonntag habe ich vor, im Park zu spazieren. Vielleicht können wir danach noch einen Kaffee trinken gehen. Ich freue mich schon sehr darauf, dich wiederzusehen. Viele Grüße Anna",
+      "items": [
+        {
+          "id": "lesen_set2_t3_1",
+          "set_id": "set2",
+          "teil": 3,
+          "prompt": "Wofür möchte Anna Lisa am Samstag einladen?",
+          "options": {
+            "a": "zum Essen",
+            "b": "zum Einkaufen",
+            "c": "zum Sport"
+          },
+          "answer_key": "a",
+          "rationale": "Anna schreibt, sie lädt Lisa zum Essen ein.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t3_2",
+          "set_id": "set2",
+          "teil": 3,
+          "prompt": "Welches Gericht hat Anna letztes Wochenende gekocht?",
+          "options": {
+            "a": "Pizza",
+            "b": "Spaghetti Bolognese",
+            "c": "Salat"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, sie hat Spaghetti Bolognese gekocht.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t3_3",
+          "set_id": "set2",
+          "teil": 3,
+          "prompt": "Was soll Lisa eventuell mitbringen?",
+          "options": {
+            "a": "Brot",
+            "b": "Salat",
+            "c": "Kuchen"
+          },
+          "answer_key": "b",
+          "rationale": "Anna sagt, Lisa kann einen Salat mitbringen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t3_4",
+          "set_id": "set2",
+          "teil": 3,
+          "prompt": "Was plant Anna für Sonntag?",
+          "options": {
+            "a": "ins Kino gehen",
+            "b": "im Park spazieren",
+            "c": "zu Hause bleiben"
+          },
+          "answer_key": "b",
+          "rationale": "Anna erwähnt, sie will am Sonntag im Park spazieren.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t3_5",
+          "set_id": "set2",
+          "teil": 3,
+          "prompt": "Wie fühlt sich Anna?",
+          "options": {
+            "a": "traurig",
+            "b": "müde",
+            "c": "freut sich"
+          },
+          "answer_key": "c",
+          "rationale": "Sie schreibt, sie freut sich sehr darauf, Lisa wiederzusehen.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Gesuche und Angebote",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Fahrrad zu verkaufen",
+          "body": "Gebrauchtes Mountainbike, gute Größe, 80 Euro, Abholung in Berlin."
+        },
+        {
+          "label": "b",
+          "title": "Wohnung zu vermieten",
+          "body": "Kleine 2‑Zimmer‑Wohnung, Zentrum, 500 Euro kalt, Haustiere erlaubt."
+        },
+        {
+          "label": "c",
+          "title": "Hundesitter gesucht",
+          "body": "Suche nette Person, die meinen Hund am Wochenende betreut, 15 Euro pro Stunde."
+        },
+        {
+          "label": "d",
+          "title": "Mathe‑Nachhilfe",
+          "body": "Ich biete Mathe‑Nachhilfe für Grundschüler, 20 Euro pro Stunde, flexibel."
+        },
+        {
+          "label": "e",
+          "title": "Gartenhilfe gesucht",
+          "body": "Brauche Hilfe im Garten, Unkraut jäten, 10 Euro pro Stunde, Samstag."
+        },
+        {
+          "label": "f",
+          "title": "Sofa zu verkaufen",
+          "body": "Bequemes graues Sofa, 120 Euro, Abholung möglich, kein Raucherhaushalt."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set2_t4_1",
+          "set_id": "set2",
+          "teil": 4,
+          "person_name": "Anna",
+          "situation": "Anna sucht ein günstiges Fahrrad für die Uni.",
+          "answer_key": "a",
+          "rationale": "Ad a bietet ein gebrauchtes Fahrrad für 80 Euro, passend für Anna.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t4_2",
+          "set_id": "set2",
+          "teil": 4,
+          "person_name": "Markus",
+          "situation": "Markus will eine kleine Wohnung im Stadtzentrum mieten.",
+          "answer_key": "b",
+          "rationale": "Ad b beschreibt eine kleine 2‑Zimmer‑Wohnung im Zentrum, genau was Markus sucht.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t4_3",
+          "set_id": "set2",
+          "teil": 4,
+          "person_name": "Lea",
+          "situation": "Lea braucht jemanden, der ihren Hund am Samstag betreut.",
+          "answer_key": "c",
+          "rationale": "Ad c sucht einen Hundesitter am Wochenende, das passt zu Leas Wunsch.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t4_4",
+          "set_id": "set2",
+          "teil": 4,
+          "person_name": "Thomas",
+          "situation": "Thomas sucht Nachhilfe in Mathematik für die Grundschule.",
+          "answer_key": "d",
+          "rationale": "Ad d bietet Mathe‑Nachhilfe für Grundschüler, ideal für Thomas.",
+          "status": "machine_checked",
+          "solver_answer": "d",
+          "flags": []
+        },
+        {
+          "id": "lesen_set2_t4_5",
+          "set_id": "set2",
+          "teil": 4,
+          "person_name": "Sofia",
+          "situation": "Sofia sucht ein Sofa mit integriertem Bett.",
+          "answer_key": "X",
+          "rationale": "Kein Angebot hat ein Sofa mit Bett, deshalb gibt es kein passendes Inserat.",
+          "status": "needs_fix",
+          "solver_answer": "f",
+          "flags": [
+            "Solver mismatch: key='X', solver='f'"
+          ]
+        }
+      ]
+    }
+  ]
+}

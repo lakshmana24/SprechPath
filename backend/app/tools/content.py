@@ -16,6 +16,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from app import prompts
 from app.config import Settings, get_settings, resolve_repo_path
 from app.content_bank import (
@@ -37,7 +39,7 @@ from app.content_bank import (
     save_content_file,
     validate_content_file,
 )
-from app.providers.base import ChatMessage, LLMProvider
+from app.providers.base import ChatMessage, LLMProvider, ProviderError
 from app.providers.groq_llm import GroqLLMRouter
 from app.report import strip_json_fences
 
@@ -161,19 +163,40 @@ async def generate_module_teil(
         max_words=settings.a2_max_sentence_words,
     )
     gen_user = prompt_map[teil].format(set_id=set_id)
-
-    gen_resp = await _call_model(
-        llm,
-        model=settings.content_model,
-        messages=[
-            ChatMessage(role="system", content=gen_system),
-            ChatMessage(role="user", content=gen_user),
-        ],
-        max_tokens=settings.content_max_tokens,
-        temperature=settings.content_temperature,
-    )
     schema_cls = _teil_schema_for(module, teil)
-    teil_obj = schema_cls.model_validate_json(strip_json_fences(gen_resp.text))
+
+    gen_messages = [
+        ChatMessage(role="system", content=gen_system),
+        ChatMessage(role="user", content=gen_user),
+    ]
+    teil_obj = None
+    for attempt in range(2):
+        gen_resp = await _call_model(
+            llm,
+            model=settings.content_model,
+            messages=gen_messages,
+            max_tokens=settings.content_max_tokens,
+            temperature=settings.content_temperature,
+        )
+        raw_gen = strip_json_fences(gen_resp.text)
+        try:
+            teil_obj = schema_cls.model_validate_json(raw_gen)
+            break
+        except ValidationError as exc:
+            if attempt == 1:
+                raise
+            gen_messages = [
+                *gen_messages,
+                ChatMessage(role="assistant", content=raw_gen),
+                ChatMessage(
+                    role="user",
+                    content=(
+                        f"Your JSON failed validation ({exc.errors()[0].get('msg')}). "
+                        "Fix all missing/invalid fields and return ONLY valid JSON."
+                    ),
+                ),
+            ]
+    assert teil_obj is not None
 
     a2_flags = check_a2_texts(extract_teil_texts(teil_obj), settings)
 
@@ -261,22 +284,37 @@ async def _call_model(
     max_tokens: int,
     temperature: float,
 ) -> Any:
-    if isinstance(llm, GroqLLMRouter):
+    if not isinstance(llm, GroqLLMRouter):
         return await llm.generate(
             messages,
             max_tokens=max_tokens,
             temperature=temperature,
             json_mode=True,
             raise_on_failure=True,
-            model_override=model,
         )
-    return await llm.generate(
-        messages,
-        max_tokens=max_tokens,
-        temperature=temperature,
-        json_mode=True,
-        raise_on_failure=True,
-    )
+
+    for attempt in range(2):
+        try:
+            return await llm.generate(
+                messages,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                json_mode=True,
+                raise_on_failure=True,
+                model_override=model,
+            )
+        except ProviderError as exc:
+            if exc.status_code == 429 and attempt == 0:
+                wait_s = min(max(exc.retry_after or 15.0, 5.0), 65.0)
+                await asyncio.sleep(wait_s)
+                continue
+            return await llm.generate(
+                messages,
+                max_tokens=max_tokens,
+                temperature=temperature,
+                json_mode=True,
+                raise_on_failure=True,
+            )
 
 
 async def generate_module_set(
@@ -286,6 +324,7 @@ async def generate_module_set(
     llm: LLMProvider,
     settings: Settings,
     teil: int | None = None,
+    skip_approved: bool = True,
 ) -> Path:
     """Generate one Teil or full module set, run checks, and save JSON to CONTENT_DIR."""
     target_path = _set_file_path(settings, module, set_id)
@@ -300,6 +339,11 @@ async def generate_module_set(
             existing_parts = {t.teil: t for t in existing_set.teile}
 
     for num in teile_nums:
+        prev = existing_parts.get(num)
+        if skip_approved and prev is not None:
+            prev_items = [prev] if isinstance(prev, SchreibenTask) else prev.items
+            if prev_items and all(it.status == "approved" for it in prev_items):
+                continue
         existing_parts[num] = await generate_module_teil(
             module=module, set_id=set_id, teil=num, llm=llm, settings=settings
         )
@@ -475,6 +519,11 @@ def main(argv: list[str] | None = None) -> int:
     p_gen.add_argument("module", choices=["lesen", "hoeren", "schreiben"])
     p_gen.add_argument("set_id")
     p_gen.add_argument("--teil", type=int, default=None)
+    p_gen.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Regenerate parts even if already approved",
+    )
 
     p_exp = sub.add_parser("export-review", help="Export set to Markdown for review")
     p_exp.add_argument("module", choices=["lesen", "hoeren", "schreiben"])
@@ -503,6 +552,7 @@ def main(argv: list[str] | None = None) -> int:
                 llm=GroqLLMRouter(settings),
                 settings=settings,
                 teil=args.teil,
+                skip_approved=not args.overwrite,
             )
         )
         sys.stdout.write(f"Generated {out_path}\n")

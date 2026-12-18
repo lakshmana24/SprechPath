@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { Consent } from "./components/Consent";
 import { ExamRoom } from "./components/ExamRoom";
 import { History } from "./components/History";
+import { LesenPlayer } from "./components/LesenPlayer";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
 import { Report } from "./components/Report";
 import type {
+  AttemptStateResponse,
   ExamReportData,
   SessionReportRecord,
   StoredTurnItem,
 } from "./lib/ws";
 
-type Screen = "consent" | "lobby" | "exam" | "report" | "history";
+type Screen = "consent" | "lobby" | "exam" | "lesen" | "report" | "history";
 
 interface HealthResponse {
   status: string;
@@ -32,9 +34,21 @@ function getHashReportId(): string | null {
   return null;
 }
 
+function getHashLesenId(): string | null {
+  const hash = window.location.hash;
+  if (hash.startsWith("#lesen=")) {
+    const id = hash.slice("#lesen=".length).trim();
+    return id || null;
+  }
+  return null;
+}
+
 function resolveInitialScreen(): Screen {
   if (getHashReportId()) {
     return "report";
+  }
+  if (getHashLesenId()) {
+    return "lesen";
   }
   if (window.location.hash === "#history") {
     return "history";
@@ -56,6 +70,9 @@ export function App() {
     startedAt?: string;
   } | null>(null);
   const [reportLoadError, setReportLoadError] = useState<string | null>(null);
+  const [activeLesenAttempt, setActiveLesenAttempt] =
+    useState<AttemptStateResponse | null>(null);
+  const [lesenLoadError, setLesenLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -81,28 +98,44 @@ export function App() {
           const me = (await meRes.json()) as MeResponse;
           setUser(me.display_name);
 
-          const hashReportId = getHashReportId();
-          if (hashReportId) {
-            const repRes = await fetch(
-              `/api/sessions/${hashReportId}/report`,
-              {
-                signal: controller.signal,
-                credentials: "include",
-              },
-            );
-            if (repRes.ok) {
-              const record = (await repRes.json()) as SessionReportRecord;
-              if (record.report) {
-                setActiveReport({
-                  report: record.report,
-                  turns: record.turns,
-                  startedAt: record.session.started_at,
-                });
-              } else {
-                setReportLoadError("No report was saved for that session.");
-              }
+          const hashLesenId = getHashLesenId();
+          if (hashLesenId) {
+            const lesenRes = await fetch(`/api/attempts/${hashLesenId}`, {
+              signal: controller.signal,
+              credentials: "include",
+            });
+            if (lesenRes.ok) {
+              const attempt = (await lesenRes.json()) as AttemptStateResponse;
+              setActiveLesenAttempt(attempt);
+              setLesenLoadError(null);
+              setScreen("lesen");
             } else {
-              setReportLoadError("Could not find that saved report.");
+              setLesenLoadError("Could not find that saved Lesen session.");
+            }
+          } else {
+            const hashReportId = getHashReportId();
+            if (hashReportId) {
+              const repRes = await fetch(
+                `/api/sessions/${hashReportId}/report`,
+                {
+                  signal: controller.signal,
+                  credentials: "include",
+                },
+              );
+              if (repRes.ok) {
+                const record = (await repRes.json()) as SessionReportRecord;
+                if (record.report) {
+                  setActiveReport({
+                    report: record.report,
+                    turns: record.turns,
+                    startedAt: record.session.started_at,
+                  });
+                } else {
+                  setReportLoadError("No report was saved for that session.");
+                }
+              } else {
+                setReportLoadError("Could not find that saved report.");
+              }
             }
           }
         }
@@ -130,6 +163,8 @@ export function App() {
     setUser(null);
     setActiveReport(null);
     setReportLoadError(null);
+    setActiveLesenAttempt(null);
+    setLesenLoadError(null);
     setScreen(
       window.sessionStorage.getItem("sprechpath_consent") === "accepted"
         ? "lobby"
@@ -146,7 +181,42 @@ export function App() {
   function openLobby() {
     window.location.hash = "";
     setReportLoadError(null);
+    setActiveLesenAttempt(null);
+    setLesenLoadError(null);
     setScreen("lobby");
+  }
+
+  async function handleStartLesen(
+    setId: string | null,
+    mode: "practice" | "exam",
+  ) {
+    const res = await fetch("/api/attempts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({
+        module: "lesen",
+        set_id: setId,
+        mode,
+      }),
+    });
+    if (!res.ok) {
+      let detail = "Could not start Lesen session.";
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body.detail) {
+          detail = body.detail;
+        }
+      } catch {
+        // Ignore parse error on non-JSON response.
+      }
+      throw new Error(detail);
+    }
+    const attempt = (await res.json()) as AttemptStateResponse;
+    setActiveLesenAttempt(attempt);
+    setLesenLoadError(null);
+    window.location.hash = `lesen=${attempt.attempt_id}`;
+    setScreen("lesen");
   }
 
   function openHistory() {
@@ -253,8 +323,30 @@ export function App() {
               window.location.hash = "";
               setScreen("exam");
             }}
+            onStartLesen={handleStartLesen}
             onOpenHistory={openHistory}
           />
+        )}
+
+        {authChecked && user && screen === "lesen" && activeLesenAttempt && (
+          <LesenPlayer
+            key={activeLesenAttempt.attempt_id}
+            initialAttempt={activeLesenAttempt}
+            onExitLobby={openLobby}
+          />
+        )}
+
+        {authChecked && user && screen === "lesen" && !activeLesenAttempt && (
+          <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+            <p>{lesenLoadError ?? "Loading saved Lesen session..."}</p>
+            <button
+              type="button"
+              onClick={openLobby}
+              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Back to lobby
+            </button>
+          </div>
         )}
 
         {authChecked && user && screen === "exam" && (

@@ -1,0 +1,370 @@
+{
+  "module": "lesen",
+  "set_id": "set3",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Kleiner Flohmarkt im Stadtpark",
+      "text_type": "newspaper",
+      "body": "Am Samstag findet im Stadtpark ein kleiner Flohmarkt statt. Viele Familien kommen, weil sie günstige Dinge suchen. Es gibt alte Bücher, Spielzeug und selbstgemachte Marmelade. Der Eintritt ist frei, aber Besucher sollen einen kleinen Betrag spenden. Das Wetter ist sonnig und warm, deshalb freuen sich die Besucher. Kinder spielen auf dem Spielplatz, während die Eltern stöbern. Ein lokaler Chor singt am Nachmittag Lieder aus der Region. Am Ende gibt es ein gemeinsames Picknick, das alle zusammen genießen. Es gibt auch eine kleine Bäckerei, die frische Brötchen verkauft. Ein freiwilliger Sanitätsdienst steht bereit, falls jemand verletzt wird. Die Organisatoren bitten die Besucher, Müll in den bereitgestellten Behältern zu entsorgen. Der Flohmarkt endet um vier Uhr, danach wird der Platz aufgeräumt.",
+      "items": [
+        {
+          "id": "lesen_set3_t1_1",
+          "set_id": "set3",
+          "teil": 1,
+          "prompt": "Wie heißt das Ereignis im Stadtpark?",
+          "options": {
+            "a": "Flohmarkt",
+            "b": "Konzert",
+            "c": "Sportfest"
+          },
+          "answer_key": "a",
+          "rationale": "Das Wort \"Flohmarkt\" wird im ersten Satz genannt.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t1_2",
+          "set_id": "set3",
+          "teil": 1,
+          "prompt": "Warum kommen viele Familien?",
+          "options": {
+            "a": "Sie wollen tanzen",
+            "b": "Sie suchen günstige Dinge",
+            "c": "Sie wollen schwimmen"
+          },
+          "answer_key": "b",
+          "rationale": "Im zweiten Satz steht, dass Familien wegen günstiger Dinge kommen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t1_3",
+          "set_id": "set3",
+          "teil": 1,
+          "prompt": "Was verkauft die Bäckerei?",
+          "options": {
+            "a": "Frische Brötchen",
+            "b": "Kuchen",
+            "c": "Eis"
+          },
+          "answer_key": "a",
+          "rationale": "Im neuen Satz wird die Bäckerei und ihre frischen Brötchen erwähnt.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t1_4",
+          "set_id": "set3",
+          "teil": 1,
+          "prompt": "Wer hilft bei Verletzungen?",
+          "options": {
+            "a": "Ein freiwilliger Sanitätsdienst",
+            "b": "Die Polizei",
+            "c": "Der Chor"
+          },
+          "answer_key": "a",
+          "rationale": "Der Satz über den freiwilligen Sanitätsdienst gibt die Antwort.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t1_5",
+          "set_id": "set3",
+          "teil": 1,
+          "prompt": "Um wie viel Uhr endet der Flohmarkt?",
+          "options": {
+            "a": "Drei Uhr",
+            "b": "Vier Uhr",
+            "c": "Fünf Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Im letzten Satz steht, dass der Flohmarkt um vier Uhr endet.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Neuer Kurs im Café",
+      "text_type": "notice",
+      "body": "Liebe Gäste, wir haben eine gute Nachricht. Ab Montag bieten wir einen Deutschkurs an. Der Kurs ist für Anfänger. Sie lernen neue Wörter und Grammatik. Die Kurse finden immer dienstags und donnerstags statt. Die Zeit ist von 18:00 bis 19:30 Uhr. Der Kurs kostet 50 Euro pro Monat. Bitte bringen Sie ein Buch mit. Sie können sich jetzt anmelden. Rufen Sie uns an oder kommen Sie vorbei. Wir freuen uns auf Sie. Bitte beachten Sie: Die ersten zwei Stunden sind kostenlos. Das ist ein gutes Angebot für Sie. Wir sehen uns im Café.",
+      "items": [
+        {
+          "id": "lesen_set3_t2_1",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Wann beginnt der Kurs?",
+          "options": {
+            "a": "Am Montag",
+            "b": "Am Dienstag",
+            "c": "Am Donnerstag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: 'Ab Montag bieten wir einen Deutschkurs an.'",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t2_2",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Wie viel kostet der Kurs pro Monat?",
+          "options": {
+            "a": "20 Euro",
+            "b": "50 Euro",
+            "c": "100 Euro"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt: 'Der Kurs kostet 50 Euro pro Monat.'",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t2_3",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Wie lange dauert eine Kursstunde?",
+          "options": {
+            "a": "1 Stunde",
+            "b": "1,5 Stunden",
+            "c": "2 Stunden"
+          },
+          "answer_key": "b",
+          "rationale": "Von 18:00 bis 19:30 Uhr sind 1,5 Stunden.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t2_4",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Was müssen die Teilnehmer mitbringen?",
+          "options": {
+            "a": "Ein Buch",
+            "b": "Ein Stuhl",
+            "c": "Nicht genannt"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: 'Bitte bringen Sie ein Buch mit.'",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t2_5",
+          "set_id": "set3",
+          "teil": 2,
+          "prompt": "Wie viele Stunden sind kostenlos?",
+          "options": {
+            "a": "Eine Stunde",
+            "b": "Zwei Stunden",
+            "c": "Drei Stunden"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt: 'Die ersten zwei Stunden sind kostenlos.'",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "E-Mail an eine Kollegin",
+      "text_type": "email",
+      "body": "Liebe Anna, ich hoffe, dir geht es gut. Letztes Wochenende habe ich das neue Café in der Stadt ausprobiert. Es war sehr gemütlich und das Essen war lecker. Ich habe einen großen Cappuccino und ein Croissant bestellt. Der Service war freundlich, aber das WLAN war langsam. Am Montag haben wir ein Meeting im Büro, und ich muss die Präsentation bis Freitag fertig machen. Könntest du mir bitte die Unterlagen schicken, die du letzte Woche bekommen hast? Ich würde gern deine Meinung zu den Grafiken hören. Vielleicht können wir nach der Arbeit zusammen einen Spaziergang machen und über das Projekt reden. Viele Grüße, Lukas",
+      "items": [
+        {
+          "id": "lesen_set3_t3_1",
+          "set_id": "set3",
+          "teil": 3,
+          "prompt": "Was hat Lukas im Café bestellt?",
+          "options": {
+            "a": "Einen Tee und ein Brötchen",
+            "b": "Einen Cappuccino und ein Croissant",
+            "c": "Einen Kaffee und einen Kuchen"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass er einen Cappuccino und ein Croissant bestellt hat.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t3_2",
+          "set_id": "set3",
+          "teil": 3,
+          "prompt": "Wie beschreibt Lukas das WLAN im Café?",
+          "options": {
+            "a": "Schnell",
+            "b": "Langsam",
+            "c": "Nicht vorhanden"
+          },
+          "answer_key": "b",
+          "rationale": "Er schreibt, das WLAN war langsam.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t3_3",
+          "set_id": "set3",
+          "teil": 3,
+          "prompt": "Bis wann muss Lukas die Präsentation fertig machen?",
+          "options": {
+            "a": "Montag",
+            "b": "Mittwoch",
+            "c": "Freitag"
+          },
+          "answer_key": "c",
+          "rationale": "Im Text steht, dass die Präsentation bis Freitag fertig sein muss.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t3_4",
+          "set_id": "set3",
+          "teil": 3,
+          "prompt": "Was bittet Lukas Anna zu schicken?",
+          "options": {
+            "a": "Die Unterlagen von letzter Woche",
+            "b": "Das Rezept vom Café",
+            "c": "Die Fotos vom Meeting"
+          },
+          "answer_key": "a",
+          "rationale": "Er fragt, ob Anna die Unterlagen von letzter Woche schicken kann.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t3_5",
+          "set_id": "set3",
+          "teil": 3,
+          "prompt": "Was schlägt Lukas für nach der Arbeit vor?",
+          "options": {
+            "a": "Ins Kino gehen",
+            "b": "Einen Spaziergang machen",
+            "c": "Zusammen essen gehen"
+          },
+          "answer_key": "b",
+          "rationale": "Er schlägt vor, nach der Arbeit einen Spaziergang zu machen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Zuordnen von Anzeigen",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Gebrauchte Gitarre zu verkaufen",
+          "body": "Akustikgitarre, guter Zustand, 150 Euro, Abholung in Berlin."
+        },
+        {
+          "label": "b",
+          "title": "Babysitter gesucht",
+          "body": "Freundliche Person, 2 Kinder, ab 18 Uhr, 2 Euro pro Stunde, Wochenende."
+        },
+        {
+          "label": "c",
+          "title": "Kleinwagen zu vermieten",
+          "body": "Kleinwagen, Benzin, 30 Euro pro Tag, voll versichert, Stadtzentrum."
+        },
+        {
+          "label": "d",
+          "title": "Wäscheservice",
+          "body": "Wäsche waschen und bügeln, 5 Euro pro kg, Abholung und Lieferung."
+        },
+        {
+          "label": "e",
+          "title": "Hundespaziergang",
+          "body": "Erfahrene Person, 30 Minuten Spaziergang, 10 Euro pro Stunde, täglich."
+        },
+        {
+          "label": "f",
+          "title": "Nachhilfe Mathematik",
+          "body": "Schüler 10. Klasse, 2 Stunden pro Woche, 15 Euro pro Stunde, flexibel."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set3_t4_1",
+          "set_id": "set3",
+          "teil": 4,
+          "person_name": "Anna",
+          "situation": "Anna sucht eine günstige Möglichkeit, ihre Wäsche zu reinigen.",
+          "answer_key": "d",
+          "rationale": "Anna braucht einen Wäscheservice, Anzeige d bietet Waschen und Bügeln an.",
+          "status": "machine_checked",
+          "solver_answer": "d",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t4_2",
+          "set_id": "set3",
+          "teil": 4,
+          "person_name": "Ben",
+          "situation": "Ben will am Wochenende seine Kinder betreuen lassen.",
+          "answer_key": "b",
+          "rationale": "Ben sucht einen Babysitter, Anzeige b passt genau zu seiner Situation.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t4_3",
+          "set_id": "set3",
+          "teil": 4,
+          "person_name": "Clara",
+          "situation": "Clara möchte ihr neues Haustier täglich ausführen lassen.",
+          "answer_key": "e",
+          "rationale": "Clara hat einen Hund, Anzeige e bietet tägliche Hundespaziergänge.",
+          "status": "machine_checked",
+          "solver_answer": "e",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t4_4",
+          "set_id": "set3",
+          "teil": 4,
+          "person_name": "David",
+          "situation": "David braucht ein Auto für einen Tagesausflug in die Stadt.",
+          "answer_key": "c",
+          "rationale": "David will ein Auto mieten, Anzeige c ist ein Kleinwagen zur Tagesmiete.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "lesen_set3_t4_5",
+          "set_id": "set3",
+          "teil": 4,
+          "person_name": "Eva",
+          "situation": "Eva sucht ein Musikinstrument, das sie sofort zu Hause spielen kann.",
+          "answer_key": "X",
+          "rationale": "Keine Anzeige bietet ein sofort nutzbares Instrument; alle Anzeigen verkaufen oder vermieten.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Solver mismatch: key='X', solver='a'"
+          ]
+        }
+      ]
+    }
+  ]
+}

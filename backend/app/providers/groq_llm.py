@@ -168,7 +168,9 @@ class GroqLLMRouter:
                 json_mode=json_mode,
             )
         except ProviderError as exc:
-            return self._handle_exhausted(str(exc), raise_on_failure=raise_on_failure)
+            if raise_on_failure:
+                raise
+            return self._handle_exhausted(str(exc), raise_on_failure=False)
 
     def _pick_next_model(self, tried: set[str]) -> str | None:
         now = float(self._clock())
