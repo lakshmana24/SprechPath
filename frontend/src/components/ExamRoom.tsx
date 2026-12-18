@@ -592,7 +592,11 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
           <Cards part={part} card={card} talkShare={talkShare} />
         </div>
         <div className="lg:col-span-6">
-          <Transcript entries={entries} interimText={interimText} />
+          <Transcript
+            entries={entries}
+            interimText={interimText}
+            partnerName={voiceInfo?.partner.name}
+          />
         </div>
       </div>
 

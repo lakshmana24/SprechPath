@@ -248,3 +248,20 @@ async def test_skip_card_end_and_repeat_last() -> None:
     # End immediately -> FINISHED
     r_end = await session.end()
     assert r_end.part == ExamPart.FINISHED
+
+
+async def test_strips_echoed_role_prefix_from_llm_replies() -> None:
+    """Accidental '[partner]:' or '[examiner]:' prefixes from LLM replies are stripped cleanly."""
+
+    class _PrefixedLLM:
+        async def generate(self, messages, **_kwargs):
+            return LLMResponse(
+                text="[partner]: Guten Tag, wie heißen Sie?",
+                model="fake",
+                total_tokens=15,
+            )
+
+    session = _make_session(llm=_PrefixedLLM())
+    step = await session.start()
+    assert step.bot_turns[0].text == "Guten Tag, wie heißen Sie?"
+    assert session.history[-1] == ("assistant", "[examiner]: Guten Tag, wie heißen Sie?")

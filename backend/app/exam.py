@@ -20,6 +20,15 @@ logger = logging.getLogger("sprechpath.exam")
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _SENTENCE_SPLIT_RE = re.compile(r"[.!?]+")
+_LEADING_ROLE_TAG_RE = re.compile(
+    r"^(?:\[(?:partner|examiner|assistant|user|teilnehmender[^\]]*)\]\s*:?\s*)+",
+    re.IGNORECASE,
+)
+
+
+def strip_leading_role_tag(text: str) -> str:
+    """Remove accidental echoed history prefixes like '[partner]:' from LLM output."""
+    return _LEADING_ROLE_TAG_RE.sub("", text.strip()).strip()
 
 
 class Teil1Set(BaseModel):
@@ -656,7 +665,7 @@ class ExamSession:
 
         messages = self._build_messages(system_prompt, instruction)
         response = await self.llm.generate(messages)
-        reply_text = response.text.strip()
+        reply_text = strip_leading_role_tag(response.text)
 
         if not response.is_fallback and not passes_language_check(
             reply_text,
@@ -682,7 +691,7 @@ class ExamSession:
             ]
             retry_response = await self.llm.generate(retry_messages)
             if not retry_response.is_fallback:
-                reply_text = retry_response.text.strip()
+                reply_text = strip_leading_role_tag(retry_response.text)
                 response = retry_response
             if not passes_language_check(
                 reply_text,

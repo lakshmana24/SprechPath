@@ -4,6 +4,7 @@ import type { TranscriptEntry } from "../lib/ws";
 interface TranscriptProps {
   entries: TranscriptEntry[];
   interimText: string;
+  partnerName?: string;
 }
 
 const SPEAKER_META: Record<
@@ -27,7 +28,11 @@ const SPEAKER_META: Record<
   },
 };
 
-export function Transcript({ entries, interimText }: TranscriptProps) {
+export function Transcript({
+  entries,
+  interimText,
+  partnerName,
+}: TranscriptProps) {
   const bottomRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -58,6 +63,10 @@ export function Transcript({ entries, interimText }: TranscriptProps) {
 
         {entries.map((entry) => {
           const meta = SPEAKER_META[entry.speaker];
+          const label =
+            entry.speaker === "partner" && partnerName
+              ? `Partner (${partnerName})`
+              : meta.label;
           return (
             <div
               key={entry.id}
@@ -66,7 +75,7 @@ export function Transcript({ entries, interimText }: TranscriptProps) {
               <span
                 className={`inline-block rounded px-2 py-0.5 text-xs font-semibold ${meta.badgeClass}`}
               >
-                {meta.label}
+                {label}
               </span>
               <p className="mt-1.5 text-sm leading-relaxed text-slate-900">
                 {entry.text}
