@@ -28,3 +28,9 @@ frontend/dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Phase 2 generated/media artifacts
+voices/
+audio_cache/
+*.wav
+exports/

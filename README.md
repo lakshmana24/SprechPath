@@ -4,7 +4,7 @@ Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner,
 
 > **Disclaimer:** Every score produced by SprechPath is a **practice estimate, not an official result**. SprechPath is not affiliated with or endorsed by the Goethe-Institut or telc. Intended for adults (18+) only.
 
-## Current status (M0–M8 Complete)
+## Current status (Phase 1 M0–M8 Complete; Phase 2 M9 Complete)
 
 - **M0 (Skeleton):** FastAPI backend (`GET /api/health`, `pydantic-settings` config) and React + Vite + TypeScript + Tailwind frontend wired through Vite's `/api` and `/ws` proxy.
 - **M1 (Auth & session cap):** Invite-code login, signed `HttpOnly` `SameSite=Lax` cookie, `/api/me`, per-IP login rate limit, and `MAX_CONCURRENT_SESSIONS` semaphore on `/ws/exam`.
@@ -15,6 +15,7 @@ Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner,
 - **M6 (Voice out & full loop):** Browser `speechSynthesis` (`BotSpeaker`) with distinct Examiner/Partner `de-DE` voices and audio-out mute toggle, Whisper `STT_PROMPT` + `STT_TEMPERATURE` + tuned VAD thresholds, and structured server + client turn latency logging.
 - **M7 (Report & history):** SQLAlchemy 2 + Alembic SQLite persistence (`sessions`, `turns`, `reports` with zero audio columns), strict Pydantic report generation with 1 retry (`report.py`), user-scoped `/api/sessions` & `/api/sessions/{id}/report`, and refresh-safe `Report` + `History` screens.
 - **M8 (Hardening):** Production `INFO` log redaction (`APP_ENV=prod` / `LOG_TRANSCRIPTS_AT_INFO=false`), TTS stub/outage protection, WS drop reconnect + STT-outage text fallback + mic retry in `ExamRoom`, size checks, and this 10-minute verification script.
+- **M9 (Content pipeline & review tools):** Pydantic schemas (`Lesen`, `Hören`, `Schreiben`) in `content_bank.py`, offline Groq content generator + independent blind solver pass + A2 readability/grammar checks (`app.tools.content`), approval gate, and key-free `GET /api/modules`.
 
 ## Prerequisites
 
@@ -110,6 +111,15 @@ Groq provider smoke check (requires `GROQ_API_KEY` in `.env`, run from `backend/
 .\.venv\Scripts\python.exe -m app.tools.check_providers
 ```
 
+Offline content generation & review CLI (from `backend/`):
+```powershell
+.\.venv\Scripts\python.exe -m app.tools.content generate lesen set1 --teil 1
+.\.venv\Scripts\python.exe -m app.tools.content export-review lesen set1
+.\.venv\Scripts\python.exe -m app.tools.content status
+.\.venv\Scripts\python.exe -m app.tools.content approve <item_id>
+.\.venv\Scripts\python.exe -m app.tools.content reject <item_id> --reason "Ambiguous"
+```
+
 ## 10-Minute Manual Test Script (Personal Laptop)
 
 Run this checklist after pulling and configuring `.env` on your personal laptop:
@@ -142,3 +152,4 @@ Run this checklist after pulling and configuring `.env` on your personal laptop:
 - `VERIFY:` Personal laptop (non-Windows) setup, `COOKIE_SECURE=true` behind HTTPS, and the 10-minute manual test script.
 - `VERIFY:` Live Llama Prompt Guard 2 response format (`SAFETY_CHECK_ENABLED=true`) against Groq (tested with mocked HTTP responses in `test_providers.py`).
 - `VERIFY:` Live Groq LLM JSON report output across all 3 default models in a completed browser exam (mocked JSON + retry tested in `test_report_and_db.py` and `test_ws_exam.py`).
+- `VERIFY:` Live Groq `CONTENT_MODEL` + `SOLVER_MODEL` generation via `python -m app.tools.content generate` (pipeline, blind solver isolation, and mismatch detection verified with mocked LLM tests in `test_content_pipeline.py`).

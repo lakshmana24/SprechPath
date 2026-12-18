@@ -7,7 +7,16 @@ from typing import Annotated
 from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-_ROOT_ENV = Path(__file__).resolve().parents[2] / ".env"
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_ROOT_ENV = _REPO_ROOT / ".env"
+
+
+def resolve_repo_path(path_str: str) -> Path:
+    """Resolve a path relative to the repository root if not already absolute."""
+    candidate = Path(path_str)
+    if candidate.is_absolute():
+        return candidate
+    return (_REPO_ROOT / candidate).resolve()
 
 
 def _split_csv(value: str | list[str]) -> list[str]:
@@ -91,7 +100,55 @@ class Settings(BaseSettings):
     backend_host: str = "127.0.0.1"
     backend_port: int = 8000
 
-    @field_validator("invite_codes", "llm_models", "cors_origins", mode="before")
+    # Phase 2 — Content pipeline & A2 checks
+    allow_unapproved_content: bool = False
+    content_dir: str = "./backend/content"
+    exports_dir: str = "./exports"
+    content_model: str = "openai/gpt-oss-120b"
+    solver_model: str = "qwen/qwen3.8-27b"
+    content_max_tokens: int = 2048
+    content_temperature: float = 0.5
+    solver_temperature: float = 0.0
+    a2_max_avg_sentence_words: float = 14.0
+    a2_max_sentence_words: int = 20
+    a2_banned_patterns: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: [
+            r"\bwäre\b|\bhätte\b|\bkönnte\b|\bmüsste\b|\bsollte\b|\bdürfte\b",
+            r"\bwürde\s+(?!gern\b)\w+",
+            r"\bworden\b",
+        ]
+    )
+
+    # Phase 2 — Piper voices & audio cache
+    voices_dir: str = "./voices"
+    voices_config: str = "./backend/content/voices.json"
+    piper_python: str = ""
+    piper_length_scale_hoeren: float = 1.2
+    piper_length_scale_speaking: float = 1.1
+    piper_timeout_seconds: int = 15
+    audio_cache_dir: str = "./audio_cache"
+    audio_cache_max_mb: int = 500
+    hoeren_pause_between_turns_ms: int = 600
+    hoeren_pause_before_repeat_ms: int = 4000
+
+    # Phase 2 — Timers, scoring & E2E test mode
+    exam_timer_lesen_min: int = 30
+    exam_timer_hoeren_min: int = 30
+    exam_timer_schreiben_min: int = 30
+    pass_total: int = 60
+    pass_written_min: int = 45
+    pass_oral_min: int = 15
+    score_scale_factor: float = 1.25
+    sprechen_score_formula: str = "default"
+    fake_providers: bool = False
+
+    @field_validator(
+        "invite_codes",
+        "llm_models",
+        "cors_origins",
+        "a2_banned_patterns",
+        mode="before",
+    )
     @classmethod
     def _parse_csv_lists(cls, value: str | list[str]) -> list[str]:
         return _split_csv(value)

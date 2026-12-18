@@ -30,6 +30,7 @@ from app.auth import (
     verify_invite_code,
 )
 from app.config import Settings, get_settings
+from app.content_bank import list_modules_summary
 from app.db import (
     create_db_engine,
     create_exam_session,
@@ -428,6 +429,20 @@ def create_app(
     async def me(user: SessionUser = Depends(get_current_user)) -> dict[str, str]:
         """Return the currently authenticated user's display name."""
         return {"display_name": user.display_name}
+
+    @application.get("/api/modules")
+    async def modules(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return available approved sets per written/listening module without answer keys."""
+        _ = user
+        current_cfg: Settings = request.app.state.settings
+        summary = await asyncio.to_thread(list_modules_summary, current_cfg)
+        return {
+            "modules": summary,
+            "allow_unapproved": current_cfg.allow_unapproved_content,
+        }
 
     @application.get("/api/sessions")
     async def list_sessions(
