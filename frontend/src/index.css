@@ -187,7 +187,8 @@
   .text-violet-800 {
     color: #ddd6fe;
   }
-  .bg-indigo-50 {
+  .bg-indigo-50,
+  .bg-indigo-50\/70 {
     background-color: #1b2247;
   }
   .border-indigo-200,
@@ -268,6 +269,37 @@ textarea:focus-visible {
   }
 }
 
+@keyframes sp-person-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes sp-voice-halo {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.18);
+    opacity: 0;
+  }
+}
+
+@keyframes sp-mouth-talk {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1.1);
+  }
+}
+
 .sp-enter {
   animation: sp-fade-slide-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -306,6 +338,20 @@ textarea:focus-visible {
   animation: sp-wave-dance 0.9s ease-in-out infinite;
 }
 
+.sp-person-bob {
+  animation: sp-person-bob 1.2s ease-in-out infinite;
+}
+
+.sp-voice-halo {
+  animation: sp-voice-halo 1.4s ease-out infinite;
+}
+
+.sp-mouth-talk {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sp-mouth-talk 0.28s ease-in-out infinite;
+}
+
 /* 3D card flip for Sprechen cards and Mistake Bank flashcards */
 .sp-flip-perspective {
   perspective: 1000px;
@@ -336,7 +382,10 @@ textarea:focus-visible {
   .sp-enter,
   .sp-timer-urgent,
   .sp-avatar-speaking,
-  .sp-wave-bar-auto {
+  .sp-wave-bar-auto,
+  .sp-person-bob,
+  .sp-voice-halo,
+  .sp-mouth-talk {
     animation: none !important;
   }
 

@@ -18,6 +18,7 @@ import {
 } from "../lib/ws";
 import { Cards } from "./Cards";
 import { Transcript } from "./Transcript";
+import { AnimatedExamStage } from "./ui/AnimatedExamStage";
 import { BotAvatar, MicWaveform, ProgressBar } from "./ui/MotionPrimitives";
 
 interface ExamRoomProps {
@@ -122,6 +123,9 @@ export function ExamRoom({
   const [waitingBot, setWaitingBot] = useState(true);
   const [userSpeaking, setUserSpeaking] = useState(false);
   const [botSpeaking, setBotSpeaking] = useState(false);
+  const [activeBotRole, setActiveBotRole] = useState<"examiner" | "partner" | null>(
+    null,
+  );
   const [micMuted, setMicMuted] = useState(false);
   const [ttsMuted, setTtsMuted] = useState(false);
   const [missingGermanVoice, setMissingGermanVoice] = useState(false);
@@ -176,6 +180,7 @@ export function ExamRoom({
       lang: "de-DE",
       onDrain: () => {
         setBotSpeaking(false);
+        setActiveBotRole(null);
       },
       onVoicesReady: (hasGerman) => {
         setMissingGermanVoice(!hasGerman);
@@ -233,15 +238,18 @@ export function ExamRoom({
               (hasAudioUrl || isSpeechSynthesisSupported())
             ) {
               setBotSpeaking(true);
+              setActiveBotRole((prev) => prev ?? msg.role);
               speaker.enqueue({
                 role: msg.role,
                 text: msg.text,
                 audioUrl: msg.audio_url ?? null,
                 onStart: () => {
+                  setActiveBotRole(msg.role);
                   recordReplyLatency("bot_reply_start");
                 },
               });
             } else {
+              setActiveBotRole(null);
               recordReplyLatency("bot_text_reply");
             }
             return;
@@ -249,6 +257,7 @@ export function ExamRoom({
 
           if (msg.type === "report") {
             setWaitingBot(false);
+            setActiveBotRole(null);
             if (onMockCompleteRef.current) {
               speakerRef.current?.cancel();
               setBotSpeaking(false);
@@ -286,6 +295,7 @@ export function ExamRoom({
           }
           speaker.cancel();
           setBotSpeaking(false);
+          setActiveBotRole(null);
           setUserSpeaking(false);
           setWaitingBot(false);
         },
@@ -638,15 +648,36 @@ export function ExamRoom({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <BotAvatar
-          state={botAvatarState}
-          speakerLabel={
-            voiceInfo
-              ? `${voiceInfo.examiner.name} & ${voiceInfo.partner.name}`
-              : "Examiner & Partner"
-          }
+      {mockId ? (
+        <AnimatedExamStage
+          voiceInfo={voiceInfo}
+          activeRole={activeBotRole}
+          botState={botAvatarState}
         />
+      ) : null}
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        {!mockId ? (
+          <BotAvatar
+            state={botAvatarState}
+            speakerLabel={
+              voiceInfo
+                ? `${voiceInfo.examiner.name} & ${voiceInfo.partner.name}`
+                : "Examiner & Partner"
+            }
+          />
+        ) : (
+          <div className="flex flex-col justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+            <span className="font-semibold text-slate-900">
+              Full Mock Voice Stage Active
+            </span>
+            <span className="mt-0.5 text-slate-600">
+              Examiner and Partner animations match their randomly assigned{" "}
+              {voiceInfo?.examiner.gender ?? "voice"} /{" "}
+              {voiceInfo?.partner.gender ?? "voice"} voices.
+            </span>
+          </div>
+        )}
         <div className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3">
           <ProgressBar
             value={examStepIndex}
@@ -780,6 +811,7 @@ export function ExamRoom({
               onClick={() => {
                 speakerRef.current?.cancel();
                 setBotSpeaking(false);
+                setActiveBotRole(null);
                 setWaitingBot(true);
                 socketRef.current?.sendEnd();
               }}

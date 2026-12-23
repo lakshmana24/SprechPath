@@ -1,6 +1,6 @@
 # SprechPath — Project Documentation (Draft 1)
 
-**Version:** M0–M16 Complete (Phase 1 + Phase 2)  
+**Version:** M0–M19 Complete (Phase 1 + Phase 2 + Phase 3)  
 **Date:** 2026-12-23  
 **Repository:** `c:\LOCAL-WORK\SprechPath` (target remote: `https://github.com/lakshmana24/SprechPath`)
 
@@ -30,6 +30,9 @@ SprechPath is a lightweight, self-hostable web application for practicing the pa
 - **M14 — UI & Animation Pass:** Home hub with 4 skill cards + strip, CSS-first light/dark theme variables, 3D card flip, `BotAvatar`, `MicWaveform` (`AnalyserNode`), timer warnings, `AnimatedCounter`, mobile `>= 44 px` touch targets, and full `prefers-reduced-motion` support.
 - **M15 — Full Mock Exam, Progress & Mistake Bank:** End-to-end 4-module mock simulation (`Lesen → Break → Hören → Break → Schreiben → Break → Sprechen → 100-pt Results`), zero mid-mock feedback, `#mock=<id>` F5 resume, configurable Sprechen `/25` mapping (`SPRECHEN_SCORE_FORMULA`), `#dashboard` timelines, gentle streak stats, and interactive Mistake Bank retry (`GET/POST /api/mistakes/retry`).
 - **M16 — Playwright E2E, Axe & Hardening:** `FAKE_PROVIDERS=true` deterministic test mode (guarded off in `prod`), Playwright + `@axe-core/playwright` E2E suite (`frontend/e2e/exam.spec.ts`), content lint + key-leak verification (`test_content_lint_and_hardening.py`), and README test documentation.
+- **M17 — Full `20/20` Real Content Sets & Voice Genders:** Fixed all 10 `needs_fix` items across `lesen`, `hoeren`, and `schreiben`, replaced placeholder icon names with Unicode emojis, approved all 9 sets (`20/20`, `20/20`, `2/2`), and calibrated `voices.json` genders (`kerstin` female, `ramona` female, `thorsten` male).
+- **M18 — Full-Suite Rebrand, Color Themes & Card Flips:** Rebranded global header and navigation copy to **`Goethe-Zertifikat A2 Practice Suite`**, added distinct color-coded skill themes across light/dark modes, 3D card flips across Sprechen Teile 1–3, and interactive Mistake Bank flashcards on `#dashboard`.
+- **M19 — Full-Mock Animated Voice-Matched Characters:** Added `AnimatedExamStage.tsx` showing illustrated male/female Examiner & Partner speakers matched to `voiceInfo` genders and synced to active playback exclusively during **Full A2 Mock Exam** runs.
 
 ---
 

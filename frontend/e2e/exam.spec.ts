@@ -194,6 +194,8 @@ test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
 
     await expect(page.getByText(/Examiner \(Prüfer\/in\)/i)).toBeVisible();
     await expect(page.getByText(/Fake Piper/i).first()).toBeVisible();
+    // Standalone Sprechen must NOT render the Full-Mock animated characters stage.
+    await expect(page.getByTestId("stage-character-examiner")).toHaveCount(0);
 
     await page.getByRole("button", { name: /Type instead|Show text input/i }).click();
     await page
@@ -296,6 +298,11 @@ test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
       page.getByRole("heading", { name: /Break before Final Module 4: Sprechen/i }),
     ).toBeVisible();
     await page.getByRole("button", { name: "Begin Sprechen Exam" }).click();
+
+    // Full Mock Sprechen renders the animated gender-matched Examiner & Partner stage.
+    await expect(page.getByTestId("stage-character-examiner")).toBeVisible();
+    await expect(page.getByTestId("stage-character-partner")).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Full Mock Sprechen Stage");
 
     await expect(page.getByRole("button", { name: /Type instead|Show text input/i })).toBeVisible();
     await page.getByRole("button", { name: /Type instead|Show text input/i }).click();
