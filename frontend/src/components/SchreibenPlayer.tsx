@@ -10,6 +10,7 @@ import { AnimatedCounter, ProgressBar } from "./ui/MotionPrimitives";
 interface SchreibenPlayerProps {
   initialAttempt: AttemptStateResponse;
   onExitLobby: () => void;
+  onMockSubmitted?: () => void;
 }
 
 const CRITERION_LABELS: Record<
@@ -40,6 +41,7 @@ function formatClock(totalSeconds: number): string {
 export function SchreibenPlayer({
   initialAttempt,
   onExitLobby,
+  onMockSubmitted,
 }: SchreibenPlayerProps) {
   const payload = initialAttempt.payload as SchreibenPublicPayload;
   const tasks = payload.tasks;
@@ -78,6 +80,11 @@ export function SchreibenPlayer({
   const saveTimerRef = useRef<number | null>(null);
   const answersRef = useRef(answers);
   const autoSubmittedRef = useRef(false);
+  const onMockSubmittedRef = useRef(onMockSubmitted);
+
+  useEffect(() => {
+    onMockSubmittedRef.current = onMockSubmitted;
+  }, [onMockSubmitted]);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -142,6 +149,10 @@ export function SchreibenPlayer({
           throw new Error(detail.detail ?? "Submission failed.");
         }
         const submitted = (await res.json()) as AttemptSubmitResult;
+        if (onMockSubmittedRef.current) {
+          onMockSubmittedRef.current();
+          return;
+        }
         setResult(submitted);
       } catch (err) {
         setSubmitError(

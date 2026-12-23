@@ -24,6 +24,8 @@ interface LobbyProps {
     setId: string | null,
     mode: "practice" | "exam",
   ) => Promise<void>;
+  onStartMock: () => Promise<void>;
+  onOpenDashboard: () => void;
   onOpenHistory: () => void;
 }
 
@@ -202,6 +204,8 @@ export function Lobby({
   displayName,
   onStartExam,
   onStartAttempt,
+  onStartMock,
+  onOpenDashboard,
   onOpenHistory,
 }: LobbyProps) {
   const [lesenSets, setLesenSets] = useState<ModuleSetSummary[]>([]);
@@ -211,6 +215,8 @@ export function Lobby({
   const [modulesLoading, setModulesLoading] = useState(true);
   const [modulesError, setModulesError] = useState<string | null>(null);
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
+  const [startingMock, setStartingMock] = useState(false);
+  const [mockError, setMockError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -293,84 +299,131 @@ export function Lobby({
 
       {/* Full Mock + Progress + Mistake Bank Strip */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Full A2 Mock Exam
-            </h3>
-            <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900">
-              M15
-            </span>
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Full A2 Mock Exam
+              </h3>
+              <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900">
+                100 pts
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              Combined Lesen + Hören + Schreiben + Sprechen with breaks, real
+              exam timers, and final practice pass check (60/100).
+            </p>
+            {mockError && (
+              <p className="mt-2 rounded bg-rose-50 px-2 py-1 text-xs text-rose-800">
+                {mockError}
+              </p>
+            )}
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-            Combined Lesen + Hören + Schreiben + Sprechen (100 pts, 60 pass
-            estimate) with breaks and no mid-exam hints arrives next in M15.
-          </p>
+          <button
+            type="button"
+            disabled={startingMock || modulesLoading}
+            onClick={() => {
+              setMockError(null);
+              setStartingMock(true);
+              void onStartMock()
+                .catch((err: unknown) => {
+                  setMockError(
+                    err instanceof Error
+                      ? err.message
+                      : "Could not start full mock exam.",
+                  );
+                })
+                .finally(() => {
+                  setStartingMock(false);
+                });
+            }}
+            className="mt-3 min-h-[44px] w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          >
+            {startingMock ? "Starting mock..." : "Start Full Mock Exam"}
+          </button>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Your Progress
-            </h3>
-            <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
-              {totalCompleted} completed
-            </span>
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Your Progress
+              </h3>
+              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+                {totalCompleted} completed
+              </span>
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs text-slate-700">
+              <span>
+                Lesen:{" "}
+                <strong>
+                  {overview?.latest_scaled_scores.lesen !== null &&
+                  overview?.latest_scaled_scores.lesen !== undefined
+                    ? `${overview.latest_scaled_scores.lesen}/25`
+                    : "—"}
+                </strong>
+              </span>
+              <span>
+                Hören:{" "}
+                <strong>
+                  {overview?.latest_scaled_scores.hoeren !== null &&
+                  overview?.latest_scaled_scores.hoeren !== undefined
+                    ? `${overview.latest_scaled_scores.hoeren}/25`
+                    : "—"}
+                </strong>
+              </span>
+              <span>
+                Schreiben:{" "}
+                <strong>
+                  {overview?.latest_scaled_scores.schreiben !== null &&
+                  overview?.latest_scaled_scores.schreiben !== undefined
+                    ? `${overview.latest_scaled_scores.schreiben}/25`
+                    : "—"}
+                </strong>
+              </span>
+              <span>
+                Sprechen:{" "}
+                <strong>{overview?.completed_counts.sprechen ?? 0} runs</strong>
+              </span>
+            </div>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs text-slate-700">
-            <span>
-              Lesen:{" "}
-              <strong>
-                {overview?.latest_scaled_scores.lesen !== null &&
-                overview?.latest_scaled_scores.lesen !== undefined
-                  ? `${overview.latest_scaled_scores.lesen}/25`
-                  : "—"}
-              </strong>
-            </span>
-            <span>
-              Hören:{" "}
-              <strong>
-                {overview?.latest_scaled_scores.hoeren !== null &&
-                overview?.latest_scaled_scores.hoeren !== undefined
-                  ? `${overview.latest_scaled_scores.hoeren}/25`
-                  : "—"}
-              </strong>
-            </span>
-            <span>
-              Schreiben:{" "}
-              <strong>
-                {overview?.latest_scaled_scores.schreiben !== null &&
-                overview?.latest_scaled_scores.schreiben !== undefined
-                  ? `${overview.latest_scaled_scores.schreiben}/25`
-                  : "—"}
-              </strong>
-            </span>
-            <span>
-              Sprechen:{" "}
-              <strong>{overview?.completed_counts.sprechen ?? 0} runs</strong>
-            </span>
-          </div>
+          <button
+            type="button"
+            onClick={onOpenDashboard}
+            className="mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            Open Progress Dashboard
+          </button>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold text-slate-900">
-              Mistake Bank
-            </h3>
-            <span
-              className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                (overview?.unreviewed_mistakes ?? 0) > 0
-                  ? "border-amber-200 bg-amber-50 text-amber-900"
-                  : "border-emerald-200 bg-emerald-50 text-emerald-900"
-              }`}
-            >
-              {overview?.unreviewed_mistakes ?? 0} saved
-            </span>
+        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-slate-900">
+                Mistake Bank
+              </h3>
+              <span
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                  (overview?.unreviewed_mistakes ?? 0) > 0
+                    ? "border-amber-200 bg-amber-50 text-amber-900"
+                    : "border-emerald-200 bg-emerald-50 text-emerald-900"
+                }`}
+              >
+                {overview?.unreviewed_mistakes ?? 0} saved
+              </span>
+            </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              Incorrect items and missed writing points are stored automatically
+              for interactive retry practice.
+            </p>
           </div>
-          <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-            Incorrect answers and missed writing points are stored automatically
-            for your mistake-bank retry deck in M15.
-          </p>
+          <button
+            type="button"
+            onClick={onOpenDashboard}
+            className="mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            Review &amp; Retry Mistakes
+          </button>
         </div>
       </div>
 

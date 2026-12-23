@@ -10,6 +10,7 @@ import { AnimatedCounter, ProgressBar } from "./ui/MotionPrimitives";
 interface LesenPlayerProps {
   initialAttempt: AttemptStateResponse;
   onExitLobby: () => void;
+  onMockSubmitted?: () => void;
 }
 
 function formatClock(totalSeconds: number): string {
@@ -19,7 +20,11 @@ function formatClock(totalSeconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
+export function LesenPlayer({
+  initialAttempt,
+  onExitLobby,
+  onMockSubmitted,
+}: LesenPlayerProps) {
   const teile = (initialAttempt.payload as LesenPublicPayload).teile;
   const [activeTeilIndex, setActiveTeilIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>(
@@ -45,6 +50,11 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
   const saveTimerRef = useRef<number | null>(null);
   const answersRef = useRef(answers);
   const autoSubmittedRef = useRef(false);
+  const onMockSubmittedRef = useRef(onMockSubmitted);
+
+  useEffect(() => {
+    onMockSubmittedRef.current = onMockSubmitted;
+  }, [onMockSubmitted]);
 
   useEffect(() => {
     answersRef.current = answers;
@@ -202,6 +212,10 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
         throw new Error(body.detail || `HTTP ${res.status}`);
       }
       const data = (await res.json()) as AttemptSubmitResult;
+      if (onMockSubmittedRef.current) {
+        onMockSubmittedRef.current();
+        return;
+      }
       setResult(data);
     } catch (err) {
       setSubmitError(

@@ -180,6 +180,20 @@ Run these quick browser checks in Chrome or Edge at desktop (`1280×800`) and mo
    - **Results & Progress:** Answer questions to watch the progress bar fill, and submit a Practice module to watch `AnimatedCounter` count up the score.
 4. **Reduced motion (`prefers-reduced-motion`):** Open Chrome DevTools → `Rendering` → set `Emulate CSS media feature prefers-reduced-motion: reduce`. Confirm pulses, waveform animations, flip transitions, and score count-up animations are disabled while all functionality, focus outlines, and final numbers remain clear.
 
+## Full Mock Exam, Scoring & Progress (M15)
+
+- **Full Mock Flow:** `Lesen (30m) → Break → Hören (30m) → Break → Schreiben (30m) → Break → Sprechen (~15m) → Final Practice Results`.
+  - No mid-exam hints, scores, or item rationales are revealed during the mock; all results unlock after Sprechen finishes.
+  - Break screens persist between modules and support browser refresh/resume via `#mock=<mock_id>`. Next-module 30-minute timers start only when leaving each break screen.
+- **100-Point Practice Estimate & Pass Criteria:**
+  - `Lesen`, `Hören`, and `Schreiben` each scale from `20` raw points (`× SCORE_SCALE_FACTOR`, default `1.25`) to `25` points (`75` written max).
+  - `Sprechen` maps the qualitative rubric scores (`task_fulfilment` `0–5` + `language` `0–5`; `pronunciation` is **not assessed**) to `0–25` via `SPRECHEN_SCORE_FORMULA`:
+    - `default`: `((task_fulfilment + language) / 10) * 25` (e.g. `3 + 3` maps to `15 / 25`).
+    - `conservative`: `((task_fulfilment + language) / 10) * 20` (caps maximum at `20 / 25` while pronunciation is unassessed).
+  - Estimated pass check (`PASS_TOTAL=60`, `PASS_WRITTEN_MIN=45` of `75`, `PASS_ORAL_MIN=15` of `25`). All results are explicitly labelled practice estimates, never official Goethe-Institut results.
+- **Progress Dashboard & Mistake Bank (`#dashboard`):**
+  - Displays gentle practice rhythm (active days last 7 / streak), per-skill `/25` score trends, recent mock breakdowns, and an interactive **Retry my mistakes** quiz (`GET /api/mistakes/retry`, `POST /api/mistakes/retry`) that clears mastered items (`reviewed_at`).
+
 ## Verification notes (`VERIFY:`)
 
 - `VERIFY:` Python 3.12 exact environment compatibility (M0–M8 verified on Python 3.14.7).
@@ -193,3 +207,4 @@ Run these quick browser checks in Chrome or Edge at desktop (`1280×800`) and mo
 - `VERIFY:` Confirm the exact 4-criterion wording/layout inside Goethe's official `Goethe-Zertifikat A2 Modellsatz` PDF examiner sheet (`goethe.de` sources confirm `10` raw points Teil 1 + `10` raw points Teil 2 = `20` raw × `1.25` = `25`, split between *Aufgabenerfüllung* and *Sprache*, plus Grade-E `0`-point `<50%` length rule; SprechPath subdivides into *Aufgabenerfüllung*, *Kohärenz*, *Wortschatz*, and *Strukturen* at `2.5` pts each).
 - `VERIFY:` Review and approve `exports/schreiben_set1_review.md`–`set3_review.md`, then submit one strong and one weak Schreiben text in the live browser against Groq LLM to inspect live bilingual DE/EN corrections and scores.
 - `VERIFY:` Manual walkthrough of the M14 Visual & Reduced-Motion Check List above across mobile (`375px`), dark theme, `BotAvatar` + live `MicWaveform`, Hören progress ring, and `prefers-reduced-motion: reduce`.
+- `VERIFY:` Complete a live 4-module Mock Exam in Chrome/Edge (`Start Full Mock Exam` -> Lesen -> F5 refresh mid-module -> Break -> Hören -> Break -> Schreiben -> Break -> Sprechen -> Final 100-pt Results) and retry unreviewed mistakes on `#dashboard`.

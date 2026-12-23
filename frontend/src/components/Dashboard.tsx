@@ -1,0 +1,487 @@
+import { useCallback, useEffect, useState } from "react";
+import type {
+  MistakeRetryItem,
+  MistakeRetrySubmitResult,
+  ProgressDashboardData,
+  ProgressSkillEntry,
+} from "../lib/ws";
+
+interface DashboardProps {
+  onBackToLobby: () => void;
+  onOpenMock: (mockId: string) => void;
+}
+
+const SKILL_META: {
+  key: "lesen" | "hoeren" | "schreiben" | "sprechen";
+  label: string;
+}[] = [
+  { key: "lesen", label: "Lesen" },
+  { key: "hoeren", label: "Hören" },
+  { key: "schreiben", label: "Schreiben" },
+  { key: "sprechen", label: "Sprechen (Estimate)" },
+];
+
+function ScoreMiniBars({ entries }: { entries: ProgressSkillEntry[] }) {
+  const recent = entries.slice(-6);
+  if (recent.length === 0) {
+    return (
+      <p className="mt-2 text-xs text-slate-500">No completed runs yet.</p>
+    );
+  }
+  return (
+    <div
+      className="mt-3 flex h-12 items-end gap-1.5"
+      aria-label="Recent score trend out of 25"
+    >
+      {recent.map((entry, idx) => {
+        const val = typeof entry.scaled_score === "number" ? entry.scaled_score : 0;
+        const pct = Math.max(8, Math.min(100, Math.round((val / 25) * 100)));
+        return (
+          <div
+            key={`${entry.date}-${idx}`}
+            title={`${val}/25`}
+            className="flex flex-1 flex-col items-center justify-end gap-1"
+          >
+            <div
+              className="w-full rounded-t bg-slate-800"
+              style={{ height: `${pct}%` }}
+            />
+            <span className="text-[10px] font-medium text-slate-600">
+              {val}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
+  const [data, setData] = useState<ProgressDashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [retryOpen, setRetryOpen] = useState(false);
+  const [retryItems, setRetryItems] = useState<MistakeRetryItem[]>([]);
+  const [retryAnswers, setRetryAnswers] = useState<Record<string, string>>({});
+  const [acknowledgedIds, setAcknowledgedIds] = useState<number[]>([]);
+  const [retryResult, setRetryResult] =
+    useState<MistakeRetrySubmitResult | null>(null);
+  const [retryLoading, setRetryLoading] = useState(false);
+  const [retryError, setRetryError] = useState<string | null>(null);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/progress", { credentials: "include" });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = (await res.json()) as ProgressDashboardData;
+      setData(json);
+    } catch (err) {
+      setError(
+        err instanceof Error ? err.message : "Could not load progress dashboard.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadDashboard();
+  }, [loadDashboard]);
+
+  async function openRetryDeck() {
+    setRetryLoading(true);
+    setRetryError(null);
+    setRetryResult(null);
+    setRetryAnswers({});
+    setAcknowledgedIds([]);
+    try {
+      const res = await fetch("/api/mistakes/retry?limit=12", {
+        credentials: "include",
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = (await res.json()) as { items: MistakeRetryItem[] };
+      setRetryItems(json.items);
+      setRetryOpen(true);
+    } catch (err) {
+      setRetryError(
+        err instanceof Error ? err.message : "Could not load mistake retry set.",
+      );
+    } finally {
+      setRetryLoading(false);
+    }
+  }
+
+  async function handleSubmitRetry() {
+    setRetryLoading(true);
+    setRetryError(null);
+    try {
+      const res = await fetch("/api/mistakes/retry", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          answers: retryAnswers,
+          reviewed_ids: acknowledgedIds,
+        }),
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const json = (await res.json()) as MistakeRetrySubmitResult;
+      setRetryResult(json);
+      await loadDashboard();
+    } catch (err) {
+      setRetryError(
+        err instanceof Error ? err.message : "Could not submit retry answers.",
+      );
+    } finally {
+      setRetryLoading(false);
+    }
+  }
+
+  return (
+    <section aria-labelledby="dashboard-heading" className="sp-enter mt-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Learning Progress &amp; Mistake Bank
+          </p>
+          <h2 id="dashboard-heading" className="text-xl font-semibold text-slate-900">
+            Your Goethe A2 Practice Overview
+          </h2>
+          <p className="mt-0.5 text-xs text-slate-600">
+            Practice estimates only, not official Goethe-Institut scores.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onBackToLobby}
+          className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+        >
+          Back to Lobby
+        </button>
+      </div>
+
+      {loading && (
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+          Loading progress data...
+        </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"
+        >
+          {error}
+        </div>
+      )}
+
+      {data && (
+        <>
+          {/* Gentle streak strip */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">
+                Gentle Practice Rhythm
+              </p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {data.streak.current_streak_days} day
+                {data.streak.current_streak_days === 1 ? "" : "s"} streak
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Short, regular sessions help A2 vocabulary stick.
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">
+                Last 7 Days
+              </p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {data.streak.active_days_last_7} active day
+                {data.streak.active_days_last_7 === 1 ? "" : "s"}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                {data.streak.last_practice_date
+                  ? `Last practice: ${data.streak.last_practice_date}`
+                  : "Start a skill set whenever you are ready."}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">
+                Unreviewed Mistakes
+              </p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {data.mistakes.total_unreviewed}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Formula: Sprechen {data.sprechen_formula} (pronunciation not assessed)
+              </p>
+            </div>
+          </div>
+
+          {/* Per-skill timeline cards */}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {SKILL_META.map((skill) => {
+              const list = data.skills[skill.key] ?? [];
+              const latest = list.length > 0 ? list[list.length - 1] : null;
+              return (
+                <div
+                  key={skill.key}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-semibold text-slate-900">
+                      {skill.label}
+                    </h3>
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                      {list.length} run{list.length === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-lg font-bold text-slate-900">
+                    {latest && typeof latest.scaled_score === "number"
+                      ? `${latest.scaled_score} / 25`
+                      : "— / 25"}
+                  </p>
+                  <ScoreMiniBars entries={list} />
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Recent Mock Exams */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+              Recent Full Mock Exams
+            </h3>
+            {data.recent_mocks.length === 0 ? (
+              <p className="mt-2 text-sm text-slate-600">
+                No completed 4-module mock exams yet. Start one from the Lobby.
+              </p>
+            ) : (
+              <div className="mt-3 space-y-2.5">
+                {data.recent_mocks.map((mk) => (
+                  <div
+                    key={mk.mock_id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm"
+                  >
+                    <div>
+                      <p className="font-semibold text-slate-900">
+                        Total: {mk.total_score ?? "—"} / 100{" "}
+                        <span
+                          className={`ml-2 rounded-full border px-2 py-0.5 text-xs font-semibold ${
+                            mk.passed
+                              ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                              : "border-amber-300 bg-amber-50 text-amber-900"
+                          }`}
+                        >
+                          {mk.passed ? "Pass estimate" : "Below threshold"}
+                        </span>
+                      </p>
+                      <p className="mt-0.5 text-xs text-slate-600">
+                        {mk.finished_at
+                          ? new Date(mk.finished_at).toLocaleString()
+                          : new Date(mk.started_at).toLocaleString()}
+                        {mk.breakdown
+                          ? ` · Written ${mk.breakdown.written_total}/75 · Oral ${mk.breakdown.oral_total}/25`
+                          : ""}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onOpenMock(mk.mock_id)}
+                      className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                    >
+                      View breakdown
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Mistake Bank + Retry */}
+          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+                  Mistake Bank
+                </h3>
+                <p className="mt-0.5 text-xs text-slate-600">
+                  Lesen: {data.mistakes.by_module.lesen ?? 0} · Hören:{" "}
+                  {data.mistakes.by_module.hoeren ?? 0} · Schreiben:{" "}
+                  {data.mistakes.by_module.schreiben ?? 0}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={retryLoading || data.mistakes.total_unreviewed === 0}
+                onClick={() => void openRetryDeck()}
+                className="min-h-[44px] rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+              >
+                {retryLoading ? "Loading..." : "Retry my mistakes"}
+              </button>
+            </div>
+
+            {retryError && (
+              <p className="mt-3 text-xs font-medium text-rose-700">{retryError}</p>
+            )}
+
+            {retryOpen && (
+              <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-sm font-semibold text-slate-900">
+                    Retry Practice Set ({retryItems.length} items)
+                  </h4>
+                  <button
+                    type="button"
+                    onClick={() => setRetryOpen(false)}
+                    className="text-xs font-semibold text-slate-600 underline"
+                  >
+                    Close
+                  </button>
+                </div>
+
+                {retryItems.map((item) => {
+                  const graded = retryResult?.results.find(
+                    (r) => r.mistake_id === item.mistake_id,
+                  );
+                  return (
+                    <div
+                      key={item.mistake_id}
+                      className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm"
+                    >
+                      <p className="text-xs font-semibold uppercase text-slate-500">
+                        {item.module}
+                        {item.teil ? ` · Teil ${item.teil}` : ""} — {item.item_id}
+                      </p>
+                      {item.context && (
+                        <p className="whitespace-pre-line rounded bg-slate-50 p-2.5 text-xs text-slate-700">
+                          {item.context}
+                        </p>
+                      )}
+                      <p className="font-medium text-slate-900">{item.prompt}</p>
+
+                      {item.kind === "choice" && item.options ? (
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                          {Object.entries(item.options).map(([optKey, label]) => {
+                            const selected =
+                              (retryAnswers[String(item.mistake_id)] ?? "") ===
+                              optKey;
+                            return (
+                              <button
+                                key={optKey}
+                                type="button"
+                                disabled={Boolean(retryResult)}
+                                onClick={() =>
+                                  setRetryAnswers((prev) => ({
+                                    ...prev,
+                                    [String(item.mistake_id)]: optKey,
+                                  }))
+                                }
+                                className={`min-h-[44px] rounded-lg border px-3 py-2 text-left text-xs ${
+                                  selected
+                                    ? "border-slate-900 bg-slate-900 text-white"
+                                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                                }`}
+                              >
+                                <strong className="uppercase">{optKey})</strong>{" "}
+                                {label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : (
+                        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-slate-800">
+                          <p>
+                            <strong>Target / Sample:</strong>{" "}
+                            {item.sample_or_correction}
+                          </p>
+                          {item.rationale && <p>{item.rationale}</p>}
+                          <label className="flex items-center gap-2 font-medium">
+                            <input
+                              type="checkbox"
+                              checked={acknowledgedIds.includes(item.mistake_id)}
+                              onChange={(e) => {
+                                setAcknowledgedIds((prev) =>
+                                  e.target.checked
+                                    ? [...prev, item.mistake_id]
+                                    : prev.filter((id) => id !== item.mistake_id),
+                                );
+                              }}
+                            />
+                            Mark as reviewed
+                          </label>
+                        </div>
+                      )}
+
+                      {graded && (
+                        <div
+                          className={`rounded-lg border p-2.5 text-xs ${
+                            graded.correct
+                              ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                              : "border-rose-300 bg-rose-50 text-rose-900"
+                          }`}
+                        >
+                          <p className="font-semibold">
+                            {graded.correct
+                              ? "Mastered! Cleared from your unreviewed bank."
+                              : `Key: ${graded.correct_answer}`}
+                          </p>
+                          {graded.rationale && (
+                            <p className="mt-0.5">{graded.rationale}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {!retryResult ? (
+                  <button
+                    type="button"
+                    disabled={retryLoading}
+                    onClick={() => void handleSubmitRetry()}
+                    className="min-h-[44px] rounded-lg bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                  >
+                    Check my retry answers
+                  </button>
+                ) : (
+                  <p className="text-xs font-semibold text-slate-800">
+                    Retry checked: {retryResult.correct_count} /{" "}
+                    {retryResult.graded_count} objective items answered correctly.
+                  </p>
+                )}
+              </div>
+            )}
+
+            {data.mistakes.items.length > 0 && !retryOpen && (
+              <ul className="mt-3 space-y-2">
+                {data.mistakes.items.slice(0, 6).map((mk) => (
+                  <li
+                    key={mk.id}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+                  >
+                    <span className="font-semibold uppercase text-slate-900">
+                      {mk.module}
+                    </span>{" "}
+                    · {mk.item_id} — Your answer:{" "}
+                    <strong>{mk.user_answer || "(empty)"}</strong> · Expected:{" "}
+                    <strong>{mk.correct_answer}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

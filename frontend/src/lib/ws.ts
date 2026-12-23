@@ -173,10 +173,16 @@ export class ExamSocket {
   private ws: WebSocket | null = null;
   private disposed = false;
 
-  connect(handlers: ExamSocketHandlers): void {
+  connect(
+    handlers: ExamSocketHandlers,
+    options?: { mockId?: string | null },
+  ): void {
     this.disposed = false;
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const url = `${protocol}//${window.location.host}/ws/exam`;
+    const query = options?.mockId
+      ? `?mock_id=${encodeURIComponent(options.mockId)}`
+      : "";
+    const url = `${protocol}//${window.location.host}/ws/exam${query}`;
     const socket = new WebSocket(url);
     this.ws = socket;
 
@@ -505,4 +511,148 @@ export interface AttemptStateResponse {
   hoeren_meta?: HoerenMeta;
   evaluations?: Record<string, SchreibenTaskEvaluation>;
   result?: AttemptSubmitResult;
+}
+
+export type MockStage =
+  | "lesen"
+  | "break_hoeren"
+  | "hoeren"
+  | "break_schreiben"
+  | "schreiben"
+  | "break_sprechen"
+  | "sprechen"
+  | "completed";
+
+export interface MockWrittenModuleScore {
+  set_id: string;
+  raw_score: number;
+  max_raw: number;
+  scaled_score: number;
+  max_scaled: number;
+}
+
+export interface MockSprechenModuleScore {
+  session_id: string | null;
+  scaled_score: number;
+  max_scaled: number;
+  formula: string;
+  task_fulfilment_score: number;
+  language_score: number;
+  note: string;
+  report?: ExamReportData;
+}
+
+export interface MockExamResult {
+  written_total: number;
+  written_max: number;
+  oral_total: number;
+  oral_max: number;
+  total_score: number;
+  total_max: number;
+  pass_rules: {
+    pass_total: number;
+    pass_written_min: number;
+    pass_oral_min: number;
+  };
+  passed: boolean;
+  disclaimer: string;
+  modules: {
+    lesen: MockWrittenModuleScore;
+    hoeren: MockWrittenModuleScore;
+    schreiben: MockWrittenModuleScore;
+    sprechen: MockSprechenModuleScore;
+  };
+}
+
+export interface MockExamState {
+  mock_id: string;
+  stage: MockStage;
+  started_at: string;
+  finished_at: string | null;
+  module_statuses: {
+    lesen: string;
+    hoeren: string;
+    schreiben: string;
+    sprechen: string;
+  };
+  active_attempt: AttemptStateResponse | null;
+  result: MockExamResult | null;
+}
+
+export interface ProgressSkillEntry {
+  attempt_id?: string;
+  session_id?: string;
+  set_id?: string;
+  mode?: string;
+  date: string;
+  raw_score?: number | null;
+  scaled_score: number | null;
+  max_scaled: number;
+  task_fulfilment?: number;
+  language?: number;
+  formula?: string;
+}
+
+export interface ProgressDashboardData {
+  skills: {
+    lesen: ProgressSkillEntry[];
+    hoeren: ProgressSkillEntry[];
+    schreiben: ProgressSkillEntry[];
+    sprechen: ProgressSkillEntry[];
+  };
+  recent_mocks: {
+    mock_id: string;
+    started_at: string;
+    finished_at: string | null;
+    total_score: number | null;
+    passed: boolean | null;
+    breakdown: MockExamResult | null;
+  }[];
+  streak: {
+    active_days_last_7: number;
+    current_streak_days: number;
+    last_practice_date: string | null;
+  };
+  mistakes: {
+    total_unreviewed: number;
+    by_module: Record<string, number>;
+    items: {
+      id: number;
+      module: string;
+      item_id: string;
+      user_answer: string;
+      correct_answer: string;
+      rationale: string;
+      created_at: string;
+    }[];
+  };
+  sprechen_formula: string;
+}
+
+export interface MistakeRetryItem {
+  mistake_id: number;
+  kind: "choice" | "review";
+  module: string;
+  item_id: string;
+  teil?: number;
+  prompt: string;
+  context: string;
+  options?: Record<string, string>;
+  previous_answer: string;
+  sample_or_correction?: string;
+  rationale?: string;
+}
+
+export interface MistakeRetrySubmitResult {
+  graded_count: number;
+  correct_count: number;
+  results: {
+    mistake_id: number;
+    item_id: string;
+    module: string;
+    user_answer: string;
+    correct_answer: string;
+    correct: boolean;
+    rationale: string;
+  }[];
 }

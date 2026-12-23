@@ -23,6 +23,8 @@ import { BotAvatar, MicWaveform, ProgressBar } from "./ui/MotionPrimitives";
 interface ExamRoomProps {
   onExitLobby: () => void;
   onReportReady: (report: ExamReportData, sessionId: string | null) => void;
+  mockId?: string | null;
+  onMockComplete?: () => void;
 }
 
 type MicUiState =
@@ -86,7 +88,12 @@ function formatDuration(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
-export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
+export function ExamRoom({
+  onExitLobby,
+  onReportReady,
+  mockId = null,
+  onMockComplete,
+}: ExamRoomProps) {
   const socketRef = useRef<ExamSocket | null>(null);
   const captureRef = useRef<VoiceCapture | null>(null);
   const speechRef = useRef<LiveSpeechRecognizer | null>(null);
@@ -95,6 +102,11 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
   const ttsMutedRef = useRef(false);
   const startedRef = useRef(false);
   const nextIdRef = useRef(1);
+  const onMockCompleteRef = useRef(onMockComplete);
+
+  useEffect(() => {
+    onMockCompleteRef.current = onMockComplete;
+  }, [onMockComplete]);
 
   const [part, setPart] = useState<ExamPart>("LOBBY");
   const [card, setCard] = useState<ExamCard>(null);
@@ -178,8 +190,9 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
     socketRef.current = socket;
     startedRef.current = false;
 
-    socket.connect({
-      onMessage(msg) {
+    socket.connect(
+      {
+        onMessage(msg) {
         if (msg.type === "state") {
           setConnectionDropped(false);
           setSeatBlocked(false);
@@ -234,8 +247,14 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
         }
 
         if (msg.type === "report") {
-          setReadyReport({ data: msg.data, sessionId: msg.session_id });
           setWaitingBot(false);
+          if (onMockCompleteRef.current) {
+            speakerRef.current?.cancel();
+            setBotSpeaking(false);
+            onMockCompleteRef.current();
+            return;
+          }
+          setReadyReport({ data: msg.data, sessionId: msg.session_id });
           return;
         }
 
@@ -269,7 +288,9 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
         setUserSpeaking(false);
         setWaitingBot(false);
       },
-    });
+    },
+    { mockId },
+  );
 
     return () => {
       speaker.destroy();
@@ -277,7 +298,7 @@ export function ExamRoom({ onExitLobby, onReportReady }: ExamRoomProps) {
       socket.close();
       socketRef.current = null;
     };
-  }, [reconnectKey]);
+  }, [reconnectKey, mockId]);
 
   useEffect(() => {
     let cancelled = false;

@@ -5,6 +5,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     Engine,
@@ -155,6 +156,30 @@ class MistakeRow(Base):
     reviewed_at: Mapped[datetime | None] = mapped_column(
         DateTime(timezone=True), nullable=True
     )
+
+
+class MockExamRow(Base):
+    """Persisted full 4-module Goethe A2 mock exam (no audio columns)."""
+
+    __tablename__ = "mock_exams"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_display_name: Mapped[str] = mapped_column(
+        String(64), index=True, nullable=False
+    )
+    started_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    finished_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    lesen_attempt_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    hoeren_attempt_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    schreiben_attempt_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    sprechen_session_id: Mapped[str | None] = mapped_column(String(36), nullable=True)
+    total_score: Mapped[float | None] = mapped_column(Float, nullable=True)
+    passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    breakdown_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 def create_db_engine(database_url: str) -> Engine:

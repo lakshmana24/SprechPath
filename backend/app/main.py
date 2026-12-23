@@ -67,6 +67,18 @@ from app.exam import (
     pick_session_cards,
 )
 from app.limits import SessionLimitError, SessionLimiter
+from app.mock_exam import (
+    advance_mock_exam,
+    finalize_mock_exam,
+    get_mock_exam_state,
+    link_sprechen_session_to_mock,
+    start_mock_exam,
+)
+from app.progress import (
+    get_mistake_retry_set,
+    get_progress_dashboard,
+    submit_mistake_retry,
+)
 from app.providers import (
     create_llm_provider,
     create_safety_provider,
@@ -115,6 +127,13 @@ class SchreibenEvaluateRequest(BaseModel):
 
     task_id: str = Field(min_length=1, max_length=64)
     text: str = Field(default="", max_length=4000)
+
+
+class MistakeRetrySubmitRequest(BaseModel):
+    """Request payload to check and resolve retried mistake-bank items."""
+
+    answers: dict[str, str] = Field(default_factory=dict)
+    reviewed_ids: list[int] = Field(default_factory=list)
 
 
 class _StructuredFormatter(logging.Formatter):
@@ -259,6 +278,7 @@ async def _persist_and_send_step_result(
     logger: logging.Logger,
     *,
     part_for_bot: str,
+    mock_id: str | None = None,
 ) -> None:
     await _send_step_result(websocket, session, result, settings, tts, logger)
     for turn in result.bot_turns:
@@ -289,6 +309,14 @@ async def _persist_and_send_step_result(
                 report_json=report.model_dump_json(),
                 status="completed",
             )
+            if mock_id:
+                await asyncio.to_thread(
+                    finalize_mock_exam,
+                    db_factory,
+                    settings,
+                    mock_id=mock_id,
+                    display_name=session.display_name,
+                )
         report_step = session.mark_report_ready()
         await websocket.send_json(
             {
@@ -326,6 +354,7 @@ async def _process_user_text(
     *,
     stt_ms: float = 0.0,
     turn_started_at: float | None = None,
+    mock_id: str | None = None,
 ) -> None:
     clean_text = text.strip()
     if len(clean_text) > cfg.ws_max_text_chars:
@@ -405,6 +434,7 @@ async def _process_user_text(
         transcript_turns,
         logger,
         part_for_bot=result.part.value if result.part != ExamPart.FINISHED else part_before,
+        mock_id=mock_id,
     )
     total_ms = (
         (time.perf_counter() - turn_started_at) * 1000.0
@@ -882,6 +912,128 @@ def create_app(
             get_user_overview, db_factory, display_name=user.display_name
         )
 
+    @application.post("/api/mock")
+    async def create_mock_exam_route(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Start a new full 4-module Goethe A2 mock exam (Lesen -> Hören -> Schreiben -> Sprechen)."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        try:
+            return await asyncio.to_thread(
+                start_mock_exam,
+                db_factory,
+                current_cfg,
+                display_name=user.display_name,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+            ) from exc
+
+    @application.get("/api/mock/{mock_id}")
+    async def get_mock_exam_route(
+        mock_id: str,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return the current state, active module payload, or final 100-pt breakdown for a mock."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        payload = await asyncio.to_thread(
+            get_mock_exam_state,
+            db_factory,
+            current_cfg,
+            mock_id=mock_id,
+            display_name=user.display_name,
+        )
+        if payload is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Mock exam not found.",
+            )
+        return payload
+
+    @application.post("/api/mock/{mock_id}/next")
+    async def advance_mock_exam_route(
+        mock_id: str,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Advance past a mock exam break screen and start the next module attempt."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        try:
+            payload = await asyncio.to_thread(
+                advance_mock_exam,
+                db_factory,
+                current_cfg,
+                mock_id=mock_id,
+                display_name=user.display_name,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+            ) from exc
+        if payload is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Mock exam not found.",
+            )
+        return payload
+
+    @application.get("/api/progress")
+    async def get_progress_route(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return per-skill history, recent mocks, gentle streak, and mistake-bank stats."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        return await asyncio.to_thread(
+            get_progress_dashboard,
+            db_factory,
+            current_cfg,
+            display_name=user.display_name,
+        )
+
+    @application.get("/api/mistakes/retry")
+    async def get_mistake_retry_route(
+        request: Request,
+        limit: int = 12,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return unreviewed mistakes with their prompt contexts (answer keys omitted)."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        safe_limit = max(1, min(limit, 25))
+        return await asyncio.to_thread(
+            get_mistake_retry_set,
+            db_factory,
+            current_cfg,
+            display_name=user.display_name,
+            limit=safe_limit,
+        )
+
+    @application.post("/api/mistakes/retry")
+    async def submit_mistake_retry_route(
+        body: MistakeRetrySubmitRequest,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Grade retried objective mistakes and mark resolved/reviewed items."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        return await asyncio.to_thread(
+            submit_mistake_retry,
+            db_factory,
+            current_cfg,
+            display_name=user.display_name,
+            answers=body.answers,
+            reviewed_ids=body.reviewed_ids,
+        )
+
     @application.get("/api/sessions")
     async def list_sessions(
         request: Request,
@@ -937,6 +1089,7 @@ def create_app(
         card_bank = websocket.app.state.card_bank
         voice_pool = websocket.app.state.voice_pool
         db_factory = websocket.app.state.db_session_factory
+        mock_id = (websocket.query_params.get("mock_id") or "").strip() or None
         db_session_id: str | None = None
         transcript_turns: list[tuple[str, str, str]] = []
         pending_interim = [""]
@@ -1076,6 +1229,7 @@ def create_app(
                             logger,
                             stt_ms=stt_ms,
                             turn_started_at=turn_started,
+                            mock_id=mock_id,
                         )
                         continue
 
@@ -1128,6 +1282,14 @@ def create_app(
                                     else None
                                 ),
                             )
+                            if mock_id:
+                                await asyncio.to_thread(
+                                    link_sprechen_session_to_mock,
+                                    db_factory,
+                                    mock_id=mock_id,
+                                    display_name=user.display_name,
+                                    session_id=db_session_id,
+                                )
                         result = await session.start()
                         await _persist_and_send_step_result(
                             websocket,
@@ -1141,6 +1303,7 @@ def create_app(
                             transcript_turns,
                             logger,
                             part_for_bot=result.part.value,
+                            mock_id=mock_id,
                         )
                     elif msg_type == "interim":
                         interim_text = payload.get("text", "")
@@ -1192,6 +1355,7 @@ def create_app(
                             text_val,
                             logger,
                             turn_started_at=time.perf_counter(),
+                            mock_id=mock_id,
                         )
                     elif msg_type == "repeat":
                         turns = session.repeat_last()
@@ -1239,6 +1403,7 @@ def create_app(
                                 if result.part != ExamPart.FINISHED
                                 else prev_part
                             ),
+                            mock_id=mock_id,
                         )
                     elif msg_type == "end":
                         prev_part = session.part.value
@@ -1255,6 +1420,7 @@ def create_app(
                             transcript_turns,
                             logger,
                             part_for_bot=prev_part,
+                            mock_id=mock_id,
                         )
                     else:
                         await _send_ws_error(

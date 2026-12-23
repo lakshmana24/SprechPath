@@ -1,16 +1,19 @@
 import { useEffect, useState } from "react";
 import { Consent } from "./components/Consent";
+import { Dashboard } from "./components/Dashboard";
 import { ExamRoom } from "./components/ExamRoom";
 import { History } from "./components/History";
 import { HoerenPlayer } from "./components/HoerenPlayer";
 import { LesenPlayer } from "./components/LesenPlayer";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
+import { MockExamRunner } from "./components/MockExamRunner";
 import { Report } from "./components/Report";
 import { SchreibenPlayer } from "./components/SchreibenPlayer";
 import type {
   AttemptStateResponse,
   ExamReportData,
+  MockExamState,
   SessionReportRecord,
   StoredTurnItem,
 } from "./lib/ws";
@@ -22,6 +25,8 @@ type Screen =
   | "lesen"
   | "hoeren"
   | "schreiben"
+  | "mock"
+  | "dashboard"
   | "report"
   | "history";
 
@@ -39,6 +44,15 @@ function getHashReportId(): string | null {
   const hash = window.location.hash;
   if (hash.startsWith("#report=")) {
     const id = hash.slice("#report=".length).trim();
+    return id || null;
+  }
+  return null;
+}
+
+function getHashMockId(): string | null {
+  const hash = window.location.hash;
+  if (hash.startsWith("#mock=")) {
+    const id = hash.slice("#mock=".length).trim();
     return id || null;
   }
   return null;
@@ -65,12 +79,18 @@ function getHashAttemptTarget(): {
 }
 
 function resolveInitialScreen(): Screen {
+  if (getHashMockId()) {
+    return "mock";
+  }
   if (getHashReportId()) {
     return "report";
   }
   const hashAttempt = getHashAttemptTarget();
   if (hashAttempt) {
     return hashAttempt.screen;
+  }
+  if (window.location.hash === "#dashboard") {
+    return "dashboard";
   }
   if (window.location.hash === "#history") {
     return "history";
@@ -95,6 +115,8 @@ export function App() {
   const [activeAttempt, setActiveAttempt] =
     useState<AttemptStateResponse | null>(null);
   const [attemptLoadError, setAttemptLoadError] = useState<string | null>(null);
+  const [activeMock, setActiveMock] = useState<MockExamState | null>(null);
+  const [mockLoadError, setMockLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -120,8 +142,22 @@ export function App() {
           const me = (await meRes.json()) as MeResponse;
           setUser(me.display_name);
 
+          const hashMockId = getHashMockId();
           const hashAttempt = getHashAttemptTarget();
-          if (hashAttempt) {
+          if (hashMockId) {
+            const mockRes = await fetch(`/api/mock/${hashMockId}`, {
+              signal: controller.signal,
+              credentials: "include",
+            });
+            if (mockRes.ok) {
+              const mockData = (await mockRes.json()) as MockExamState;
+              setActiveMock(mockData);
+              setMockLoadError(null);
+              setScreen("mock");
+            } else {
+              setMockLoadError("Could not find that saved mock exam.");
+            }
+          } else if (hashAttempt) {
             const attRes = await fetch(
               `/api/attempts/${hashAttempt.attemptId}`,
               {
@@ -190,6 +226,8 @@ export function App() {
     setReportLoadError(null);
     setActiveAttempt(null);
     setAttemptLoadError(null);
+    setActiveMock(null);
+    setMockLoadError(null);
     setScreen(
       window.sessionStorage.getItem("sprechpath_consent") === "accepted"
         ? "lobby"
@@ -208,7 +246,55 @@ export function App() {
     setReportLoadError(null);
     setActiveAttempt(null);
     setAttemptLoadError(null);
+    setActiveMock(null);
+    setMockLoadError(null);
     setScreen("lobby");
+  }
+
+  async function handleStartMock() {
+    const res = await fetch("/api/mock", {
+      method: "POST",
+      credentials: "include",
+    });
+    if (!res.ok) {
+      let detail = "Could not start full mock exam.";
+      try {
+        const body = (await res.json()) as { detail?: string };
+        if (body.detail) {
+          detail = body.detail;
+        }
+      } catch {
+        // Ignore parse error on non-JSON response.
+      }
+      throw new Error(detail);
+    }
+    const mockData = (await res.json()) as MockExamState;
+    setActiveMock(mockData);
+    setMockLoadError(null);
+    window.location.hash = `mock=${mockData.mock_id}`;
+    setScreen("mock");
+  }
+
+  async function handleOpenMockById(mockId: string) {
+    setMockLoadError(null);
+    const res = await fetch(`/api/mock/${mockId}`, { credentials: "include" });
+    if (res.ok) {
+      const mockData = (await res.json()) as MockExamState;
+      setActiveMock(mockData);
+      window.location.hash = `mock=${mockId}`;
+      setScreen("mock");
+    } else {
+      setMockLoadError("Could not load that mock exam.");
+      setActiveMock(null);
+      setScreen("mock");
+    }
+  }
+
+  function openDashboard() {
+    window.location.hash = "#dashboard";
+    setReportLoadError(null);
+    setMockLoadError(null);
+    setScreen("dashboard");
   }
 
   async function handleStartAttempt(
@@ -312,14 +398,23 @@ export function App() {
               )}
             </div>
 
-            {authChecked && user && screen !== "exam" && (
-              <button
-                type="button"
-                onClick={openHistory}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
-              >
-                History
-              </button>
+            {authChecked && user && screen !== "exam" && screen !== "mock" && (
+              <>
+                <button
+                  type="button"
+                  onClick={openDashboard}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                >
+                  Progress
+                </button>
+                <button
+                  type="button"
+                  onClick={openHistory}
+                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                >
+                  History
+                </button>
+              </>
             )}
 
             {authChecked && user && (
@@ -354,7 +449,38 @@ export function App() {
               setScreen("exam");
             }}
             onStartAttempt={handleStartAttempt}
+            onStartMock={handleStartMock}
+            onOpenDashboard={openDashboard}
             onOpenHistory={openHistory}
+          />
+        )}
+
+        {authChecked && user && screen === "mock" && activeMock && (
+          <MockExamRunner
+            key={activeMock.mock_id}
+            initialMock={activeMock}
+            onExitLobby={openLobby}
+            onOpenDashboard={openDashboard}
+          />
+        )}
+
+        {authChecked && user && screen === "mock" && !activeMock && (
+          <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+            <p>{mockLoadError ?? "Loading saved mock exam..."}</p>
+            <button
+              type="button"
+              onClick={openLobby}
+              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+            >
+              Back to lobby
+            </button>
+          </div>
+        )}
+
+        {authChecked && user && screen === "dashboard" && (
+          <Dashboard
+            onBackToLobby={openLobby}
+            onOpenMock={(id) => void handleOpenMockById(id)}
           />
         )}
 
