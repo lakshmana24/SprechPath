@@ -1,7 +1,7 @@
 [project]
-name = "sprechpath-backend"
+name = "rumzhi-backend"
 version = "0.1.0"
-description = "Backend for SprechPath Goethe-Zertifikat A2 speaking practice"
+description = "Backend for Rumzhi Goethe-Zertifikat A2 practice suite"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]

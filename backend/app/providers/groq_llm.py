@@ -11,7 +11,7 @@ import httpx
 from app.config import Settings
 from app.providers.base import ChatMessage, LLMResponse, ProviderError, SafetyResult
 
-logger = logging.getLogger("sprechpath.providers.groq_llm")
+logger = logging.getLogger("rumzhi.providers.groq_llm")
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL)
 _WINDOW_SECONDS = 60.0

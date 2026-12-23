@@ -102,7 +102,7 @@ function WrittenModuleCard({
 
   return (
     <article
-      className={`sp-skill-card flex flex-col justify-between rounded-xl border bg-white p-5 shadow-sm ${accent.card}`}
+      className={`rz-skill-card flex flex-col justify-between rounded-xl border bg-white p-5 shadow-sm ${accent.card}`}
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -167,7 +167,7 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "practice"}
                   onClick={() => setMode("practice")}
-                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "practice"
+                  className={`rz-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "practice"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
@@ -178,7 +178,7 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "exam"}
                   onClick={() => setMode("exam")}
-                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "exam"
+                  className={`rz-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "exam"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
                     }`}
@@ -210,7 +210,7 @@ function WrittenModuleCard({
             type="button"
             disabled={!hasPlayable || starting}
             onClick={handleStartClick}
-            className="sp-choice-btn w-full rounded-lg border border-slate-900 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rz-choice-btn w-full rounded-lg border border-slate-900 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {starting
               ? `Starting ${labelCap}...`
@@ -298,7 +298,7 @@ export function Lobby({
   return (
     <section
       aria-labelledby="lobby-heading"
-      className="sp-enter mt-6 space-y-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6"
+      className="rz-enter mt-6 space-y-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
@@ -314,7 +314,7 @@ export function Lobby({
         <button
           type="button"
           onClick={onOpenHistory}
-          className="sp-choice-btn rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+          className="rz-choice-btn rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
         >
           Past speaking reports
         </button>
@@ -322,7 +322,7 @@ export function Lobby({
 
       {/* Full Mock + Progress + Mistake Bank Strip */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="sp-skill-card flex flex-col justify-between rounded-xl border border-indigo-200 border-t-4 border-t-indigo-600 bg-white p-4 shadow-sm">
+        <div className="rz-skill-card flex flex-col justify-between rounded-xl border border-indigo-200 border-t-4 border-t-indigo-600 bg-white p-4 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
@@ -361,13 +361,13 @@ export function Lobby({
                   setStartingMock(false);
                 });
             }}
-            className="sp-choice-btn mt-3 min-h-[44px] w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="rz-choice-btn mt-3 min-h-[44px] w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
           >
             {startingMock ? "Starting mock..." : "Start Full Mock Exam"}
           </button>
         </div>
 
-        <div className="sp-skill-card flex flex-col justify-between rounded-xl border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-4 shadow-sm">
+        <div className="rz-skill-card flex flex-col justify-between rounded-xl border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-4 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
@@ -420,7 +420,7 @@ export function Lobby({
           </button>
         </div>
 
-        <div className="sp-skill-card flex flex-col justify-between rounded-xl border border-amber-200 border-t-4 border-t-amber-500 bg-white p-4 shadow-sm">
+        <div className="rz-skill-card flex flex-col justify-between rounded-xl border border-amber-200 border-t-4 border-t-amber-500 bg-white p-4 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
@@ -443,7 +443,7 @@ export function Lobby({
           <button
             type="button"
             onClick={onOpenDashboard}
-            className="sp-choice-btn mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+            className="rz-choice-btn mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
           >
             Review &amp; Retry Mistakes
           </button>
@@ -488,7 +488,7 @@ export function Lobby({
           onStartAttempt={onStartAttempt}
         />
 
-        <article className="sp-skill-card flex flex-col justify-between rounded-xl border border-slate-200 border-t-4 border-t-violet-500 bg-white p-5 shadow-sm">
+        <article className="rz-skill-card flex flex-col justify-between rounded-xl border border-slate-200 border-t-4 border-t-violet-500 bg-white p-5 shadow-sm">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-slate-900">
@@ -511,7 +511,7 @@ export function Lobby({
           <button
             type="button"
             onClick={onStartExam}
-            className="sp-choice-btn mt-4 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
+            className="rz-choice-btn mt-4 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
           >
             Start Sprechen Exam
           </button>

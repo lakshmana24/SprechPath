@@ -1,1 +1,1 @@
-"""SprechPath backend application package."""
+"""Rumzhi backend application package."""

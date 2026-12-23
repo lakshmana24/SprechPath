@@ -11,9 +11,9 @@ from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
 
 from app.config import Settings
 
-logger = logging.getLogger("sprechpath.auth")
+logger = logging.getLogger("rumzhi.auth")
 
-_SESSION_SALT = "sprechpath-session"
+_SESSION_SALT = "rumzhi-session"
 
 
 @dataclass(frozen=True, slots=True)

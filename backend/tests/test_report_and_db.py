@@ -14,6 +14,7 @@ from app.db import (
     create_db_engine,
     create_exam_session,
     create_session_factory,
+    resolve_database_url,
     save_report_and_finish_session,
 )
 from app.exam import ExamPart, ExamSession, load_card_bank, pick_session_cards
@@ -246,3 +247,22 @@ def test_overview_endpoint_returns_user_scoped_counts(tmp_path: Path) -> None:
     data = resp.json()
     assert data["completed_counts"]["sprechen"] == 1
     assert data["unreviewed_mistakes"] == 0
+
+
+def test_resolve_database_url_legacy_fallback(tmp_path: Path, caplog) -> None:
+    """Falls back to sprechpath.db with a warning when rumzhi.db does not exist yet."""
+    legacy_db = tmp_path / "sprechpath.db"
+    legacy_db.write_bytes(b"")
+
+    resolved = resolve_database_url(
+        "sqlite:///./rumzhi.db", backend_root=tmp_path
+    )
+    assert resolved == f"sqlite:///{legacy_db.resolve().as_posix()}"
+    assert "falling back to existing 'sprechpath.db'" in caplog.text
+
+    new_db = tmp_path / "rumzhi.db"
+    new_db.write_bytes(b"")
+    resolved_new = resolve_database_url(
+        "sqlite:///./rumzhi.db", backend_root=tmp_path
+    )
+    assert resolved_new == f"sqlite:///{new_db.resolve().as_posix()}"

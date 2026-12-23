@@ -5,7 +5,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-logger = logging.getLogger("sprechpath.limits")
+logger = logging.getLogger("rumzhi.limits")
 
 SEAT_FULL_MESSAGE = "all exam seats are taken, try again in a few minutes"
 

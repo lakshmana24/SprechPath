@@ -1,6 +1,7 @@
 """SQLAlchemy 2 database engine, ORM models (no audio columns), and persistence helpers."""
 
 from datetime import datetime, timezone
+import logging
 from pathlib import Path
 from uuid import uuid4
 
@@ -21,6 +22,9 @@ from sqlalchemy import (
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
+_DEFAULT_DB_FILENAME = "rumzhi.db"
+_LEGACY_DB_FILENAME = "sprechpath.db"
+_db_logger = logging.getLogger("rumzhi.db")
 
 
 def utc_now() -> datetime:
@@ -28,18 +32,38 @@ def utc_now() -> datetime:
     return datetime.now(timezone.utc)
 
 
-def resolve_database_url(database_url: str) -> str:
-    """Resolve relative SQLite URLs against the backend root directory."""
+def resolve_database_url(
+    database_url: str, *, backend_root: Path | None = None
+) -> str:
+    """Resolve relative SQLite URLs against the backend root directory.
+
+    If configured to use ``rumzhi.db`` and that file is missing while an
+    existing ``sprechpath.db`` file is present, fall back to the legacy file
+    with a warning so prior local data remains accessible.
+    """
     prefix = "sqlite:///./"
     if database_url.startswith(prefix):
+        root = backend_root or _BACKEND_ROOT
         rel_path = database_url[len(prefix) :]
-        abs_path = (_BACKEND_ROOT / rel_path).resolve()
+        abs_path = (root / rel_path).resolve()
+        if rel_path == _DEFAULT_DB_FILENAME and not abs_path.exists():
+            legacy_path = (root / _LEGACY_DB_FILENAME).resolve()
+            if legacy_path.exists():
+                _db_logger.warning(
+                    "Database '%s' not found; falling back to existing '%s'. "
+                    "Rename '%s' to '%s' to complete migration.",
+                    abs_path.name,
+                    legacy_path.name,
+                    legacy_path.name,
+                    abs_path.name,
+                )
+                return f"sqlite:///{legacy_path.as_posix()}"
         return f"sqlite:///{abs_path.as_posix()}"
     return database_url
 
 
 class Base(DeclarativeBase):
-    """Declarative base for SprechPath SQLAlchemy models."""
+    """Declarative base for Rumzhi SQLAlchemy models."""
 
 
 class ExamSessionRow(Base):

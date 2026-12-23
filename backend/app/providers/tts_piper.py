@@ -17,7 +17,7 @@ from app.config import Settings, get_settings, resolve_repo_path
 from app.providers.base import ProviderError, TTSResult
 from app.voices import VoiceSpec, scan_voice_pool
 
-logger = logging.getLogger("sprechpath.tts.piper")
+logger = logging.getLogger("rumzhi.tts.piper")
 
 _DEFAULT_WORKER_SCRIPT = Path(__file__).resolve().parents[1] / "piper_worker.py"
 

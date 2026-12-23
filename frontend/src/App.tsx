@@ -10,6 +10,7 @@ import { Login } from "./components/Login";
 import { MockExamRunner } from "./components/MockExamRunner";
 import { Report } from "./components/Report";
 import { SchreibenPlayer } from "./components/SchreibenPlayer";
+import { BrandWordmark } from "./components/ui/BrandWordmark";
 import type {
   AttemptStateResponse,
   ExamReportData,
@@ -95,7 +96,7 @@ function resolveInitialScreen(): Screen {
   if (window.location.hash === "#history") {
     return "history";
   }
-  return window.sessionStorage.getItem("sprechpath_consent") === "accepted"
+  return window.sessionStorage.getItem("rumzhi_consent") === "accepted"
     ? "lobby"
     : "consent";
 }
@@ -229,14 +230,14 @@ export function App() {
     setActiveMock(null);
     setMockLoadError(null);
     setScreen(
-      window.sessionStorage.getItem("sprechpath_consent") === "accepted"
+      window.sessionStorage.getItem("rumzhi_consent") === "accepted"
         ? "lobby"
         : "consent",
     );
   }
 
   function handleConsentAccepted() {
-    window.sessionStorage.setItem("sprechpath_consent", "accepted");
+    window.sessionStorage.setItem("rumzhi_consent", "accepted");
     window.location.hash = "";
     setScreen("lobby");
   }
@@ -365,13 +366,13 @@ export function App() {
 
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-center px-3 py-6 sm:px-6 sm:py-8">
-      <section className="sp-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
+      <section className="rz-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
-              SprechPath
-            </p>
-            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+            <div className="text-slate-900">
+              <BrandWordmark className="h-7 w-auto" />
+            </div>
+            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
               Goethe-Zertifikat A2 Practice Suite
             </h1>
             <p className="mt-1 text-xs font-medium text-slate-700">
@@ -435,7 +436,7 @@ export function App() {
 
         <div
           key={!authChecked ? "loading" : !user ? "login" : screen}
-          className="sp-enter"
+          className="rz-enter"
         >
           {authChecked && !user && (
             <Login onSuccess={(displayName) => setUser(displayName)} />

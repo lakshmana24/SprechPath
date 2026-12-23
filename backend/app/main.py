@@ -461,7 +461,7 @@ def create_app(
     """Create and configure the FastAPI application."""
     cfg = settings or get_settings()
     configure_logging(cfg)
-    logger = logging.getLogger("sprechpath.app")
+    logger = logging.getLogger("rumzhi.app")
 
     if cfg.fake_providers and cfg.app_env.strip().lower() == "prod":
         raise RuntimeError("FAKE_PROVIDERS=true is forbidden when APP_ENV=prod.")
@@ -482,7 +482,7 @@ def create_app(
             if isinstance(active_tts, PiperTTSProvider):
                 await active_tts.close()
 
-    application = FastAPI(title="SprechPath API", version="0.1.0", lifespan=lifespan)
+    application = FastAPI(title="Rumzhi API", version="0.1.0", lifespan=lifespan)
     application.state.settings = cfg
     application.state.limiter = SessionLimiter(cfg.max_concurrent_sessions)
     application.state.login_rate_limiter = LoginRateLimiter(

@@ -7,7 +7,7 @@ import httpx
 from app.config import Settings
 from app.providers.base import ProviderError
 
-logger = logging.getLogger("sprechpath.providers.groq_stt")
+logger = logging.getLogger("rumzhi.providers.groq_stt")
 
 
 class GroqSTTProvider:

@@ -448,7 +448,7 @@ def _format_submitted_result(
         "max_scaled": scored["max_scaled"],
         "disclaimer": (
             "Practice estimate, not an official result. "
-            "SprechPath is not affiliated with the Goethe-Institut or telc."
+            "Rumzhi is not affiliated with the Goethe-Institut or telc."
         ),
         "feedback_hidden": mode != "practice",
     }
@@ -604,7 +604,7 @@ def _format_schreiben_submitted_result(
         "max_scaled": max_scaled,
         "disclaimer": (
             "Practice estimate, not an official result. "
-            "SprechPath is not affiliated with the Goethe-Institut or telc."
+            "Rumzhi is not affiliated with the Goethe-Institut or telc."
         ),
         "feedback_hidden": mode != "practice",
         "items": [],

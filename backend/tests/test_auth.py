@@ -32,7 +32,7 @@ def test_login_valid_invite_sets_cookie_and_allows_me() -> None:
     assert res.json() == {"display_name": "Anna"}
 
     set_cookie = res.headers.get("set-cookie", "")
-    assert "sprechpath_session=" in set_cookie
+    assert "rumzhi_session=" in set_cookie
     assert "HttpOnly" in set_cookie
     assert "SameSite=lax" in set_cookie
 
@@ -73,7 +73,7 @@ def test_me_rejects_tampered_cookie() -> None:
     """Tampered session cookie is rejected with 401."""
     app = create_app(_make_settings())
     client = TestClient(app)
-    client.cookies.set("sprechpath_session", "tampered.token.value")
+    client.cookies.set("rumzhi_session", "tampered.token.value")
 
     res = client.get("/api/me")
 

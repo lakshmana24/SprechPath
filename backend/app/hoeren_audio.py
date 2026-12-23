@@ -13,7 +13,7 @@ from app.config import Settings, resolve_repo_path
 from app.content_bank import ScriptTurn
 from app.providers.tts_piper import PiperTTSProvider
 
-logger = logging.getLogger("sprechpath.hoeren_audio")
+logger = logging.getLogger("rumzhi.hoeren_audio")
 
 _TARGET_SAMPLE_RATE = 22050
 

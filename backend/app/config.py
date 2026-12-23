@@ -40,13 +40,13 @@ class Settings(BaseSettings):
     invite_codes: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["code1", "code2", "code3"]
     )
-    session_cookie_name: str = "sprechpath_session"
+    session_cookie_name: str = "rumzhi_session"
     session_max_age_seconds: int = 86400
     cookie_secure: bool = False
     login_rate_limit_max_attempts: int = 10
     login_rate_limit_window_seconds: int = 60
     max_concurrent_sessions: int = 3
-    database_url: str = "sqlite:///./sprechpath.db"
+    database_url: str = "sqlite:///./rumzhi.db"
 
     groq_api_key: str = ""
     groq_base_url: str = "https://api.groq.com/openai/v1"

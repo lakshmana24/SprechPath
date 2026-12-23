@@ -13,7 +13,7 @@ from app.db import AttemptRow, ExamSessionRow, MockExamRow, ReportRow, utc_now
 
 PRACTICE_DISCLAIMER = (
     "Practice estimate only, not an official result. "
-    "SprechPath is not affiliated with the Goethe-Institut or telc. "
+    "Rumzhi is not affiliated with the Goethe-Institut or telc. "
     "Sprechen is a rough estimate and pronunciation is not assessed in this version."
 )
 

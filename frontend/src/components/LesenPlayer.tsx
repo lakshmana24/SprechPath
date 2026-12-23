@@ -348,7 +348,7 @@ export function LesenPlayer({
   }
 
   return (
-    <section aria-label="Lesen player" className="sp-enter mt-6 space-y-5">
+    <section aria-label="Lesen player" className="rz-enter mt-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
@@ -366,7 +366,7 @@ export function LesenPlayer({
           <span
             className={`rounded-full px-3 py-1 font-mono ${
               initialAttempt.mode !== "practice" && secondsClock <= 300
-                ? "sp-timer-urgent bg-amber-600 text-white"
+                ? "rz-timer-urgent bg-amber-600 text-white"
                 : "bg-slate-800 text-slate-100"
             }`}
           >
@@ -450,7 +450,7 @@ export function LesenPlayer({
       {activeTeil && activeTeil.teil !== 4 && (
         <div
           key={activeTeil.teil}
-          className="sp-enter grid grid-cols-1 gap-5 lg:grid-cols-12"
+          className="rz-enter grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-sm lg:col-span-6 lg:max-h-[34rem] lg:overflow-y-auto">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -485,7 +485,7 @@ export function LesenPlayer({
                           role="radio"
                           aria-checked={selected}
                           onClick={() => updateChoice(item.id, optKey)}
-                          className={`sp-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                          className={`rz-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                             selected
                               ? "border-slate-900 bg-slate-900 text-white"
                               : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
@@ -510,7 +510,7 @@ export function LesenPlayer({
       )}
 
       {activeTeil && activeTeil.teil === 4 && (
-        <div key={activeTeil.teil} className="sp-enter space-y-4">
+        <div key={activeTeil.teil} className="rz-enter space-y-4">
           <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-sky-950">
             <strong>How to match:</strong> Click/tap an ad (<code>a</code>–
             <code>f</code> or <code>X</code>) and click a person card, drag an ad

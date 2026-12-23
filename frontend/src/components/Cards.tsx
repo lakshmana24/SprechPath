@@ -25,7 +25,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
   if (part === "INTRO" && card && "prompts" in card) {
     const intro = card as IntroCard;
     return (
-      <div className="sp-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rz-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
           Vorstellung
         </h3>
@@ -49,7 +49,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
   if (part === "TEIL1" && card && "user_cards" in card) {
     const t1 = card as Teil1Card;
     return (
-      <div className="sp-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rz-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
             Teil 1 Cards — {t1.theme}
@@ -76,13 +76,13 @@ export function Cards({ part, card, talkShare }: CardsProps) {
                 type="button"
                 aria-pressed={flipped}
                 onClick={() => toggleFlip(flipKey)}
-                className="sp-flip-perspective block w-full rounded-lg text-left focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
+                className="rz-flip-perspective block w-full rounded-lg text-left focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
               >
                 <div
-                  className={`sp-flip-inner min-h-[84px] rounded-lg ${flipped ? "is-flipped" : ""}`}
+                  className={`rz-flip-inner min-h-[84px] rounded-lg ${flipped ? "is-flipped" : ""}`}
                 >
                   <div
-                    className={`sp-flip-face rounded-lg border p-3.5 ${
+                    className={`rz-flip-face rounded-lg border p-3.5 ${
                       isActive
                         ? "border-slate-900 bg-slate-900 text-white"
                         : isDone
@@ -99,7 +99,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
                     <p className="mt-1 text-base font-semibold">{keyword}</p>
                   </div>
 
-                  <div className="sp-flip-face sp-flip-back flex flex-col justify-center rounded-lg border border-sky-300 bg-sky-50 p-3 text-xs text-sky-900">
+                  <div className="rz-flip-face rz-flip-back flex flex-col justify-center rounded-lg border border-sky-300 bg-sky-50 p-3 text-xs text-sky-900">
                     <span className="font-semibold">A2 Tip ({keyword})</span>
                     <span className="mt-0.5">
                       Wann / Wo / Wie oft ...? (du-Form)
@@ -118,7 +118,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
     const t2 = card as Teil2Card;
     const flipped = flippedCardKey === `t2-${t2.prompt}`;
     return (
-      <div className="sp-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rz-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
             Teil 2 Topic Card
@@ -133,9 +133,9 @@ export function Cards({ part, card, talkShare }: CardsProps) {
           </button>
         </div>
 
-        <div className="sp-flip-perspective mt-2">
-          <div className={`sp-flip-inner ${flipped ? "is-flipped" : ""}`}>
-            <div className="sp-flip-face">
+        <div className="rz-flip-perspective mt-2">
+          <div className={`rz-flip-inner ${flipped ? "is-flipped" : ""}`}>
+            <div className="rz-flip-face">
               <p className="text-lg font-semibold text-slate-900">{t2.prompt}</p>
               <p className="mt-2 text-xs text-slate-600">
                 Guiding points (speak for 30–60 seconds):
@@ -152,7 +152,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
               </ul>
             </div>
 
-            <div className="sp-flip-face sp-flip-back rounded-lg border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
+            <div className="rz-flip-face rz-flip-back rounded-lg border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
               <p className="font-semibold">Speaking Structure Hint (A2)</p>
               <p className="mt-1">
                 Start with a greeting/intro, cover each keyword in 1–2 short
@@ -169,7 +169,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
     const t3 = card as Teil3Card;
     const flipped = flippedCardKey === `t3-${t3.title}`;
     return (
-      <div className="sp-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rz-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
             Teil 3 — {t3.title}
@@ -184,9 +184,9 @@ export function Cards({ part, card, talkShare }: CardsProps) {
           </button>
         </div>
 
-        <div className="sp-flip-perspective mt-2">
-          <div className={`sp-flip-inner ${flipped ? "is-flipped" : ""}`}>
-            <div className="sp-flip-face">
+        <div className="rz-flip-perspective mt-2">
+          <div className={`rz-flip-inner ${flipped ? "is-flipped" : ""}`}>
+            <div className="rz-flip-face">
               <p className="text-sm text-slate-800">{t3.situation}</p>
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full border-collapse text-left text-sm">
@@ -224,7 +224,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
               </div>
             </div>
 
-            <div className="sp-flip-face sp-flip-back rounded-lg border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
+            <div className="rz-flip-face rz-flip-back rounded-lg border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
               <p className="font-semibold">A2 Planning Starters (du / Sie)</p>
               <ul className="mt-2 list-disc space-y-1 pl-4">
                 <li>

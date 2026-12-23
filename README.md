@@ -1,10 +1,10 @@
-# SprechPath
+# Rumzhi
 
-Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner, AI exam partner, live transcript, and end-of-exam feedback report.
+Practice suite for Goethe-Zertifikat A2 German (Lesen, Hören, Schreiben, and Sprechen with an AI examiner, AI exam partner, live transcript, full mock exam, and feedback reports).
 
-> **Disclaimer:** Every score produced by SprechPath is a **practice estimate, not an official result**. SprechPath is not affiliated with or endorsed by the Goethe-Institut or telc. Intended for adults (18+) only.
+> **Disclaimer:** Every score produced by Rumzhi is a **practice estimate, not an official result**. Rumzhi is not affiliated with or endorsed by the Goethe-Institut or telc. Intended for adults (18+) only.
 
-## Current status (Phase 1 M0–M8 Complete; Phase 2 M9–M11 Complete)
+## Current status (Phase 1 M0–M8 Complete; Phase 2 M9–M16 Complete; Phase 3 M20 Rebrand Complete)
 
 - **M0 (Skeleton):** FastAPI backend (`GET /api/health`, `pydantic-settings` config) and React + Vite + TypeScript + Tailwind frontend wired through Vite's `/api` and `/ws` proxy.
 - **M1 (Auth & session cap):** Invite-code login, signed `HttpOnly` `SameSite=Lax` cookie, `/api/me`, per-IP login rate limit, and `MAX_CONCURRENT_SESSIONS` semaphore on `/ws/exam`.
@@ -24,7 +24,7 @@ Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner,
 
 ## Known Deviations from Official Goethe-Zertifikat A2
 
-- **Hören Teil 2 and Teil 3 answer options:** The official exam uses pictures for Teil 2 (matching a–i) and Teil 3 (multiple choice a–c). Because SprechPath does not generate raster pictures for listening options, **icon/emoji + short German text labels** are used instead (`HoerenIconOption`).
+- **Hören Teil 2 and Teil 3 answer options:** The official exam uses pictures for Teil 2 (matching a–i) and Teil 3 (multiple choice a–c). Because Rumzhi does not generate raster pictures for listening options, **icon/emoji + short German text labels** are used instead (`HoerenIconOption`).
 
 ## Prerequisites
 
@@ -39,6 +39,11 @@ Mock Goethe-Zertifikat A2 German speaking-exam practice app with an AI examiner,
    ```powershell
    Copy-Item .env.example .env
    ```
+
+> **Upgrading from an earlier local setup:** Renaming the session cookie (`rumzhi_session`) and signing salt invalidates existing cookies, so previously signed-in users will be logged out once. The default database filename also changed from `backend/sprechpath.db` to `backend/rumzhi.db`. If `rumzhi.db` does not exist yet while `sprechpath.db` is present, the backend falls back to `sprechpath.db` automatically with a warning; you can rename it at any time:
+> ```powershell
+> Rename-Item backend/sprechpath.db rumzhi.db   # or on macOS/Linux: mv backend/sprechpath.db backend/rumzhi.db
+> ```
 
 2. **Backend setup:**
    ```powershell
@@ -232,7 +237,7 @@ Run these quick browser checks in Chrome or Edge at desktop (`1280×800`) and mo
 - `VERIFY:` Manual end-to-end Lesen check in the browser for both **Practice** mode (per-item rationales) and **Exam** mode (30-minute timer, score only, refresh/resume via `#lesen=<attempt_id>`, Teil 4 tap/drag/keyboard matching + `X`) after approving items (or setting `ALLOW_UNAPPROVED_CONTENT=true` in `.env` during dev).
 - `VERIFY:` Listen to `audio_cache/audition/*.wav` from `python -m app.tools.voices audition` and fill in verified `gender` (`"female"` / `"male"`) in `backend/content/voices.json`, then run a full Sprechen exam in the browser with `TTS_PROVIDER=piper` to verify end-to-end audio playback and mic-mute timing.
 - `VERIFY:` Review and approve `exports/hoeren_set1_review.md`–`set3_review.md` (including `hoeren_set1_t2_3` and `hoeren_set3` flagged items), optionally pre-warm audio with `python -m app.tools.content render-audio set1`, and complete a live browser Hören Exam-mode run confirming 2nd-play refusal on `Teil 2`/`Teil 3` and the 4s pause before repeat on `Teil 1`/`Teil 4`.
-- `VERIFY:` Confirm the exact 4-criterion wording/layout inside Goethe's official `Goethe-Zertifikat A2 Modellsatz` PDF examiner sheet (`goethe.de` sources confirm `10` raw points Teil 1 + `10` raw points Teil 2 = `20` raw × `1.25` = `25`, split between *Aufgabenerfüllung* and *Sprache*, plus Grade-E `0`-point `<50%` length rule; SprechPath subdivides into *Aufgabenerfüllung*, *Kohärenz*, *Wortschatz*, and *Strukturen* at `2.5` pts each).
+- `VERIFY:` Confirm the exact 4-criterion wording/layout inside Goethe's official `Goethe-Zertifikat A2 Modellsatz` PDF examiner sheet (`goethe.de` sources confirm `10` raw points Teil 1 + `10` raw points Teil 2 = `20` raw × `1.25` = `25`, split between *Aufgabenerfüllung* and *Sprache*, plus Grade-E `0`-point `<50%` length rule; Rumzhi subdivides into *Aufgabenerfüllung*, *Kohärenz*, *Wortschatz*, and *Strukturen* at `2.5` pts each).
 - `VERIFY:` Review and approve `exports/schreiben_set1_review.md`–`set3_review.md`, then submit one strong and one weak Schreiben text in the live browser against Groq LLM to inspect live bilingual DE/EN corrections and scores.
 - `VERIFY:` Manual walkthrough of the M14 Visual & Reduced-Motion Check List above across mobile (`375px`), dark theme, `BotAvatar` + live `MicWaveform`, Hören progress ring, and `prefers-reduced-motion: reduce`.
 - `VERIFY:` Complete a live 4-module Mock Exam in Chrome/Edge (`Start Full Mock Exam` -> Lesen -> F5 refresh mid-module -> Break -> Hören -> Break -> Schreiben -> Break -> Sprechen -> Final 100-pt Results) and retry unreviewed mistakes on `#dashboard`.

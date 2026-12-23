@@ -13,7 +13,7 @@ from app.content_bank import SchreibenTask
 from app.providers.base import ChatMessage, LLMProvider, ProviderError
 from app.report import strip_json_fences
 
-logger = logging.getLogger("sprechpath.schreiben")
+logger = logging.getLogger("rumzhi.schreiben")
 
 _GREETING_RE = re.compile(
     r"(?im)(?:^|\n)\s*(?:hallo|hi|hey|liebe[rnms]?|guten\s+(?:tag|morgen|abend)|sehr\s+geehrte[rn]?)\b"

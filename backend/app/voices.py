@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from app.config import Settings, resolve_repo_path
 
-logger = logging.getLogger("sprechpath.voices")
+logger = logging.getLogger("rumzhi.voices")
 
 VoiceGender = Literal["female", "male", "unknown"]
 

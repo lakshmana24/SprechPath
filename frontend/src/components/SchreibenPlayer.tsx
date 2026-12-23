@@ -390,7 +390,7 @@ export function SchreibenPlayer({
   ).length;
 
   return (
-    <section className="sp-enter mt-6 space-y-5" aria-label="Schreiben writing player">
+    <section className="rz-enter mt-6 space-y-5" aria-label="Schreiben writing player">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
@@ -408,7 +408,7 @@ export function SchreibenPlayer({
           <span
             className={`rounded-full px-3 py-1 font-mono ${
               initialAttempt.mode !== "practice" && secondsClock <= 300
-                ? "sp-timer-urgent bg-amber-600 text-white"
+                ? "rz-timer-urgent bg-amber-600 text-white"
                 : "bg-slate-800 text-slate-100"
             }`}
           >
@@ -526,7 +526,7 @@ export function SchreibenPlayer({
 
           <div
             key={activeTask.id}
-            className="sp-enter grid grid-cols-1 gap-5 lg:grid-cols-12"
+            className="rz-enter grid grid-cols-1 gap-5 lg:grid-cols-12"
           >
             <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
               <div className="flex flex-wrap items-center justify-between gap-2">

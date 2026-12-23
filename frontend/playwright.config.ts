@@ -7,13 +7,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const e2eTmpDir = path.join(__dirname, "e2e", ".tmp");
 fs.mkdirSync(e2eTmpDir, { recursive: true });
-if (!process.env.SPRECHPATH_E2E_DB) {
-  process.env.SPRECHPATH_E2E_DB = path.join(
+if (!process.env.RUMZHI_E2E_DB) {
+  process.env.RUMZHI_E2E_DB = path.join(
     e2eTmpDir,
     `e2e-${Date.now()}-${process.pid}.db`,
   );
 }
-const e2eDbPath = process.env.SPRECHPATH_E2E_DB;
+const e2eDbPath = process.env.RUMZHI_E2E_DB;
 
 const sampleWav = path.join(__dirname, "e2e", "fixtures", "german_sample.wav");
 const backendPython =

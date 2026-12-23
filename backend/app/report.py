@@ -12,11 +12,11 @@ from app.config import Settings
 from app.exam import ExamSession
 from app.providers.base import ChatMessage, LLMProvider, ProviderError
 
-logger = logging.getLogger("sprechpath.report")
+logger = logging.getLogger("rumzhi.report")
 
 PRACTICE_DISCLAIMER = (
     "Practice estimate, not an official result. "
-    "SprechPath is not affiliated with the Goethe-Institut or telc."
+    "Rumzhi is not affiliated with the Goethe-Institut or telc."
 )
 PRONUNCIATION_NOT_ASSESSED = "Not assessed in this version"
 LOW_TALK_SHARE_NOTE = (

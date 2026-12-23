@@ -1,1 +1,1 @@
-"""Command-line utilities for SprechPath."""
+"""Command-line utilities for Rumzhi."""

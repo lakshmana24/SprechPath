@@ -156,7 +156,7 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
   }
 
   return (
-    <section aria-labelledby="dashboard-heading" className="sp-enter mt-6 space-y-6">
+    <section aria-labelledby="dashboard-heading" className="rz-enter mt-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
@@ -490,14 +490,14 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
                             prev === mk.id ? null : mk.id,
                           )
                         }
-                        className="sp-flip-perspective block w-full rounded-xl text-left focus-visible:ring-2 focus-visible:ring-sky-500"
+                        className="rz-flip-perspective block w-full rounded-xl text-left focus-visible:ring-2 focus-visible:ring-sky-500"
                       >
                         <div
-                          className={`sp-flip-inner min-h-[82px] rounded-xl ${
+                          className={`rz-flip-inner min-h-[82px] rounded-xl ${
                             flipped ? "is-flipped" : ""
                           }`}
                         >
-                          <div className="sp-flip-face rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-slate-800">
+                          <div className="rz-flip-face rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-slate-800">
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-semibold uppercase text-slate-900">
                                 {mk.module} · {mk.item_id}
@@ -514,7 +514,7 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
                             </p>
                           </div>
 
-                          <div className="sp-flip-face sp-flip-back flex flex-col justify-center rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950">
+                          <div className="rz-flip-face rz-flip-back flex flex-col justify-center rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950">
                             <p className="font-semibold">
                               Expected: {mk.correct_answer}
                             </p>

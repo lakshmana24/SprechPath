@@ -16,7 +16,7 @@ from app.config import Settings
 from app.providers.base import ChatMessage, LLMProvider
 from app.voices import SpeakingVoiceAssignment
 
-logger = logging.getLogger("sprechpath.exam")
+logger = logging.getLogger("rumzhi.exam")
 
 _BACKEND_ROOT = Path(__file__).resolve().parents[1]
 _SENTENCE_SPLIT_RE = re.compile(r"[.!?]+")

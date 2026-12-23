@@ -448,7 +448,7 @@ export function HoerenPlayer({
                   ? `Play again (${label})`
                   : `Play ${label}`
             }
-            className={`sp-choice-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`rz-choice-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
               isPlaying
                 ? "bg-rose-700 text-white hover:bg-rose-600"
                 : "bg-slate-900 text-white hover:bg-slate-800"
@@ -507,7 +507,7 @@ export function HoerenPlayer({
                 key={idx}
                 className={`w-1 rounded-full ${
                   isPlaying
-                    ? "sp-wave-bar-auto h-5 bg-sky-600"
+                    ? "rz-wave-bar-auto h-5 bg-sky-600"
                     : "h-1.5 bg-slate-300"
                 }`}
                 style={
@@ -601,7 +601,7 @@ export function HoerenPlayer({
   }
 
   return (
-    <section className="sp-enter mt-6 space-y-5" aria-label="Hören practice player">
+    <section className="rz-enter mt-6 space-y-5" aria-label="Hören practice player">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
@@ -620,7 +620,7 @@ export function HoerenPlayer({
           <span
             className={`rounded-full px-3 py-1 font-mono ${
               initialAttempt.mode !== "practice" && secondsClock <= 300
-                ? "sp-timer-urgent bg-amber-600 text-white"
+                ? "rz-timer-urgent bg-amber-600 text-white"
                 : "bg-slate-800 text-slate-100"
             }`}
           >
@@ -658,7 +658,7 @@ export function HoerenPlayer({
 
       <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-sky-900">
         <strong>Format note:</strong> Official Goethe-Zertifikat A2 Hören Teil 2
-        and Teil 3 use pictures; SprechPath uses icons with short German labels
+        and Teil 3 use pictures; Rumzhi uses icons with short German labels
         as an accessible substitute. Practice estimate only, not an official
         result.
       </div>
@@ -794,7 +794,7 @@ export function HoerenPlayer({
           </div>
 
           {activeTeil && activeTeil.teil === 1 && (
-            <div key={activeTeil.teil} className="sp-enter space-y-4">
+            <div key={activeTeil.teil} className="rz-enter space-y-4">
               {activeTeil.items.map((item, idx) => {
                 const cid = clipIdFor(payload.set_id, 1, item.id);
                 const chosen = answers[item.id] ?? "";
@@ -814,7 +814,7 @@ export function HoerenPlayer({
                           type="button"
                           onClick={() => updateAnswer(item.id, letter)}
                           aria-pressed={chosen === letter}
-                          className={`sp-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                          className={`rz-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                             chosen === letter
                               ? "border-slate-900 bg-slate-900 text-white"
                               : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
@@ -834,7 +834,7 @@ export function HoerenPlayer({
           {activeTeil && activeTeil.teil === 2 && (
             <div
               key={activeTeil.teil}
-              className="sp-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rz-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
             >
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
@@ -978,7 +978,7 @@ export function HoerenPlayer({
           )}
 
           {activeTeil && activeTeil.teil === 3 && (
-            <div key={activeTeil.teil} className="sp-enter space-y-4">
+            <div key={activeTeil.teil} className="rz-enter space-y-4">
               {activeTeil.items.map((item, idx) => {
                 const cid = clipIdFor(payload.set_id, 3, item.id);
                 const chosen = answers[item.id] ?? "";
@@ -1000,7 +1000,7 @@ export function HoerenPlayer({
                             type="button"
                             onClick={() => updateAnswer(item.id, letter)}
                             aria-pressed={chosen === letter}
-                            className={`sp-choice-btn flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                            className={`rz-choice-btn flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                               chosen === letter
                                 ? "border-slate-900 bg-slate-900 text-white"
                                 : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
@@ -1028,7 +1028,7 @@ export function HoerenPlayer({
           {activeTeil && activeTeil.teil === 4 && (
             <div
               key={activeTeil.teil}
-              className="sp-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rz-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
             >
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
@@ -1063,7 +1063,7 @@ export function HoerenPlayer({
                             type="button"
                             aria-pressed={chosen === choice}
                             onClick={() => updateAnswer(item.id, choice)}
-                            className={`sp-choice-btn rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                            className={`rz-choice-btn rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                               chosen === choice
                                 ? "border-slate-900 bg-slate-900 text-white"
                                 : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"

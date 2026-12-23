@@ -5,7 +5,7 @@ import logging
 import re
 from pathlib import Path
 
-logger = logging.getLogger("sprechpath.audio_cache")
+logger = logging.getLogger("rumzhi.audio_cache")
 
 _VALID_CACHE_FILENAME_RE = re.compile(r"^[0-9a-f]{64}\.wav$")
 

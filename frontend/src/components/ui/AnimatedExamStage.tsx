@@ -31,14 +31,14 @@ function CharacterPortrait({
     <div
       className={`relative flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 ${
         isSpeaking
-          ? `${isExaminer ? "border-indigo-500 bg-indigo-50" : "border-teal-500 bg-teal-50"} sp-person-bob`
+          ? `${isExaminer ? "border-indigo-500 bg-indigo-50" : "border-teal-500 bg-teal-50"} rz-person-bob`
           : "border-slate-300 bg-slate-100"
       }`}
       aria-hidden="true"
     >
       {isSpeaking && (
         <span
-          className={`sp-voice-halo pointer-events-none absolute -inset-1.5 rounded-full border-2 ${
+          className={`rz-voice-halo pointer-events-none absolute -inset-1.5 rounded-full border-2 ${
             isExaminer ? "border-indigo-400" : "border-teal-400"
           }`}
         />
@@ -108,7 +108,7 @@ function CharacterPortrait({
             rx="3.8"
             ry="2.6"
             fill="#9f1239"
-            className="sp-mouth-talk"
+            className="rz-mouth-talk"
           />
         ) : (
           <path
@@ -217,7 +217,7 @@ export function AnimatedExamStage({
     <section
       aria-label="Full Mock Animated Speaking Stage"
       aria-live="polite"
-      className="sp-enter grid grid-cols-1 gap-3 sm:grid-cols-2"
+      className="rz-enter grid grid-cols-1 gap-3 sm:grid-cols-2"
     >
       <CharacterCard
         role="examiner"

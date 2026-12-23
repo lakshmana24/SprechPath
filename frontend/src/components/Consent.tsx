@@ -27,7 +27,7 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
       <p className="mt-2 text-sm text-slate-700">
         Welcome, <span className="font-semibold">{displayName}</span>. Before
         starting a Full A2 Mock Exam or practising Lesen, Hören, Schreiben, or
-        Sprechen individually, please review how SprechPath handles your data:
+        Sprechen individually, please review how Rumzhi handles your data:
       </p>
 
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
@@ -36,7 +36,7 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
           adult learners.
         </li>
         <li>
-          <strong>No raw audio stored:</strong> SprechPath never saves user
+          <strong>No raw audio stored:</strong> Rumzhi never saves user
           audio recordings; written answers, mistake-bank items, transcripts,
           and practice reports are kept so you can track progress and learn from
           mistakes.
@@ -49,7 +49,7 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
         </li>
         <li>
           <strong>Practice estimate only:</strong> All feedback is a practice
-          estimate, not an official exam result, and SprechPath is not
+          estimate, not an official exam result, and Rumzhi is not
           affiliated with the Goethe-Institut or telc.
         </li>
       </ul>

@@ -27,7 +27,7 @@ export function ProgressBar({ value, max, label }: ProgressBarProps) {
         className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
       >
         <div
-          className="sp-progress-fill h-full rounded-full bg-slate-900 transition-all duration-300"
+          className="rz-progress-fill h-full rounded-full bg-slate-900 transition-all duration-300"
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -105,7 +105,7 @@ export function BotAvatar({
 
   const ringClass =
     state === "speaking"
-      ? "sp-avatar-speaking border-sky-400 bg-sky-100 text-sky-900"
+      ? "rz-avatar-speaking border-sky-400 bg-sky-100 text-sky-900"
       : state === "thinking"
         ? "border-amber-400 bg-amber-100 text-amber-900"
         : state === "listening"
@@ -165,7 +165,7 @@ export function MicWaveform({ levels, active, label }: MicWaveformProps) {
           return (
             <span
               key={idx}
-              className={`sp-wave-bar w-1 rounded-full ${
+              className={`rz-wave-bar w-1 rounded-full ${
                 active ? "bg-emerald-600" : "bg-slate-300"
               }`}
               style={{ height: `${pct}%` }}

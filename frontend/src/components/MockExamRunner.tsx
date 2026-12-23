@@ -170,7 +170,7 @@ export function MockExamRunner({
       )}
 
       {mockState.stage === "break_hoeren" && (
-        <div className="sp-enter space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rz-enter space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h3 className="text-lg font-semibold text-slate-900">
             Break before Module 2: Hören (Listening)
           </h3>
@@ -216,7 +216,7 @@ export function MockExamRunner({
       )}
 
       {mockState.stage === "break_schreiben" && (
-        <div className="sp-enter space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rz-enter space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h3 className="text-lg font-semibold text-slate-900">
             Break before Module 3: Schreiben (Writing)
           </h3>
@@ -260,7 +260,7 @@ export function MockExamRunner({
       )}
 
       {mockState.stage === "break_sprechen" && !sprechenStarted && (
-        <div className="sp-enter space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <div className="rz-enter space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
           <h3 className="text-lg font-semibold text-slate-900">
             Break before Final Module 4: Sprechen (Speaking)
           </h3>
@@ -304,7 +304,7 @@ export function MockExamRunner({
       )}
 
       {mockState.stage === "completed" && mockState.result && (
-        <div className="sp-enter space-y-5">
+        <div className="rz-enter space-y-5">
           <div
             className={`rounded-xl border p-5 shadow-sm ${
               mockState.result.passed

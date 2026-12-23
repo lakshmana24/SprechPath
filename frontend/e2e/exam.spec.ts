@@ -30,7 +30,7 @@ async function signInAndAcceptConsent(page: Page, displayName: string) {
   ).toBeVisible();
 }
 
-test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
+test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
   test("login rejects wrong invite code, consents, and passes accessibility checks", async ({
     page,
   }) => {
@@ -357,10 +357,10 @@ test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
     expect(overflowLobby).toBe(false);
 
     const animDuration = await page.evaluate(() => {
-      const el = document.querySelector(".sp-enter");
+      const el = document.querySelector(".rz-enter");
       return el ? getComputedStyle(el).animationDuration : "0s";
     });
-    // index.css reduces .sp-enter animation-duration to 0.01ms under prefers-reduced-motion.
+    // index.css reduces .rz-enter animation-duration to 0.01ms under prefers-reduced-motion.
     expect(animDuration === "0s" || parseFloat(animDuration) <= 0.02).toBe(true);
 
     await page.getByRole("button", { name: "Progress", exact: true }).click();

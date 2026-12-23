@@ -23,7 +23,7 @@ export function Report({
   return (
     <section
       aria-labelledby="report-heading"
-      className="sp-enter mt-6 space-y-5"
+      className="rz-enter mt-6 space-y-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
