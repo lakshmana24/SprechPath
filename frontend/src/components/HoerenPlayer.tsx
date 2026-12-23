@@ -617,11 +617,17 @@ export function HoerenPlayer({
               : `Left ${formatClock(secondsClock)}`}
           </span>
           {!result && (
-            <span className="rounded-full bg-slate-800 px-3 py-1 text-slate-200">
+            <span
+              className={`rounded-full px-3 py-1 transition-colors ${
+                saveStatus === "saved"
+                  ? "bg-emerald-800 text-emerald-100"
+                  : "bg-slate-800 text-slate-200"
+              }`}
+            >
               {saveStatus === "saving"
                 ? "Saving..."
                 : saveStatus === "saved"
-                  ? "Saved"
+                  ? "✓ Saved"
                   : saveStatus === "error"
                     ? "Save warning"
                     : "Ready"}
@@ -776,7 +782,7 @@ export function HoerenPlayer({
           </div>
 
           {activeTeil && activeTeil.teil === 1 && (
-            <div className="space-y-4">
+            <div key={activeTeil.teil} className="sp-enter space-y-4">
               {activeTeil.items.map((item, idx) => {
                 const cid = clipIdFor(payload.set_id, 1, item.id);
                 const chosen = answers[item.id] ?? "";
@@ -796,7 +802,7 @@ export function HoerenPlayer({
                           type="button"
                           onClick={() => updateAnswer(item.id, letter)}
                           aria-pressed={chosen === letter}
-                          className={`flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-xs transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                          className={`sp-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                             chosen === letter
                               ? "border-slate-900 bg-slate-900 text-white"
                               : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
@@ -814,7 +820,10 @@ export function HoerenPlayer({
           )}
 
           {activeTeil && activeTeil.teil === 2 && (
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div
+              key={activeTeil.teil}
+              className="sp-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
                   {activeTeil.title}
@@ -957,7 +966,7 @@ export function HoerenPlayer({
           )}
 
           {activeTeil && activeTeil.teil === 3 && (
-            <div className="space-y-4">
+            <div key={activeTeil.teil} className="sp-enter space-y-4">
               {activeTeil.items.map((item, idx) => {
                 const cid = clipIdFor(payload.set_id, 3, item.id);
                 const chosen = answers[item.id] ?? "";
@@ -979,7 +988,7 @@ export function HoerenPlayer({
                             type="button"
                             onClick={() => updateAnswer(item.id, letter)}
                             aria-pressed={chosen === letter}
-                            className={`flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                            className={`sp-choice-btn flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                               chosen === letter
                                 ? "border-slate-900 bg-slate-900 text-white"
                                 : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
@@ -1005,7 +1014,10 @@ export function HoerenPlayer({
           )}
 
           {activeTeil && activeTeil.teil === 4 && (
-            <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+            <div
+              key={activeTeil.teil}
+              className="sp-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
               <div>
                 <h3 className="text-base font-semibold text-slate-900">
                   {activeTeil.title}
@@ -1039,7 +1051,7 @@ export function HoerenPlayer({
                             type="button"
                             aria-pressed={chosen === choice}
                             onClick={() => updateAnswer(item.id, choice)}
-                            className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                            className={`sp-choice-btn rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                               chosen === choice
                                 ? "border-slate-900 bg-slate-900 text-white"
                                 : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"

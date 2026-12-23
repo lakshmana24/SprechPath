@@ -60,6 +60,20 @@
     background-color: #1e293b;
     color: #f8fafc;
   }
+  button.bg-slate-900,
+  button[aria-pressed="true"].bg-slate-900,
+  [role="radio"][aria-checked="true"].bg-slate-900,
+  [role="tab"][aria-selected="true"].bg-slate-900 {
+    background-color: #0284c7;
+    border-color: #38bdf8;
+    color: #ffffff;
+  }
+  button.bg-slate-900:hover {
+    background-color: #0369a1;
+  }
+  .sp-progress-fill {
+    background-color: #38bdf8;
+  }
   .bg-slate-800 {
     background-color: #334155;
   }

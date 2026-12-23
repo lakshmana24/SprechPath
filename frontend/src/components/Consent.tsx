@@ -54,22 +54,22 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
       </ul>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-3">
-        <label className="flex items-start gap-2.5 text-sm text-slate-800">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-slate-800">
           <input
             type="checkbox"
             checked={confirmedAdult}
             onChange={(e) => setConfirmedAdult(e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-500"
+            className="h-4 w-4 shrink-0 rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-500"
           />
           <span>I confirm that I am 18 years of age or older.</span>
         </label>
 
-        <label className="flex items-start gap-2.5 text-sm text-slate-800">
+        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-slate-800">
           <input
             type="checkbox"
             checked={confirmedNotice}
             onChange={(e) => setConfirmedNotice(e.target.checked)}
-            className="mt-1 h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-500"
+            className="h-4 w-4 shrink-0 rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-500"
           />
           <span>
             I understand the privacy notice for browser speech preview and Groq

@@ -76,7 +76,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
                 type="button"
                 aria-pressed={flipped}
                 onClick={() => toggleFlip(flipKey)}
-                className="sp-flip-perspective block w-full text-left focus:outline-none"
+                className="sp-flip-perspective block w-full rounded-lg text-left focus-visible:ring-2 focus-visible:ring-sky-500 focus-visible:ring-offset-2"
               >
                 <div
                   className={`sp-flip-inner min-h-[84px] rounded-lg ${flipped ? "is-flipped" : ""}`}

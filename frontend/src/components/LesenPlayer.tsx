@@ -360,11 +360,17 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
               ? `Time: ${formatClock(secondsClock)}`
               : `Left: ${formatClock(secondsClock)}`}
           </span>
-          <span className="rounded-full bg-slate-700 px-3 py-1 text-slate-200">
+          <span
+            className={`rounded-full px-3 py-1 transition-colors ${
+              saveStatus === "saved"
+                ? "bg-emerald-800 text-emerald-100"
+                : "bg-slate-700 text-slate-200"
+            }`}
+          >
             {saveStatus === "saving"
               ? "Saving..."
               : saveStatus === "saved"
-                ? "Saved"
+                ? "✓ Saved"
                 : saveStatus === "error"
                   ? "Autosave retry on submit"
                   : "Ready"}
@@ -422,7 +428,10 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
       )}
 
       {activeTeil && activeTeil.teil !== 4 && (
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div
+          key={activeTeil.teil}
+          className="sp-enter grid grid-cols-1 gap-5 lg:grid-cols-12"
+        >
           <article className="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-sm lg:col-span-6 lg:max-h-[34rem] lg:overflow-y-auto">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
               {activeTeil.text_type}
@@ -456,7 +465,7 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
                           role="radio"
                           aria-checked={selected}
                           onClick={() => updateChoice(item.id, optKey)}
-                          className={`flex w-full items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                          className={`sp-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 ${
                             selected
                               ? "border-slate-900 bg-slate-900 text-white"
                               : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
@@ -481,7 +490,7 @@ export function LesenPlayer({ initialAttempt, onExitLobby }: LesenPlayerProps) {
       )}
 
       {activeTeil && activeTeil.teil === 4 && (
-        <div className="space-y-4">
+        <div key={activeTeil.teil} className="sp-enter space-y-4">
           <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-sky-950">
             <strong>How to match:</strong> Click/tap an ad (<code>a</code>–
             <code>f</code> or <code>X</code>) and click a person card, drag an ad

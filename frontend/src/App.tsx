@@ -334,6 +334,10 @@ export function App() {
           </div>
         </div>
 
+        <div
+          key={!authChecked ? "loading" : !user ? "login" : screen}
+          className="sp-enter"
+        >
         {authChecked && !user && (
           <Login onSuccess={(displayName) => setUser(displayName)} />
         )}
@@ -432,6 +436,7 @@ export function App() {
             </button>
           </div>
         )}
+        </div>
       </section>
     </main>
   );

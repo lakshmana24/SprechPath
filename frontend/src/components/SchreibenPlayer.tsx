@@ -406,11 +406,17 @@ export function SchreibenPlayer({
               : `Left ${formatClock(secondsClock)}`}
           </span>
           {!result && (
-            <span className="rounded-full bg-slate-800 px-3 py-1 text-slate-200">
+            <span
+              className={`rounded-full px-3 py-1 transition-colors ${
+                saveStatus === "saved"
+                  ? "bg-emerald-800 text-emerald-100"
+                  : "bg-slate-800 text-slate-200"
+              }`}
+            >
               {saveStatus === "saving"
                 ? "Saving..."
                 : saveStatus === "saved"
-                  ? "Saved"
+                  ? "✓ Saved"
                   : saveStatus === "error"
                     ? "Save warning"
                     : "Ready"}
@@ -507,7 +513,10 @@ export function SchreibenPlayer({
             })}
           </div>
 
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div
+            key={activeTask.id}
+            className="sp-enter grid grid-cols-1 gap-5 lg:grid-cols-12"
+          >
             <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-800">
