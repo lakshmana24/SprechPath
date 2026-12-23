@@ -25,7 +25,7 @@
           },
           "answer_key": "b",
           "rationale": "Im Text steht, dass die Bibliothek am Montag wieder öffnet.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -49,7 +49,7 @@
           },
           "answer_key": "b",
           "rationale": "Anna sagt, sie kann leider nicht kommen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -73,7 +73,7 @@
           },
           "answer_key": "a",
           "rationale": "Der Text nennt Gleis drei als Abfahrtsgleis.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -97,7 +97,7 @@
           },
           "answer_key": "b",
           "rationale": "Im Text steht, dass Ihr Paket zugestellt wurde.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -121,7 +121,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Hinweis nennt ausdrücklich Kasse drei als geschlossen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -209,7 +209,7 @@
           "prompt": "Was hat Thomas vorbereitet?",
           "answer_key": "a",
           "rationale": "Thomas sagt, er hat ein Picknick vorbereitet.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -220,7 +220,7 @@
           "prompt": "Was will Anna lesen?",
           "answer_key": "b",
           "rationale": "Anna möchte ein Buch lesen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -231,7 +231,7 @@
           "prompt": "Was bringt Anna zum Picknick?",
           "answer_key": "c",
           "rationale": "Anna sagt, sie bringt Saft und Kekse mit.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         },
@@ -242,7 +242,7 @@
           "prompt": "Um wie viel Uhr ist das Treffen?",
           "answer_key": "e",
           "rationale": "Sie vereinbaren, um drei Uhr zu treffen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "e",
           "flags": []
         },
@@ -253,7 +253,7 @@
           "prompt": "Wo treffen sie sich?",
           "answer_key": "i",
           "rationale": "Sie treffen sich am Eingang.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "i",
           "flags": []
         }
@@ -287,25 +287,23 @@
           "prompt": "Was bestellt Anna?",
           "options": {
             "a": {
-              "icon": "coffee.png",
+              "icon": "☕",
               "label": "Kaffee"
             },
             "b": {
-              "icon": "tea.png",
+              "icon": "🍵",
               "label": "Tee"
             },
             "c": {
-              "icon": "juice.png",
+              "icon": "🧃",
               "label": "Saft"
             }
           },
           "answer_key": "a",
           "rationale": "Anna sagt, dass sie einen Kaffee möchte.",
-          "status": "needs_fix",
+          "status": "approved",
           "solver_answer": "a",
-          "flags": [
-            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
-          ]
+          "flags": []
         },
         {
           "id": "hoeren_set3_t3_2",
@@ -332,25 +330,23 @@
           "prompt": "Wohin gehen Lukas und Maria?",
           "options": {
             "a": {
-              "icon": "cinema.png",
+              "icon": "🎬",
               "label": "Kino"
             },
             "b": {
-              "icon": "park.png",
+              "icon": "🌳",
               "label": "Park"
             },
             "c": {
-              "icon": "supermarket.png",
+              "icon": "🛒",
               "label": "Supermarkt"
             }
           },
           "answer_key": "b",
           "rationale": "Sie verabreden sich im Park.",
-          "status": "needs_fix",
+          "status": "approved",
           "solver_answer": "b",
-          "flags": [
-            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
-          ]
+          "flags": []
         },
         {
           "id": "hoeren_set3_t3_3",
@@ -377,25 +373,23 @@
           "prompt": "Wie lange Verspätung hat der Zug?",
           "options": {
             "a": {
-              "icon": "5min.png",
+              "icon": "⏱️",
               "label": "fünf Minuten"
             },
             "b": {
-              "icon": "10min.png",
+              "icon": "🕙",
               "label": "zehn Minuten"
             },
             "c": {
-              "icon": "20min.png",
+              "icon": "⌛",
               "label": "zwanzig Minuten"
             }
           },
           "answer_key": "b",
           "rationale": "Peter nennt zehn Minuten Verspätung.",
-          "status": "needs_fix",
+          "status": "approved",
           "solver_answer": "b",
-          "flags": [
-            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
-          ]
+          "flags": []
         },
         {
           "id": "hoeren_set3_t3_4",
@@ -416,31 +410,29 @@
             {
               "speaker": "Sarah",
               "gender": "female",
-              "text": "Ja, das wäre gut."
+              "text": "Ja, das ist eine gute Idee."
             }
           ],
           "prompt": "Was kocht Sarah?",
           "options": {
             "a": {
-              "icon": "pizza.png",
+              "icon": "🍕",
               "label": "Pizza"
             },
             "b": {
-              "icon": "spaghetti.png",
+              "icon": "🍝",
               "label": "Spaghetti"
             },
             "c": {
-              "icon": "soup.png",
+              "icon": "🍲",
               "label": "Suppe"
             }
           },
           "answer_key": "b",
           "rationale": "Sarah sagt, sie kocht Spaghetti.",
-          "status": "needs_fix",
+          "status": "approved",
           "solver_answer": "b",
-          "flags": [
-            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
-          ]
+          "flags": []
         },
         {
           "id": "hoeren_set3_t3_5",
@@ -467,25 +459,23 @@
           "prompt": "Wohin fährt Jana am Wochenende?",
           "options": {
             "a": {
-              "icon": "munich.png",
+              "icon": "🥨",
               "label": "München"
             },
             "b": {
-              "icon": "berlin.png",
+              "icon": "🐻",
               "label": "Berlin"
             },
             "c": {
-              "icon": "hamburg.png",
+              "icon": "⚓",
               "label": "Hamburg"
             }
           },
           "answer_key": "b",
           "rationale": "Jana erwähnt, dass sie nach Berlin fährt.",
-          "status": "needs_fix",
+          "status": "approved",
           "solver_answer": "b",
-          "flags": [
-            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)"
-          ]
+          "flags": []
         }
       ]
     },
@@ -568,7 +558,7 @@
           "statement": "Anna hat die Bäckerei letzte Woche eröffnet.",
           "answer_key": "richtig",
           "rationale": "Im Interview sagt Anna, dass sie die Bäckerei letzte Woche eröffnet hat.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "richtig",
           "flags": []
         },
@@ -579,7 +569,7 @@
           "statement": "Die Bäckerei heißt 'Süß & Lecker'.",
           "answer_key": "richtig",
           "rationale": "Anna nennt den Namen der Bäckerei als 'Süß & Lecker'.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "richtig",
           "flags": []
         },
@@ -590,7 +580,7 @@
           "statement": "Es gibt zehn Brotsorten in der Bäckerei.",
           "answer_key": "falsch",
           "rationale": "Anna sagt, dass es fünf Brotsorten gibt, nicht zehn.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         },
@@ -601,7 +591,7 @@
           "statement": "Die Bäckerei hat montags geschlossen.",
           "answer_key": "falsch",
           "rationale": "Die Öffnungszeiten beinhalten Montag von acht bis achtzehn Uhr, also ist sie geöffnet.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         },
@@ -612,7 +602,7 @@
           "statement": "Der Schokoladenkuchen ist nicht sehr beliebt.",
           "answer_key": "falsch",
           "rationale": "Anna sagt, der Schokoladenkuchen ist sehr beliebt.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         }

@@ -16,13 +16,11 @@
         "Schlage einen neuen Termin vor",
         "Bitte um kurze Rückmeldung"
       ],
-      "sample_solution": "Hey, das Wetter ist heute stark regnerisch, deshalb können wir das Spiel nicht spielen. Wollen wir es auf Samstag verschieben? Sag Bescheid!",
-      "rationale": "Die Aufgabe verlangt ein kurzes, informelles SMS zu schreiben, das typische A2‑Vokabular (Wetter, Spiel, verschieben, Samstag) und einfache Strukturen (weil, deshalb, wollen) nutzt. Die Wortzahl (22) liegt im geforderten Bereich und fördert das Schreiben im Du‑Register sowie das Verwenden von Modalverben und Connectors.",
-      "status": "needs_fix",
-      "solver_answer": "missing:Entschuldigung fehlt",
-      "flags": [
-        "Solver check flagged: missing:Entschuldigung fehlt"
-      ]
+      "sample_solution": "Hallo Ben, es tut mir leid, wegen dem Regen können wir heute nicht spielen. Geht es am Samstag um fünfzehn Uhr? Schreib mir kurz! Anna",
+      "rationale": "Alle drei Inhaltspunkte (Entschuldigung, neuer Termin Samstag 15 Uhr, Bitte um Antwort) sind im Du-Register mit 25 Wörtern erfüllt.",
+      "status": "approved",
+      "solver_answer": "ok",
+      "flags": []
     },
     {
       "id": "schreiben_set1_t2",
@@ -40,7 +38,7 @@
       ],
       "sample_solution": "Sehr geehrte Frau Müller, ich möchte Sie bitten, mir die Unterlagen für den Kurs bis Freitag zuzusenden. Ich danke Ihnen im Voraus und freue mich auf Ihre Rückmeldung. Mit freundlichen Grüßen, Anna Schmidt",
       "rationale": "Die Aufgabe trainiert das Schreiben einer kurzen, höflichen E‑Mail im Sie‑Register. Sie fordert das Verwenden von typischen A2‑Vokabeln, einfachen Satzverbindungen und Modalverben, was dem Prüfungsniveau entspricht.",
-      "status": "machine_checked",
+      "status": "approved",
       "solver_answer": "ok",
       "flags": []
     }

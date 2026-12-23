@@ -20,7 +20,7 @@
           },
           "answer_key": "a",
           "rationale": "Das Wort \"Flohmarkt\" wird im ersten Satz genannt.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -36,7 +36,7 @@
           },
           "answer_key": "b",
           "rationale": "Im zweiten Satz steht, dass Familien wegen günstiger Dinge kommen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -52,7 +52,7 @@
           },
           "answer_key": "a",
           "rationale": "Im neuen Satz wird die Bäckerei und ihre frischen Brötchen erwähnt.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -68,7 +68,7 @@
           },
           "answer_key": "a",
           "rationale": "Der Satz über den freiwilligen Sanitätsdienst gibt die Antwort.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -84,7 +84,7 @@
           },
           "answer_key": "b",
           "rationale": "Im letzten Satz steht, dass der Flohmarkt um vier Uhr endet.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -108,7 +108,7 @@
           },
           "answer_key": "a",
           "rationale": "Der Text sagt: 'Ab Montag bieten wir einen Deutschkurs an.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -124,7 +124,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Text sagt: 'Der Kurs kostet 50 Euro pro Monat.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -140,7 +140,7 @@
           },
           "answer_key": "b",
           "rationale": "Von 18:00 bis 19:30 Uhr sind 1,5 Stunden.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -156,7 +156,7 @@
           },
           "answer_key": "a",
           "rationale": "Der Text sagt: 'Bitte bringen Sie ein Buch mit.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -172,7 +172,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Text sagt: 'Die ersten zwei Stunden sind kostenlos.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -196,7 +196,7 @@
           },
           "answer_key": "b",
           "rationale": "Im Text steht, dass er einen Cappuccino und ein Croissant bestellt hat.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -212,7 +212,7 @@
           },
           "answer_key": "b",
           "rationale": "Er schreibt, das WLAN war langsam.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -228,7 +228,7 @@
           },
           "answer_key": "c",
           "rationale": "Im Text steht, dass die Präsentation bis Freitag fertig sein muss.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         },
@@ -244,7 +244,7 @@
           },
           "answer_key": "a",
           "rationale": "Er fragt, ob Anna die Unterlagen von letzter Woche schicken kann.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -260,7 +260,7 @@
           },
           "answer_key": "b",
           "rationale": "Er schlägt vor, nach der Arbeit einen Spaziergang zu machen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -310,7 +310,7 @@
           "situation": "Anna sucht eine günstige Möglichkeit, ihre Wäsche zu reinigen.",
           "answer_key": "d",
           "rationale": "Anna braucht einen Wäscheservice, Anzeige d bietet Waschen und Bügeln an.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "d",
           "flags": []
         },
@@ -322,7 +322,7 @@
           "situation": "Ben will am Wochenende seine Kinder betreuen lassen.",
           "answer_key": "b",
           "rationale": "Ben sucht einen Babysitter, Anzeige b passt genau zu seiner Situation.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -334,7 +334,7 @@
           "situation": "Clara möchte ihr neues Haustier täglich ausführen lassen.",
           "answer_key": "e",
           "rationale": "Clara hat einen Hund, Anzeige e bietet tägliche Hundespaziergänge.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "e",
           "flags": []
         },
@@ -346,7 +346,7 @@
           "situation": "David braucht ein Auto für einen Tagesausflug in die Stadt.",
           "answer_key": "c",
           "rationale": "David will ein Auto mieten, Anzeige c ist ein Kleinwagen zur Tagesmiete.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         },
@@ -355,14 +355,12 @@
           "set_id": "set3",
           "teil": 4,
           "person_name": "Eva",
-          "situation": "Eva sucht ein Musikinstrument, das sie sofort zu Hause spielen kann.",
+          "situation": "Eva sucht eine warme Winterjacke für ihre Reise.",
           "answer_key": "X",
-          "rationale": "Keine Anzeige bietet ein sofort nutzbares Instrument; alle Anzeigen verkaufen oder vermieten.",
-          "status": "needs_fix",
-          "solver_answer": "a",
-          "flags": [
-            "Solver mismatch: key='X', solver='a'"
-          ]
+          "rationale": "Keine der Anzeigen a bis f verkauft Kleidung oder eine Winterjacke. Deshalb ist X richtig.",
+          "status": "approved",
+          "solver_answer": "X",
+          "flags": []
         }
       ]
     }

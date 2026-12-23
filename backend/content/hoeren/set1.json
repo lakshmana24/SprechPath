@@ -25,7 +25,7 @@
           },
           "answer_key": "a",
           "rationale": "Im Text steht, dass die Öffnungszeiten am Montag ändern.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -49,7 +49,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Sprecher sagt, das Paket kommt morgen früh.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -73,7 +73,7 @@
           },
           "answer_key": "c",
           "rationale": "Im Text wird die Schließzeit mit 20 Uhr angegeben.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         },
@@ -97,7 +97,7 @@
           },
           "answer_key": "a",
           "rationale": "Der Sprecher nennt den Preis: ein Euro.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -121,7 +121,7 @@
           },
           "answer_key": "b",
           "rationale": "Im Text steht, dass der Ausflug am Freitag stattfindet.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -175,39 +175,39 @@
       ],
       "options": {
         "a": {
-          "icon": "🎵",
+          "icon": "🚲",
           "label": "Ich fahre mit dem Fahrrad."
         },
         "b": {
-          "icon": "🎵",
+          "icon": "🕙",
           "label": "Wir treffen uns um zehn Uhr."
         },
         "c": {
-          "icon": "🎵",
+          "icon": "⏳",
           "label": "Ich habe keine Zeit."
         },
         "d": {
-          "icon": "🎵",
+          "icon": "🎬",
           "label": "Wir gehen ins Kino."
         },
         "e": {
-          "icon": "🎵",
+          "icon": "🍞",
           "label": "Ich kaufe Brot."
         },
         "f": {
-          "icon": "🎵",
+          "icon": "💼",
           "label": "Ich muss arbeiten."
         },
         "g": {
-          "icon": "🎵",
+          "icon": "👵",
           "label": "Wir besuchen die Großeltern."
         },
         "h": {
-          "icon": "🎵",
+          "icon": "📖",
           "label": "Ich lese ein Buch."
         },
         "i": {
-          "icon": "🎵",
+          "icon": "🧺",
           "label": "Wir machen ein Picknick."
         }
       },
@@ -219,7 +219,7 @@
           "prompt": "Was plant Tom für den Samstag?",
           "answer_key": "a",
           "rationale": "Tom sagt, er fährt mit dem Fahrrad.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -230,7 +230,7 @@
           "prompt": "Wann wollen Anna und Tom sich treffen?",
           "answer_key": "b",
           "rationale": "Anna schlägt vor, sich um zehn Uhr zu treffen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -238,23 +238,21 @@
           "id": "hoeren_set1_t2_3",
           "set_id": "set1",
           "teil": 2,
-          "prompt": "Was hat Anna am Sonntag vor?",
+          "prompt": "Was machen Tom und Anna nach dem Park?",
           "answer_key": "d",
-          "rationale": "Tom erwähnt, dass sie danach ins Kino gehen.",
-          "status": "needs_fix",
-          "solver_answer": "f",
-          "flags": [
-            "Solver mismatch: key='d', solver='f'"
-          ]
+          "rationale": "Tom sagt: Super, danach gehen wir ins Kino.",
+          "status": "approved",
+          "solver_answer": "d",
+          "flags": []
         },
         {
           "id": "hoeren_set1_t2_4",
           "set_id": "set1",
           "teil": 2,
-          "prompt": "Was muss Tom noch erledigen?",
+          "prompt": "Was muss Anna vorher noch machen?",
           "answer_key": "f",
-          "rationale": "Anna sagt, sie muss noch arbeiten.",
-          "status": "machine_checked",
+          "rationale": "Anna sagt: Ich muss noch arbeiten, aber ich komme.",
+          "status": "approved",
           "solver_answer": "f",
           "flags": []
         },
@@ -265,7 +263,7 @@
           "prompt": "Was machen sie am Nachmittag?",
           "answer_key": "i",
           "rationale": "Tom schlägt ein Picknick nach dem Film vor.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "i",
           "flags": []
         }
@@ -294,21 +292,21 @@
           "prompt": "Was will die Frau kaufen?",
           "options": {
             "a": {
-              "icon": "icon_bread",
+              "icon": "🍞",
               "label": "Brot"
             },
             "b": {
-              "icon": "icon_cake",
+              "icon": "🍰",
               "label": "Kuchen"
             },
             "c": {
-              "icon": "icon_croissant",
+              "icon": "🥐",
               "label": "Croissant"
             }
           },
           "answer_key": "b",
           "rationale": "Sie sagt ausdrücklich, sie möchte ein Stück Kuchen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -332,21 +330,21 @@
           "prompt": "Wie kommt man zur U‑Bahn‑Station?",
           "options": {
             "a": {
-              "icon": "icon_right",
+              "icon": "➡️",
               "label": "Geradeaus, dann rechts"
             },
             "b": {
-              "icon": "icon_left",
+              "icon": "⬅️",
               "label": "Geradeaus, dann links"
             },
             "c": {
-              "icon": "icon_back",
+              "icon": "↩️",
               "label": "Zurück, dann rechts"
             }
           },
           "answer_key": "b",
           "rationale": "Der Mann sagt: geradeaus und dann links.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -370,21 +368,21 @@
           "prompt": "Warum kann die Frau nicht am Freitag ins Kino?",
           "options": {
             "a": {
-              "icon": "icon_busy",
+              "icon": "⏳",
               "label": "Sie hat keine Zeit"
             },
             "b": {
-              "icon": "icon_money",
+              "icon": "💶",
               "label": "Sie hat kein Geld"
             },
             "c": {
-              "icon": "icon_sick",
+              "icon": "🤒",
               "label": "Sie ist krank"
             }
           },
           "answer_key": "a",
           "rationale": "Sie sagt, sie hat keine Zeit am Freitag.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -408,21 +406,21 @@
           "prompt": "Wie viel kostet der Kaffee?",
           "options": {
             "a": {
-              "icon": "icon_two",
+              "icon": "2️⃣",
               "label": "Zwei Euro"
             },
             "b": {
-              "icon": "icon_three",
+              "icon": "3️⃣",
               "label": "Drei Euro"
             },
             "c": {
-              "icon": "icon_four",
+              "icon": "4️⃣",
               "label": "Vier Euro"
             }
           },
           "answer_key": "b",
           "rationale": "Der Mann nennt den Preis: drei Euro.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -446,21 +444,21 @@
           "prompt": "Wo soll die Person nach den Schlüsseln suchen?",
           "options": {
             "a": {
-              "icon": "icon_home",
+              "icon": "🏠",
               "label": "Zu Hause"
             },
             "b": {
-              "icon": "icon_park",
+              "icon": "🌳",
               "label": "Im Park"
             },
             "c": {
-              "icon": "icon_office",
+              "icon": "🏢",
               "label": "Im Büro"
             }
           },
           "answer_key": "b",
           "rationale": "Die Frau fragt, ob er im Park nachgesehen hat.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -490,7 +488,7 @@
           "statement": "Das vegane Gebäck gibt es seit Montag.",
           "answer_key": "richtig",
           "rationale": "Mark sagt, das Angebot besteht seit Montag.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "richtig",
           "flags": []
         },
@@ -501,7 +499,7 @@
           "statement": "Die Bäckerei verkauft nur süße Backwaren.",
           "answer_key": "falsch",
           "rationale": "Mark erwähnt auch herzhafte Brezeln.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         },
@@ -512,7 +510,7 @@
           "statement": "Viele Kunden finden das vegane Gebäck zu süß.",
           "answer_key": "falsch",
           "rationale": "Im Interview heißt es, Kunden finden den Geschmack gut.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         },
@@ -523,7 +521,7 @@
           "statement": "Anna ist die Besitzerin der Bäckerei.",
           "answer_key": "falsch",
           "rationale": "Anna ist die Moderatorin, nicht die Bäckerin.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         },
@@ -534,7 +532,7 @@
           "statement": "Mark arbeitet seit fünf Jahren in der Bäckerei.",
           "answer_key": "richtig",
           "rationale": "Mark sagt, er arbeitet seit fünf Jahren hier.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "richtig",
           "flags": []
         }

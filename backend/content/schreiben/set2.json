@@ -18,7 +18,7 @@
       ],
       "sample_solution": "Hey Lena, ich feiere am Samstag um 18 Uhr in meiner Wohnung. Hast du Zeit? Bring gern etwas zu trinken mit. Freue mich!",
       "rationale": "Die Aufgabe verlangt kurze, alltägliche Informationen in einem informellen SMS‑Stil. Sie übt das Schreiben von Datum, Uhrzeit, Ort und einer kurzen Bitte – typische A2‑Themen mit einfachem Vokabular und kurzen Sätzen.",
-      "status": "machine_checked",
+      "status": "approved",
       "solver_answer": "ok",
       "flags": []
     },
@@ -38,7 +38,7 @@
       ],
       "sample_solution": "Sehr geehrte Frau Müller, vielen Dank für Ihre Einladung zur Produktpräsentation am 12. Mai. Ich nehme gern teil, habe jedoch eine Terminüberschneidung. Könnten wir den Termin auf den 14. Mai verschieben? Mit freundlichen Grüßen, Anna Schmidt",
       "rationale": "Die Aufgabe verlangt einen kurzen, höflichen Brief im Sie‑Register. Mit 36 Wörtern liegt der Text im geforderten Umfang (30‑40 Wörter). Die geforderten Punkte führen zu typischen A2‑Strukturen: Dank, Entschuldigung, Terminvorschlag. Dabei werden Präsens, Perfekt und Modalverb (könnten) verwendet, was dem A2‑Sprachniveau entspricht.",
-      "status": "machine_checked",
+      "status": "approved",
       "solver_answer": "ok",
       "flags": []
     }

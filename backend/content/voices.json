@@ -2,22 +2,22 @@
   "voices": [
     {
       "id": "de_DE-kerstin-medium",
-      "display_name": "Kerstin (Medium)",
-      "gender": "unknown",
+      "display_name": "Kerstin (Female)",
+      "gender": "female",
       "enabled": true,
       "length_scale": null
     },
     {
       "id": "de_DE-ramona-low",
-      "display_name": "Ramona (Low)",
-      "gender": "unknown",
+      "display_name": "Ramona (Female)",
+      "gender": "female",
       "enabled": true,
       "length_scale": null
     },
     {
       "id": "de_DE-thorsten-medium",
-      "display_name": "Thorsten (Medium)",
-      "gender": "unknown",
+      "display_name": "Thorsten (Male)",
+      "gender": "male",
       "enabled": true,
       "length_scale": null
     }

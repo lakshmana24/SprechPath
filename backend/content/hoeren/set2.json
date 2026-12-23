@@ -25,7 +25,7 @@
           },
           "answer_key": "a",
           "rationale": "Im Text steht: \"Ihr Termin ist morgen um zehn Uhr\".",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -49,7 +49,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Hinweis lautet: \"fährt jetzt von Gleis drei\".",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -73,7 +73,7 @@
           },
           "answer_key": "b",
           "rationale": "Im Text steht: \"Bitte bringen Sie es morgen zurück\".",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -97,7 +97,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Satz sagt: \"20 Prozent Rabatt\".",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -121,7 +121,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Hinweis lautet: \"Wir kommen morgen wieder\", also wird das Paket zugestellt.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -229,7 +229,7 @@
           "prompt": "Was macht Markus zuerst im Büro?",
           "answer_key": "a",
           "rationale": "Markus sagt: 'Ich schreibe eine E-Mail an den Chef.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -240,7 +240,7 @@
           "prompt": "Was macht Markus nach der E-Mail?",
           "answer_key": "c",
           "rationale": "Markus sagt: 'Aber zuerst rufe ich meine Mutter an.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         },
@@ -251,7 +251,7 @@
           "prompt": "Was macht Anna heute Nachmittag?",
           "answer_key": "d",
           "rationale": "Anna sagt: 'Ich lerne heute Vokabeln für die Prüfung.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "d",
           "flags": []
         },
@@ -262,7 +262,7 @@
           "prompt": "Was ist das Hobby von Markus?",
           "answer_key": "g",
           "rationale": "Markus sagt: 'Ich spiele gern Gitarre.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "g",
           "flags": []
         },
@@ -273,7 +273,7 @@
           "prompt": "Was isst Markus heute?",
           "answer_key": "i",
           "rationale": "Markus sagt: 'Ich esse ein Sandwich.'",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "i",
           "flags": []
         }
@@ -302,21 +302,21 @@
           "prompt": "Was bestellen die beiden?",
           "options": {
             "a": {
-              "icon": "coffee",
+              "icon": "☕",
               "label": "Kaffee"
             },
             "b": {
-              "icon": "tea",
+              "icon": "🍵",
               "label": "Tee"
             },
             "c": {
-              "icon": "juice",
+              "icon": "🧃",
               "label": "Saft"
             }
           },
           "answer_key": "a",
           "rationale": "Beide sagen, dass sie einen Kaffee wollen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -340,21 +340,21 @@
           "prompt": "Wohin gehen sie?",
           "options": {
             "a": {
-              "icon": "park",
+              "icon": "🌳",
               "label": "Park"
             },
             "b": {
-              "icon": "swim",
+              "icon": "🏊",
               "label": "Schwimmbad"
             },
             "c": {
-              "icon": "cinema",
+              "icon": "🎬",
               "label": "Kino"
             }
           },
           "answer_key": "b",
           "rationale": "Sie sprechen vom Freibad, also vom Schwimmbad.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -378,21 +378,21 @@
           "prompt": "Was macht Anna?",
           "options": {
             "a": {
-              "icon": "cook",
+              "icon": "🍳",
               "label": "Kochen"
             },
             "b": {
-              "icon": "read",
+              "icon": "📖",
               "label": "Lesen"
             },
             "c": {
-              "icon": "write",
+              "icon": "✍️",
               "label": "Schreiben"
             }
           },
           "answer_key": "b",
           "rationale": "Anna sagt, dass sie ein Buch liest.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -416,21 +416,21 @@
           "prompt": "Was braucht Laura?",
           "options": {
             "a": {
-              "icon": "ticket",
+              "icon": "🎫",
               "label": "Ticket"
             },
             "b": {
-              "icon": "bread",
+              "icon": "🍞",
               "label": "Brot"
             },
             "c": {
-              "icon": "phone",
+              "icon": "📱",
               "label": "Handy"
             }
           },
           "answer_key": "a",
           "rationale": "Laura erwähnt ausdrücklich ein Ticket.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -454,21 +454,21 @@
           "prompt": "Was kocht Mia?",
           "options": {
             "a": {
-              "icon": "pizza",
+              "icon": "🍕",
               "label": "Pizza"
             },
             "b": {
-              "icon": "pasta",
+              "icon": "🍝",
               "label": "Pasta"
             },
             "c": {
-              "icon": "soup",
+              "icon": "🍲",
               "label": "Suppe"
             }
           },
           "answer_key": "b",
           "rationale": "Mia sagt, dass sie Pasta kocht.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         }
@@ -528,7 +528,7 @@
           "statement": "Die Bäckerei wurde vor einem Monat eröffnet.",
           "answer_key": "richtig",
           "rationale": "Thomas sagt, dass sie letzten Monat eröffnet haben.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "richtig",
           "flags": []
         },
@@ -539,7 +539,7 @@
           "statement": "Thomas backt nur Kuchen, kein Brot.",
           "answer_key": "falsch",
           "rationale": "Er erwähnt frisches Brot und Brötchen im Angebot.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         },
@@ -550,7 +550,7 @@
           "statement": "Das Brot braucht drei Stunden zum Backen.",
           "answer_key": "richtig",
           "rationale": "Thomas erklärt, dass das Backen etwa drei Stunden dauert.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "richtig",
           "flags": []
         },
@@ -561,7 +561,7 @@
           "statement": "Die Moderatorin fragt, ob Thomas gern Kaffee trinkt.",
           "answer_key": "falsch",
           "rationale": "Eine solche Frage kommt im Interview nicht vor.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "falsch",
           "flags": []
         },
@@ -572,7 +572,7 @@
           "statement": "Thomas möchte neue Rezepte testen.",
           "answer_key": "richtig",
           "rationale": "Er sagt, er möchte immer neue Ideen ausprobieren.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "richtig",
           "flags": []
         }

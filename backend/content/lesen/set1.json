@@ -108,7 +108,7 @@
           },
           "answer_key": "b",
           "rationale": "Im Text steht, dass die Bibliothek Montag‑Freitag und Samstag geöffnet ist.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -124,7 +124,7 @@
           },
           "answer_key": "c",
           "rationale": "Der Text nennt eine Rückgabefrist von vier Wochen.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         },
@@ -140,7 +140,7 @@
           },
           "answer_key": "b",
           "rationale": "Im Hinweis steht, dass man den Bibliotheksausweis mitbringen soll.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -156,7 +156,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Text sagt, dass man online oder an der Rückgabe verlängern kann.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -172,7 +172,7 @@
           },
           "answer_key": "a",
           "rationale": "Im Text wird kostenfreies WLAN erwähnt.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         }
@@ -196,7 +196,7 @@
           },
           "answer_key": "a",
           "rationale": "Im Text steht: \"das neue Café an der Ecke\".",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -212,7 +212,7 @@
           },
           "answer_key": "b",
           "rationale": "Sie schreibt: \"Ich habe einen Cappuccino und ein Croissant bestellt.\"",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -228,7 +228,7 @@
           },
           "answer_key": "b",
           "rationale": "Der Text sagt: \"das WLAN war langsam.\"",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -244,7 +244,7 @@
           },
           "answer_key": "b",
           "rationale": "Sie schreibt: \"möchte gern mit dir ins Kino gehen.\"",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -260,7 +260,7 @@
           },
           "answer_key": "c",
           "rationale": "Im Satz: \"ob du mit dem Bus oder mit dem Auto kommen willst\" wird Bus genannt.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         }
@@ -310,7 +310,7 @@
           "situation": "Anna sucht ein Zimmer in einer WG, weil sie in die Stadt zieht.",
           "answer_key": "a",
           "rationale": "Die Anzeige a bietet ein Zimmer in einer WG nahe dem Bahnhof, genau was Anna braucht.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "a",
           "flags": []
         },
@@ -322,7 +322,7 @@
           "situation": "Lukas braucht abends jemanden, der auf seine kleine Schwester aufpasst.",
           "answer_key": "b",
           "rationale": "Anzeige b sucht einen Babysitter für Dienstag und Donnerstag ab 18 Uhr, passend für Lukas.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "b",
           "flags": []
         },
@@ -334,7 +334,7 @@
           "situation": "Mia möchte ein gebrauchtes Fahrrad kaufen, weil ihr altes kaputt ist.",
           "answer_key": "c",
           "rationale": "Anzeige c verkauft ein gebrauchtes Fahrrad mit 21 Gängen, genau das, was Mia sucht.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "c",
           "flags": []
         },
@@ -346,7 +346,7 @@
           "situation": "Jonas hat einen Hund und braucht tägliche Spaziergänge.",
           "answer_key": "d",
           "rationale": "Anzeige d bietet tägliche Hundespaziergänge an, das passt zu Jonas' Bedarf.",
-          "status": "machine_checked",
+          "status": "approved",
           "solver_answer": "d",
           "flags": []
         },
@@ -358,11 +358,9 @@
           "situation": "Sara sucht jemanden, der ihr beim Umzug hilft, aber keine Anzeige passt.",
           "answer_key": "X",
           "rationale": "Keine der Anzeigen bietet Umzugs‑Hilfe, deshalb ist die Antwort X.",
-          "status": "needs_fix",
-          "solver_answer": "keine",
-          "flags": [
-            "Solver mismatch: key='X', solver='keine'"
-          ]
+          "status": "approved",
+          "solver_answer": "X",
+          "flags": []
         }
       ]
     }

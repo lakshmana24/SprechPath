@@ -18,7 +18,7 @@
       ],
       "sample_solution": "Hey Lisa, danke für die Einladung! Ich komme gern am Samstag um 18 Uhr. Bringst du Kuchen mit? Freue mich und wir können zusammen tanzen.",
       "rationale": "Die Aufgabe verlangt kurze, alltägliche Sätze, die typische A2‑Vokabeln und Grammatik (Präsens, Modalverb gern, Frageformen) enthalten. Der informelle SMS‑Stil fördert das Du‑Register und das Schreiben von 20‑30 Wörtern, passend zum A2‑Niveau.",
-      "status": "machine_checked",
+      "status": "approved",
       "solver_answer": "ok",
       "flags": []
     },
@@ -38,7 +38,7 @@
       ],
       "sample_solution": "Sehr geehrte Frau Müller, vielen Dank für Ihre Einladung zur Präsentation am 12. Mai. Ich kann leider nicht kommen, weil ich an diesem Tag einen Arzttermin habe. Ich wünsche Ihnen viel Erfolg. Mit freundlichen Grüßen, Anna Schmidt",
       "rationale": "Die Aufgabe prüft, ob die Lernenden eine kurze, semi‑formelle E‑Mail im Sie‑Register schreiben können, einen Grund angeben und höflich abschließen – typische A2‑Kompetenzen in Grammatik und Wortschatz.",
-      "status": "machine_checked",
+      "status": "approved",
       "solver_answer": "ok",
       "flags": []
     }

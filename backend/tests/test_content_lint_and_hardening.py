@@ -14,6 +14,7 @@ from app.content_bank import (
     check_a2_texts,
     extract_teil_texts,
     iter_set_items,
+    list_modules_summary,
     validate_content_file,
 )
 from app.main import create_app
@@ -23,6 +24,7 @@ from app.providers import (
     create_stt_provider,
     create_tts_provider,
 )
+from app.voices import VoiceSpec, assign_speaking_voices, load_voices_config
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 _CONTENT_ROOT = _REPO_ROOT / "backend" / "content"
@@ -73,7 +75,58 @@ def test_served_approved_content_respects_a2_limits() -> None:
                 getattr(it, "status", None) in {"draft", "machine_checked", "needs_fix", "approved", "rejected"}
                 for it in iter_set_items(parsed)
             )
+            if isinstance(parsed, HoerenSet):
+                for teil in parsed.teile:
+                    if hasattr(teil, "options"):
+                        for opt in teil.options.values():
+                            assert ".png" not in opt.icon and not opt.icon.startswith("icon_")
+                    for item in teil.items:
+                        opts = getattr(item, "options", {})
+                        for opt in opts.values():
+                            if hasattr(opt, "icon"):
+                                assert ".png" not in opt.icon and not opt.icon.startswith("icon_")
     assert checked_sets > 0
+
+    strict_cfg = Settings(
+        app_env="test",
+        allow_unapproved_content=False,
+        content_dir=str(_CONTENT_ROOT),
+    )
+    summary = list_modules_summary(strict_cfg)
+    for module_name, expected_count in (("lesen", 20), ("hoeren", 20), ("schreiben", 2)):
+        sets = summary[module_name]
+        assert len(sets) >= 3, f"{module_name} should have at least 3 approved sets"
+        assert all(s["complete"] and s["approved_items"] == expected_count for s in sets)
+
+
+def test_voices_config_has_calibrated_genders_and_varies_roles() -> None:
+    """voices.json must specify male/female genders so Examiner & Partner vary cleanly."""
+    configured = load_voices_config(_CONTENT_ROOT / "voices.json")
+    assert len(configured) >= 3
+    genders = {v.gender for v in configured.values() if v.enabled}
+    assert {"male", "female"}.issubset(genders)
+    assert "unknown" not in genders
+
+    pool = [
+        VoiceSpec(
+            id=v.id,
+            display_name=v.display_name,
+            gender=v.gender,
+            enabled=v.enabled,
+            model_path=_CONTENT_ROOT / f"{v.id}.onnx",
+            config_path=_CONTENT_ROOT / f"{v.id}.onnx.json",
+            base_length_scale=1.0,
+            config_length_scale=v.length_scale,
+        )
+        for v in configured.values()
+    ]
+    cfg = Settings(app_env="test")
+    seen_pairs: set[tuple[str | None, str | None]] = set()
+    for seed in range(1, 20):
+        assigned = assign_speaking_voices(pool, cfg, piper_available=True, seed=seed)
+        assert assigned.examiner.voice_id != assigned.partner.voice_id
+        seen_pairs.add((assigned.examiner.voice_id, assigned.partner.voice_id))
+    assert len(seen_pairs) >= 2
 
 
 def test_no_answer_key_or_script_leak_in_public_api_payloads(tmp_path: Path) -> None:
