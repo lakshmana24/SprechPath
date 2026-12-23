@@ -398,35 +398,41 @@ export function LesenPlayer({
         label="Lesen Progress"
       />
 
-      <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Lesen parts">
-        {teile.map((t, index) => {
-          const doneCount = t.items.filter((it) => Boolean(answers[it.id])).length;
-          const isCurrent = index === activeTeilIndex;
-          return (
-            <button
-              key={t.teil}
-              type="button"
-              role="tab"
-              aria-selected={isCurrent}
-              onClick={() => {
-                setSelectedAd(null);
-                setActiveTeilIndex(index);
-              }}
-              className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
-                isCurrent
-                  ? "border-slate-900 bg-slate-900 text-white"
-                  : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
-              }`}
-            >
-              Teil {t.teil} ({doneCount}/{t.items.length})
-            </button>
-          );
-        })}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div
+          className="flex flex-wrap items-center gap-2"
+          role="tablist"
+          aria-label="Lesen parts"
+        >
+          {teile.map((t, index) => {
+            const doneCount = t.items.filter((it) => Boolean(answers[it.id])).length;
+            const isCurrent = index === activeTeilIndex;
+            return (
+              <button
+                key={t.teil}
+                type="button"
+                role="tab"
+                aria-selected={isCurrent}
+                onClick={() => {
+                  setSelectedAd(null);
+                  setActiveTeilIndex(index);
+                }}
+                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                  isCurrent
+                    ? "border-slate-900 bg-slate-900 text-white"
+                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                }`}
+              >
+                Teil {t.teil} ({doneCount}/{t.items.length})
+              </button>
+            );
+          })}
+        </div>
 
         <button
           type="button"
           onClick={onExitLobby}
-          className="ml-auto rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
         >
           Save &amp; exit
         </button>

@@ -72,6 +72,7 @@ def start_mock_exam(
     settings: Settings,
     *,
     display_name: str,
+    voice_pool: list[Any] | None = None,
 ) -> dict[str, Any]:
     """Create a 4-module mock exam and launch Lesen (timer starts now; later modules start after breaks)."""
     summary = list_modules_summary(settings)
@@ -88,6 +89,7 @@ def start_mock_exam(
         module="lesen",
         set_id=None,
         mode="mock",
+        voice_pool=voice_pool,
     )
     mock_id = str(uuid4())
     now = utc_now()
@@ -123,6 +125,7 @@ def advance_mock_exam(
     *,
     mock_id: str,
     display_name: str,
+    voice_pool: list[Any] | None = None,
 ) -> dict[str, Any] | None:
     """Start the next written module after a break screen with a fresh timer."""
     with db_factory() as db:
@@ -144,6 +147,7 @@ def advance_mock_exam(
             module="hoeren",
             set_id=None,
             mode="mock",
+            voice_pool=voice_pool,
         )
         with db_factory() as db:
             row = db.get(MockExamRow, mock_id)
@@ -162,6 +166,7 @@ def advance_mock_exam(
             module="schreiben",
             set_id=None,
             mode="mock",
+            voice_pool=voice_pool,
         )
         with db_factory() as db:
             row = db.get(MockExamRow, mock_id)

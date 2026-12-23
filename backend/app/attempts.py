@@ -28,6 +28,7 @@ from app.content_bank import (
 from app.db import AttemptRow, MistakeRow, utc_now
 from app.providers.base import LLMProvider
 from app.schreiben import evaluate_schreiben_task
+from app.voices import VoiceSpec, assign_hoeren_voices, scan_voice_pool
 from app.voices import assign_hoeren_voices, hoeren_clip_id_for_teil, scan_voice_pool
 
 AttemptMode = Literal["practice", "exam", "mock"]
@@ -217,6 +218,7 @@ def start_attempt(
     module: ModuleName,
     set_id: str | None,
     mode: AttemptMode,
+    voice_pool: list[VoiceSpec] | None = None,
 ) -> dict[str, Any]:
     """Create a new in-progress attempt and return its key-free question payload."""
     chosen_set_id = set_id
@@ -234,8 +236,8 @@ def start_attempt(
     voice_assignment_json: str | None = None
     play_counts_json: str | None = None
     if isinstance(loaded, HoerenSet):
-        pool = scan_voice_pool(settings)
-        assignment = assign_hoeren_voices(loaded, pool, settings)
+        active_voices = voice_pool if voice_pool is not None else scan_voice_pool(settings)
+        assignment = assign_hoeren_voices(loaded, active_voices, settings)
         voice_assignment_json = json.dumps(assignment, ensure_ascii=False)
         play_counts_json = "{}"
 
@@ -489,6 +491,7 @@ def prepare_hoeren_audio_request(
     attempt_id: str,
     item_id: str,
     display_name: str,
+    voice_pool: list[VoiceSpec] | None = None,
 ) -> dict[str, Any] | None:
     """Validate ownership & play limit before synthesis without leaking keys."""
     with db_factory() as db:
@@ -511,9 +514,8 @@ def prepare_hoeren_audio_request(
 
         assignment = json.loads(row.voice_assignment_json or "{}")
         if not assignment:
-            assignment = assign_hoeren_voices(
-                loaded, scan_voice_pool(settings), settings
-            )
+            pool = voice_pool if voice_pool is not None else scan_voice_pool(settings)
+            assignment = assign_hoeren_voices(loaded, pool, settings)
             row.voice_assignment_json = json.dumps(assignment, ensure_ascii=False)
             db.commit()
 

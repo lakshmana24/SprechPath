@@ -190,109 +190,112 @@ export function ExamRoom({
     socketRef.current = socket;
     startedRef.current = false;
 
-    socket.connect(
-      {
-        onMessage(msg) {
-        if (msg.type === "state") {
-          setConnectionDropped(false);
-          setSeatBlocked(false);
-          setPart(msg.part);
-          setCard(msg.card);
-          setProgress(msg.progress ?? {});
-          if (msg.talk_share) {
-            setTalkShare(msg.talk_share);
-          }
-          if (msg.voice_info) {
-            setVoiceInfo(msg.voice_info);
-            setTtsFallbackNotice(msg.voice_info.fallback_reason ?? null);
-          }
-          if (msg.part === "LOBBY" && !startedRef.current) {
-            startedRef.current = true;
-            setWaitingBot(true);
-            socket.sendStart();
-          } else {
-            setWaitingBot(false);
-          }
-          return;
-        }
-
-        if (msg.type === "user_final") {
-          setInterimText("");
-          appendEntry("user", msg.text);
-          return;
-        }
-
-        if (msg.type === "bot") {
-          appendEntry(msg.role, msg.text);
-          setWaitingBot(false);
-          const hasAudioUrl = Boolean(msg.audio_url);
-          if (
-            msg.speak &&
-            !ttsMutedRef.current &&
-            (hasAudioUrl || isSpeechSynthesisSupported())
-          ) {
-            setBotSpeaking(true);
-            speaker.enqueue({
-              role: msg.role,
-              text: msg.text,
-              audioUrl: msg.audio_url ?? null,
-              onStart: () => {
-                recordReplyLatency("bot_reply_start");
-              },
-            });
-          } else {
-            recordReplyLatency("bot_text_reply");
-          }
-          return;
-        }
-
-        if (msg.type === "report") {
-          setWaitingBot(false);
-          if (onMockCompleteRef.current) {
-            speakerRef.current?.cancel();
-            setBotSpeaking(false);
-            onMockCompleteRef.current();
+    const connectTimer = window.setTimeout(() => {
+      socket.connect(
+        {
+          onMessage(msg) {
+          if (msg.type === "state") {
+            setConnectionDropped(false);
+            setSeatBlocked(false);
+            setPart(msg.part);
+            setCard(msg.card);
+            setProgress(msg.progress ?? {});
+            if (msg.talk_share) {
+              setTalkShare(msg.talk_share);
+            }
+            if (msg.voice_info) {
+              setVoiceInfo(msg.voice_info);
+              setTtsFallbackNotice(msg.voice_info.fallback_reason ?? null);
+            }
+            if (msg.part === "LOBBY" && !startedRef.current) {
+              startedRef.current = true;
+              setWaitingBot(true);
+              socket.sendStart();
+            } else {
+              setWaitingBot(false);
+            }
             return;
           }
-          setReadyReport({ data: msg.data, sessionId: msg.session_id });
-          return;
-        }
 
-        if (msg.type === "error") {
-          setError(msg.message);
+          if (msg.type === "user_final") {
+            setInterimText("");
+            appendEntry("user", msg.text);
+            return;
+          }
+
+          if (msg.type === "bot") {
+            appendEntry(msg.role, msg.text);
+            setWaitingBot(false);
+            const hasAudioUrl = Boolean(msg.audio_url);
+            if (
+              msg.speak &&
+              !ttsMutedRef.current &&
+              (hasAudioUrl || isSpeechSynthesisSupported())
+            ) {
+              setBotSpeaking(true);
+              speaker.enqueue({
+                role: msg.role,
+                text: msg.text,
+                audioUrl: msg.audio_url ?? null,
+                onStart: () => {
+                  recordReplyLatency("bot_reply_start");
+                },
+              });
+            } else {
+              recordReplyLatency("bot_text_reply");
+            }
+            return;
+          }
+
+          if (msg.type === "report") {
+            setWaitingBot(false);
+            if (onMockCompleteRef.current) {
+              speakerRef.current?.cancel();
+              setBotSpeaking(false);
+              onMockCompleteRef.current();
+              return;
+            }
+            setReadyReport({ data: msg.data, sessionId: msg.session_id });
+            return;
+          }
+
+          if (msg.type === "error") {
+            setError(msg.message);
+            setWaitingBot(false);
+            setUserSpeaking(false);
+            speechEndedAtRef.current = null;
+            if (msg.code === "stt_error" || msg.code === "stt_unavailable") {
+              setShowTextFallback(true);
+            }
+            if (msg.code === "unauthorized" || msg.code === "session_cap_reached") {
+              setSeatBlocked(true);
+              setConnectionDropped(true);
+            }
+          }
+        },
+        onError() {
+          setError("WebSocket connection error. Check that the backend server is running.");
+          setConnectionDropped(true);
           setWaitingBot(false);
           setUserSpeaking(false);
-          speechEndedAtRef.current = null;
-          if (msg.code === "stt_error" || msg.code === "stt_unavailable") {
-            setShowTextFallback(true);
-          }
-          if (msg.code === "unauthorized" || msg.code === "session_cap_reached") {
-            setSeatBlocked(true);
+        },
+        onClose(event) {
+          if (event.code !== 1000) {
+            setError((prev) => prev || "Connection closed unexpectedly.");
             setConnectionDropped(true);
           }
-        }
-      },
-      onError() {
-        setError("WebSocket connection error. Check that the backend server is running.");
-        setConnectionDropped(true);
-        setWaitingBot(false);
-        setUserSpeaking(false);
-      },
-      onClose(event) {
-        if (event.code !== 1000) {
-          setError((prev) => prev || "Connection closed unexpectedly.");
-          setConnectionDropped(true);
-        }
-        speaker.cancel();
-        setBotSpeaking(false);
-        setUserSpeaking(false);
-        setWaitingBot(false);
-      },
-    },
-    { mockId },
-  );
+          speaker.cancel();
+          setBotSpeaking(false);
+          setUserSpeaking(false);
+          setWaitingBot(false);
+        },
+        },
+        { mockId },
+      );
+    }, 25);
 
     return () => {
+      window.clearTimeout(connectTimer);
       speaker.destroy();
       speakerRef.current = null;
       socket.close();

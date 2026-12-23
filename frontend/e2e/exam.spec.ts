@@ -1,0 +1,360 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+async function expectNoSeriousA11yViolations(page: Page, screenLabel: string) {
+  const results = await new AxeBuilder({ page }).analyze();
+  const severe = results.violations.filter((v) =>
+    ["critical", "serious"].includes(v.impact ?? ""),
+  );
+  expect(
+    severe,
+    `Axe serious/critical violations on ${screenLabel}: ${JSON.stringify(severe, null, 2)}`,
+  ).toEqual([]);
+}
+
+async function signInAndAcceptConsent(page: Page, displayName: string) {
+  await page.goto("/");
+  await expect(page.getByText(/backend OK/i)).toBeVisible();
+  await page.getByLabel("Invite code").fill("e2e-code1");
+  await page.getByLabel("Display name").fill(displayName);
+  await page.getByRole("button", { name: "Continue" }).click();
+
+  await expect(
+    page.getByRole("heading", { name: /Privacy & Exam Notice/i }),
+  ).toBeVisible();
+  await page.getByLabel(/18 years of age or older/i).check();
+  await page.getByLabel(/understand the privacy notice/i).check();
+  await page.getByRole("button", { name: /Continue to exam lobby/i }).click();
+  await expect(
+    page.getByRole("heading", { name: new RegExp(`Welcome back, ${displayName}`) }),
+  ).toBeVisible();
+}
+
+test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
+  test("login rejects wrong invite code, consents, and passes accessibility checks", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByText(/backend OK/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Login");
+
+    await page.getByLabel("Invite code").fill("wrong-code");
+    await page.getByLabel("Display name").fill("Anna");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("alert")).toContainText(/Invalid invite code/i);
+
+    await page.getByLabel("Invite code").fill("e2e-code1");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(
+      page.getByRole("heading", { name: /Privacy & Exam Notice/i }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Consent");
+
+    await page.getByLabel(/18 years of age or older/i).check();
+    await page.getByLabel(/understand the privacy notice/i).check();
+    await page.getByRole("button", { name: /Continue to exam lobby/i }).click();
+
+    await expect(
+      page.getByRole("heading", { name: /Welcome back, Anna/i }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Lobby");
+  });
+
+  test("Lesen exam mode supports Teil 4 click + keyboard matching and hides keys", async ({
+    page,
+  }) => {
+    await signInAndAcceptConsent(page, "LesenUser");
+
+    const lesenCard = page
+      .locator("article")
+      .filter({ hasText: "Lesen (Reading · Teile 1–4)" });
+    await lesenCard.getByRole("button", { name: "Exam (30m)" }).click();
+    await lesenCard
+      .getByRole("button", { name: /Start Lesen \(Exam Mode\)/i })
+      .click();
+
+    await expect(page.getByText(/Lesen — .*exam mode/i)).toBeVisible();
+    await expect(page.getByText(/Left:\s*\d{2}:\d{2}/i)).toBeVisible();
+
+    // Answer first radio question in Teil 1.
+    await page.getByRole("radio").first().click();
+
+    // Move to Teil 4 matching.
+    await page.getByRole("tab", { name: /Teil 4/i }).click();
+    await expect(page.getByText(/Advertisements \(a–f\) & X/i)).toBeVisible();
+
+    // Match person 1 via click-to-select + click-to-place.
+    await page.getByRole("button", { name: /Ad a/i }).first().click();
+    const personRegions = page.locator("div[role='region']");
+    await personRegions.nth(0).click();
+    await expect(personRegions.nth(0)).toContainText("Assigned: Ad A");
+
+    // Match person 2 via keyboard shortcut 'b' and person 3 via 'x'.
+    await personRegions.nth(1).focus();
+    await page.keyboard.press("b");
+    await expect(personRegions.nth(1)).toContainText("Assigned: Ad B");
+
+    await personRegions.nth(2).focus();
+    await page.keyboard.press("x");
+    await expect(personRegions.nth(2)).toContainText("Assigned: X");
+
+    await expectNoSeriousA11yViolations(page, "Lesen Exam");
+
+    await page.getByRole("button", { name: "Submit Lesen" }).click();
+    await expect(
+      page.getByText(/Exam mode active: item-by-item keys and rationales are hidden/i),
+    ).toBeVisible();
+  });
+
+  test("Hören exam mode enforces play-count limit on 1-play item", async ({
+    page,
+  }) => {
+    await signInAndAcceptConsent(page, "HoerenUser");
+
+    const hoerenCard = page
+      .locator("article")
+      .filter({ hasText: "Hören (Listening · Teile 1–4)" });
+    await hoerenCard.getByRole("button", { name: "Exam (30m)" }).click();
+    await hoerenCard
+      .getByRole("button", { name: /Start Hören \(Exam Mode\)/i })
+      .click();
+
+    await expect(page.getByText(/Hören · .*Exam Mode/i)).toBeVisible();
+
+    // Switch to Teil 2 (1 play allowed).
+    await page.getByRole("tab", { name: /Teil 2/i }).click();
+    const playBtn = page.getByRole("button", { name: /^Play /i }).first();
+    await expect(playBtn).toBeEnabled();
+    await expect(page.getByText(/1 of 1 play\(s\) left/i)).toBeVisible();
+
+    const audioPromise = page.waitForResponse(
+      (res) =>
+        res.url().includes("/api/attempts/") &&
+        res.url().includes("/audio/"),
+    );
+    await playBtn.click();
+    const audioRes = await audioPromise;
+    expect(audioRes.status()).toBe(200);
+
+    // Wait for audio count badge to show 0 plays left & disabled play button.
+    await expect(page.getByText(/0 of 1 play\(s\) left/i)).toBeVisible({
+      timeout: 10_000,
+    });
+    await expect(
+      page.getByRole("button", { name: /^Play /i }).first(),
+    ).toBeDisabled({ timeout: 10_000 });
+
+    await expectNoSeriousA11yViolations(page, "Hören Exam");
+  });
+
+  test("Schreiben shows live word counter and AI practice evaluation", async ({
+    page,
+  }) => {
+    await signInAndAcceptConsent(page, "SchreibenUser");
+
+    const schreibenCard = page
+      .locator("article")
+      .filter({ hasText: "Schreiben (Writing · Teile 1–2)" });
+    await schreibenCard
+      .getByRole("button", { name: /Start Schreiben \(Practice Mode\)/i })
+      .click();
+
+    await expect(page.getByText(/Schreiben · .*Practice Mode/i)).toBeVisible();
+
+    const smsText =
+      "Hallo Ben, es tut mir leid, aber mein Zug hat heute leider Verspätung. Ich komme erst um neunzehn Uhr ins Café. Bis gleich! Anna";
+    const textarea = page.locator("textarea").first();
+    await textarea.fill(smsText);
+
+    await expect(page.getByText(/24 \/ 20–30 words/i)).toBeVisible();
+
+    await page
+      .getByRole("button", { name: /Check draft \(Practice AI feedback\)/i })
+      .click();
+
+    await expect(
+      page.getByText(/Aufgabenerfüllung \(Task fulfilment\)/i),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/After a time expression, the verb moves to position 2/i),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Schreiben Practice");
+  });
+
+  test("Sprechen text + fake voice exam runs and enforces seat cap of 3", async ({
+    page,
+    browser,
+  }) => {
+    await signInAndAcceptConsent(page, "Sprechen1");
+    await page.getByRole("button", { name: "Start Sprechen Exam" }).click();
+
+    await expect(page.getByText(/Examiner \(Prüfer\/in\)/i)).toBeVisible();
+    await expect(page.getByText(/Fake Piper/i).first()).toBeVisible();
+
+    await page.getByRole("button", { name: /Type instead|Show text input/i }).click();
+    await page
+      .getByPlaceholder(/Type your German answer or question/i)
+      .fill("Guten Tag! Ich heiße Anna und komme aus Berlin.");
+    await page.getByRole("button", { name: "Send" }).click();
+
+    await expect(
+      page.getByText("Guten Tag! Ich heiße Anna und komme aus Berlin."),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Sprechen ExamRoom");
+
+    // Open 2 more seats -> 3 active total, then 4th session should be refused by seat cap.
+    const ctx2 = await browser.newContext();
+    const ctx3 = await browser.newContext();
+    const ctx4 = await browser.newContext();
+    try {
+      const p2 = await ctx2.newPage();
+      const p3 = await ctx3.newPage();
+      const p4 = await ctx4.newPage();
+
+      await signInAndAcceptConsent(p2, "Sprechen2");
+      await p2.getByRole("button", { name: "Start Sprechen Exam" }).click();
+      await expect(p2.getByText(/Live Transcript/i)).toBeVisible();
+
+      await signInAndAcceptConsent(p3, "Sprechen3");
+      await p3.getByRole("button", { name: "Start Sprechen Exam" }).click();
+      await expect(p3.getByText(/Live Transcript/i)).toBeVisible();
+
+      await signInAndAcceptConsent(p4, "Sprechen4");
+      await p4.getByRole("button", { name: "Start Sprechen Exam" }).click();
+      await expect(
+        p4.getByText(/all exam seats are taken/i),
+      ).toBeVisible();
+    } finally {
+      await ctx2.close();
+      await ctx3.close();
+      await ctx4.close();
+    }
+
+    await page.getByRole("button", { name: "End exam" }).click();
+    await expect(
+      page.getByRole("button", { name: /View feedback report/i }),
+    ).toBeVisible();
+  });
+
+  test("Full Mock supports F5 refresh-and-resume, 100-pt results, and Dashboard mistake retry", async ({
+    page,
+  }) => {
+    await signInAndAcceptConsent(page, "MockUser");
+    await page.getByRole("button", { name: "Start Full Mock Exam" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: /4-Module Practice Simulation/i }),
+    ).toBeVisible();
+    await expect(page).toHaveURL(/#mock=/);
+
+    // Answer first Lesen question, wait for autosave, then refresh page (F5).
+    const firstRadio = page.getByRole("radio").first();
+    await firstRadio.click();
+    await expect(page.getByText("Saved")).toBeVisible();
+
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: /4-Module Practice Simulation/i }),
+    ).toBeVisible();
+    await expect(page.getByRole("radio").first()).toHaveAttribute(
+      "aria-checked",
+      "true",
+    );
+
+    // Submit Lesen -> Break before Hören -> advance.
+    await page.getByRole("button", { name: "Submit Lesen" }).click();
+    await expect(
+      page.getByRole("heading", { name: /Break before Module 2: Hören/i }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: /Break before Module 2: Hören/i }),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "Begin Hören Module" }).click();
+    await expect(page.getByRole("button", { name: "Submit Hören" })).toBeVisible();
+    await page.getByRole("button", { name: "Submit Hören" }).click();
+
+    // Break before Schreiben -> advance.
+    await expect(
+      page.getByRole("heading", { name: /Break before Module 3: Schreiben/i }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Begin Schreiben Module" }).click();
+    await expect(page.locator("textarea").first()).toBeVisible();
+    await page
+      .locator("textarea")
+      .first()
+      .fill(
+        "Hallo Ben, es tut mir leid, ich komme später um achtzehn Uhr ins Café. Bis gleich! Anna",
+      );
+    await page.getByRole("button", { name: "Submit Schreiben" }).click();
+
+    // Break before Sprechen -> begin -> speak/type once -> end -> 100-pt results.
+    await expect(
+      page.getByRole("heading", { name: /Break before Final Module 4: Sprechen/i }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "Begin Sprechen Exam" }).click();
+
+    await expect(page.getByRole("button", { name: /Type instead|Show text input/i })).toBeVisible();
+    await page.getByRole("button", { name: /Type instead|Show text input/i }).click();
+    await page
+      .getByPlaceholder(/Type your German answer or question/i)
+      .fill("Hallo, ich heiße Anna und wohne in München.");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(
+      page.getByText("Hallo, ich heiße Anna und wohne in München."),
+    ).toBeVisible();
+
+    await page.getByRole("button", { name: "End exam" }).click();
+
+    await expect(
+      page.getByText(/Full Mock Practice Estimate/i),
+    ).toBeVisible();
+    await expect(page.getByText(/Pronunciation: Not assessed/i)).toBeVisible();
+    await expect(page.getByText(/Written Combined/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Mock Results");
+
+    // Open Dashboard & verify Mistake Bank + Retry deck.
+    await page.getByRole("button", { name: "Open Progress Dashboard" }).click();
+    await expect(
+      page.getByRole("heading", { name: /Your Goethe A2 Practice Overview/i }),
+    ).toBeVisible();
+    await expect(page.getByText(/Total:/i).first()).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Dashboard");
+
+    const retryBtn = page.getByRole("button", { name: "Retry my mistakes" });
+    await expect(retryBtn).toBeEnabled();
+    await retryBtn.click();
+    await expect(page.getByText(/Retry Practice Set/i)).toBeVisible();
+  });
+
+  test("reduced-motion mode and mobile viewport render cleanly with zero horizontal overflow", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+
+    await signInAndAcceptConsent(page, "MobileUser");
+
+    const overflowLobby = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflowLobby).toBe(false);
+
+    const animDuration = await page.evaluate(() => {
+      const el = document.querySelector(".sp-enter");
+      return el ? getComputedStyle(el).animationDuration : "0s";
+    });
+    // index.css reduces .sp-enter animation-duration to 0.01ms under prefers-reduced-motion.
+    expect(animDuration === "0s" || parseFloat(animDuration) <= 0.02).toBe(true);
+
+    await page.getByRole("button", { name: "Progress", exact: true }).click();
+    await expect(
+      page.getByRole("heading", { name: /Your Goethe A2 Practice Overview/i }),
+    ).toBeVisible();
+    const overflowDashboard = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflowDashboard).toBe(false);
+  });
+});

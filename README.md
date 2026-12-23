@@ -168,6 +168,34 @@ Run this checklist after pulling and configuring `.env` on your personal laptop:
    - Press **F5 / Refresh** on `#report=<id>` -> confirm the report reloads from SQLite. Click **Past sessions** -> reopen the report from History.
    - Optional resilience check: stop `uvicorn` mid-exam -> confirm `ExamRoom` shows the disconnect banner with **Reconnect & start new exam**; start `uvicorn` again and click reconnect.
 
+## How to run the full test suite
+
+All automated suites run locally without any API keys or external network requests:
+
+1. **Backend unit, migration, content lint & leak tests (`pytest`):**
+   ```powershell
+   cd backend
+   .\.venv\Scripts\alembic.exe upgrade head
+   .\.venv\Scripts\pytest.exe -v
+   ```
+2. **Frontend unit tests, type-check, lint & production build:**
+   ```powershell
+   cd frontend
+   npm.cmd run test
+   npm.cmd run typecheck
+   npm.cmd run lint
+   npm.cmd run build
+   ```
+3. **Playwright E2E + `@axe-core/playwright` accessibility suite (`FAKE_PROVIDERS=true`):**
+   ```powershell
+   # First time only (downloads Chromium):
+   cd frontend
+   npx.cmd playwright install chromium
+
+   # Run full browser E2E suite (starts isolated backend + Vite on ports 8001 / 5174):
+   npm.cmd run e2e
+   ```
+
 ## Visual & Reduced-Motion Check List (M14)
 
 Run these quick browser checks in Chrome or Edge at desktop (`1280×800`) and mobile (`375×812`) viewports:

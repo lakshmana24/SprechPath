@@ -1,7 +1,7 @@
 # SprechPath — Project Documentation (Draft 1)
 
-**Version:** M0–M8 Complete  
-**Date:** 2026-12-07  
+**Version:** M0–M16 Complete (Phase 1 + Phase 2)  
+**Date:** 2026-12-23  
 **Repository:** `c:\LOCAL-WORK\SprechPath` (target remote: `https://github.com/lakshmana24/SprechPath`)
 
 > **Disclaimer:** SprechPath provides **practice estimates only, not official exam results**, and is not affiliated with or endorsed by the Goethe-Institut or telc. Intended for **adults (18+) only**.
@@ -12,7 +12,7 @@
 
 SprechPath is a lightweight, self-hostable web application for practicing the paired **Goethe-Zertifikat A2** German speaking exam. A learner signs in with an invite code, accepts the privacy notice, and completes a four-part simulated exam (`INTRO → TEIL1 → TEIL2 → TEIL3`) by voice (with live browser preview and typed fallback) against an AI **Examiner** (formal `"Sie"`, 1 short sentence) and AI **Partner** (friendly A2 fellow candidate `"Lukas"`, 1–2 short sentences). At the end, SprechPath generates and persists a structured feedback report in SQLite without ever storing raw audio.
 
-### Core Capabilities Implemented (Milestones M0–M8)
+### Core Capabilities Implemented (Milestones M0–M16)
 - **M0 — Skeleton:** FastAPI backend, centralized `pydantic-settings` config (`.env`), CORS, structured JSON logging, Vite `/api` + `/ws` proxy, and pinned lockfiles.
 - **M1 — Auth & Session Cap:** Invite-code authentication (`INVITE_CODES`), `itsdangerous` signed `HttpOnly` `SameSite=Lax` session cookies, in-memory per-IP login rate limiter, and an `asyncio.Semaphore(MAX_CONCURRENT_SESSIONS)` seat cap (`3` default) refusing extra concurrent WebSocket sessions politely.
 - **M2 — Provider Layer:** `httpx`-based Groq Whisper STT (`whisper-large-v3-turbo`), Groq LLM router across `LLM_MODELS` with round-robin + 1-minute RPM/TPM headroom tracking + `429` `Retry-After` cooldown + timeout fallback + graceful German fallback reply, optional Llama Prompt Guard 2 safety check, browser TTS provider, `LocalSTTProvider` / `PiperTTSProvider` stubs, and `python -m app.tools.check_providers`.
@@ -22,6 +22,14 @@ SprechPath is a lightweight, self-hostable web application for practicing the pa
 - **M6 — Voice Out & Full Loop:** Browser `speechSynthesis` (`BotSpeaker`) with `de-DE` voice selection, distinct Examiner/Partner rate & pitch, audio-out mute toggle, Whisper `STT_PROMPT` + `STT_TEMPERATURE=0.0`, tuned VAD thresholds (`redemptionMs: 3000` for 3-second learner thinking pauses), and structured backend + client turn latency logging.
 - **M7 — Report & History:** SQLAlchemy 2 + Alembic SQLite persistence (`sessions`, `turns`, `reports` — zero audio columns), strict Pydantic report generation (`task_fulfilment`, `language`, `pronunciation = null / "Not assessed in this version"`, up to 3 spoken mistakes, 5 phrases, talk-share flags) with 1 JSON retry + safe fallback, user-scoped `GET /api/sessions` & `GET /api/sessions/{id}/report`, and refresh-safe `Report` + `History` views (`#report=<id>`, `#history`).
 - **M8 — Hardening:** Forced transcript redaction in `INFO` logs when `APP_ENV=prod`, TTS stub/outage protection, WS disconnect recovery (**Reconnect & start new exam**), STT-outage typed fallback activation, mic retry button, `1.5 MB` client WAV guard, and a 10-minute manual verification script in `README.md`.
+- **M9 — Content Pipeline & Review CLI:** Strict Pydantic content schemas (`content_bank.py`), offline generation + blind solver verification + A2 readability/structure checks (`app.tools.content generate/export-review/approve/reject/status`), and strict `ALLOW_UNAPPROVED_CONTENT=false` approval gate.
+- **M10 — Lesen Module:** 3 generated sets (20 items each), deterministic scorer (`× 1.25` to `/25`), `LesenPlayer` (30m exam timer, sticky reading passage, Teil 4 click-to-match / drag-drop / keyboard `A–F`, `X`, autosave, refresh resume via `#lesen=`), and automatic `mistakes` recording.
+- **M11 — Piper Voices & Infrastructure:** Isolated `.venv-piper` (`piper-tts`) long-lived JSONL subprocess (`piper_worker.py`), content-addressed WAV cache (`audio_cache.py`) + authenticated `GET /api/audio/{hash}.wav`, `voices.json` + audition tool, seeded random Examiner/Partner pairing (never shared, persona gender matched), and Sprechen audio playback + browser fallback.
+- **M12 — Hören Module:** 3 generated sets (20 items each, icon+label visual substitute for Teile 2–3 noted in `README.md`), pure-Python multi-speaker PCM WAV stitching (`hoeren_audio.py`), atomic server-side exam/mock play-count limits (`2` for Teil 1 & 4, `1` for Teil 2 & 3), 4s repeat pause, and custom SVG progress ring + waveform UI.
+- **M13 — Schreiben Module:** 3 generated sets (SMS `du` 20–30w + Email `Sie` 30–40w), deterministic checks (word count, `<50%` Grade-E floor, greeting/closing, `du`/`Sie` register), prompt-injection-hardened LLM 4-criterion rubric + bilingual DE/EN corrections, and interactive `SchreibenPlayer`.
+- **M14 — UI & Animation Pass:** Home hub with 4 skill cards + strip, CSS-first light/dark theme variables, 3D card flip, `BotAvatar`, `MicWaveform` (`AnalyserNode`), timer warnings, `AnimatedCounter`, mobile `>= 44 px` touch targets, and full `prefers-reduced-motion` support.
+- **M15 — Full Mock Exam, Progress & Mistake Bank:** End-to-end 4-module mock simulation (`Lesen → Break → Hören → Break → Schreiben → Break → Sprechen → 100-pt Results`), zero mid-mock feedback, `#mock=<id>` F5 resume, configurable Sprechen `/25` mapping (`SPRECHEN_SCORE_FORMULA`), `#dashboard` timelines, gentle streak stats, and interactive Mistake Bank retry (`GET/POST /api/mistakes/retry`).
+- **M16 — Playwright E2E, Axe & Hardening:** `FAKE_PROVIDERS=true` deterministic test mode (guarded off in `prod`), Playwright + `@axe-core/playwright` E2E suite (`frontend/e2e/exam.spec.ts`), content lint + key-leak verification (`test_content_lint_and_hardening.py`), and README test documentation.
 
 ---
 
@@ -169,70 +177,39 @@ report_state -> REPORT
 
 ---
 
-## 6. Test Case Scenarios (All Passing)
+## 6. Test Case Scenarios (M0–M16 Passing Summary)
 
-### Backend `pytest` Suite (39/39 Passing)
-- `tests/test_health.py` (2):
-  1. `test_health_returns_backend_ok` — `GET /api/health` returns `backend OK`.
-  2. `test_settings_parses_csv_lists` — CSV env vars (`INVITE_CODES`, `LLM_MODELS`, `CORS_ORIGINS`) parse cleanly.
-- `tests/test_auth.py` (6):
-  3. `test_login_valid_invite_sets_cookie_and_allows_me` — Valid invite sets `HttpOnly`, `SameSite=lax` cookie and unlocks `/api/me`.
-  4. `test_login_rejects_wrong_invite_code` — Wrong invite returns `401` with no cookie.
-  5. `test_login_rejects_blank_display_name` — Blank display name returns `422`.
-  6. `test_me_rejects_tampered_cookie` — Tampered cookie returns `401`.
-  7. `test_logout_clears_session` — `/api/logout` clears session cookie.
-  8. `test_login_rate_limit_blocks_excess_attempts` — Per-IP rate limiter returns `429` + `Retry-After`.
-- `tests/test_limits.py` (5):
-  9. `test_session_limiter_enforces_cap_and_releases` — Semaphore enforces cap and frees slots on release.
-  10. `test_session_limiter_hold_releases_on_exception` — Context manager releases seat on raised error.
-  11. `test_session_limiter_hold_raises_friendly_error_when_full` — Raises `SessionLimitError` with seat-full text.
-  12. `test_websocket_requires_authentication` — Unauthenticated WS receives `unauthorized` and closes.
-  13. `test_websocket_refuses_fourth_concurrent_session` — 4th concurrent `/ws/exam` refused with `session_cap_reached`; new seat allowed after others close.
-- `tests/test_providers.py` (7):
-  14. `test_llm_router_round_robin_and_headroom` — Cycles round-robin when even and routes away from heavily loaded model.
-  15. `test_llm_router_429_respects_retry_after_and_falls_back` — `429` `Retry-After` sets cooldown, skips to next model, recovers after cooldown expires.
-  16. `test_llm_router_timeout_falls_back_and_exhausted_returns_safe_reply` — Timeout fallback, `<think>` stripping, and safe German fallback when all fail.
-  17. `test_groq_stt_transcribes_and_handles_errors` — Multipart WAV upload with `temperature` + `prompt`, plus `429` `ProviderError`.
-  18. `test_prompt_guard_respects_flag_and_parses_labels` — Skips HTTP when disabled; parses `BENIGN` vs `JAILBREAK`.
-  19. `test_stubs_and_factories` — Factory routing, `BrowserTTSProvider`, and `NotImplementedError` on `LocalSTTProvider` / `PiperTTSProvider`.
-  20. `test_build_test_wav_produces_16khz_mono_pcm` — CLI WAV helper produces valid 16 kHz mono 16-bit PCM.
-- `tests/test_cards.py` (4):
-  21. `test_a2_cards_json_loads_and_meets_minimum_counts` — Validates `>= 12` Teil 1 sets, `>= 10` Teil 2 topics, `>= 6` Teil 3 scenarios, and overlapping free slots.
-  22. `test_pick_session_cards_selects_complete_session` — Deterministic seeded selection.
-  23. `test_teil3_rejects_schedules_with_no_overlap` — Schema rejects non-overlapping schedules.
-  24. `test_card_bank_rejects_insufficient_sets` — Schema rejects under-populated card bank.
-- `tests/test_exam.py` (4):
-  25. `test_full_scripted_exam_transitions_through_all_parts` — Full 16-turn exam (`LOBBY → INTRO → TEIL1 → TEIL2 → TEIL3 → FINISHED → REPORT`), ensuring partner cards/schedules stay hidden.
-  26. `test_low_talk_share_triggers_prompt_nudge_and_summary_flag` — Low talk share injects `LOW_TALK_SHARE_NUDGE` and flags summary.
-  27. `test_language_post_check_retries_once_and_trims_if_still_long` — Over-long reply retries once and trims cleanly if still over limit.
-  28. `test_skip_card_end_and_repeat_last` — `skip_card`, `end`, and zero-LLM-cost `repeat_last`.
-- `tests/test_report_and_db.py` (5):
-  29. `test_alembic_upgrade_creates_schema_with_no_audio_columns` — Runs `0001_initial` migration and verifies zero audio/wav columns.
-  30. `test_generate_report_retries_once_on_invalid_json` — Retries once on malformed JSON, strips markdown fences, sets `pronunciation.score = None` and low-talk-share note.
-  31. `test_generate_report_falls_back_gracefully_after_two_bad_json_replies` — Returns safe fallback report after two invalid JSON responses.
-  32. `test_sessions_and_report_rest_endpoints_are_user_scoped` — Auth & `display_name` isolation on `/api/sessions` and `/api/sessions/{id}/report`.
-  33. `test_filter_spoken_mistakes_drops_stt_punctuation_and_spacing_artifacts` — Drops comma/spacing-only entries while preserving grammar corrections.
-- `tests/test_ws_exam.py` (4):
-  34. `test_ws_full_text_exam_end_to_end` — Full 16-turn WS exam + persisted report + REST history verification.
-  35. `test_ws_rejects_malformed_oversized_and_unsafe_frames_politely` — Malformed JSON, unknown type, oversized text, short/invalid audio, safety block, and `skip_card`/`end`.
-  36. `test_ws_audio_wav_transcribes_and_advances` — Binary WAV frames drive `STTProvider`, ignore empty transcript, and advance state.
-  37. `test_ws_logs_turn_latency_and_accepts_client_metrics` — Verifies `Turn latency` and `Client turn latency` `INFO` log lines.
-- `tests/test_hardening.py` (2):
-  38. `test_prod_logging_suppresses_transcript_text_at_info` — `APP_ENV=prod` omits user transcript text and API keys from logs.
-  39. `test_oversized_audio_and_provider_outages_keep_exam_alive` — STT outage, LLM `503` outage, oversized WAV, and `PiperTTSProvider` stub keep `/ws/exam` alive through fallback report.
-
-### Frontend Checks (All Passing)
-- `vitest run` (`src/lib/audio.test.ts`, 2 tests):
-  1. `writes a valid 16 kHz mono 16-bit PCM RIFF/WAVE header`
-  2. `clamps out-of-range samples to 16-bit signed PCM bounds`
-- `tsc -b --noEmit` (exit 0)
-- `eslint .` (exit 0)
-- `tsc -b && vite build` (exit 0, copies 30 `/vad/` assets)
+- **Backend `pytest` Suite (`backend/tests/`, 70/70 passed):**
+  - `test_health.py` (2), `test_auth.py` (6), `test_limits.py` (5), `test_providers.py` (7), `test_cards.py` (4), `test_exam.py` (5), `test_report_and_db.py` (6), `test_ws_exam.py` (4), `test_hardening.py` (2)
+  - **Phase 2 Additions (29 tests):**
+    - `test_content_pipeline.py` (5) — schemas, A2 sentence/grammar limits, blind solver mismatch flagging, `approved`-only API gating, script stripping.
+    - `test_lesen.py` (3) — migration `0002`, Teil 4 `X`/unanswered/double-used-ad edge cases, Practice/Exam lifecycle & Mistake Bank capture.
+    - `test_voices_and_piper.py` (4) — migration `0003`, seeded voice pairing (never shared), WAV cache LRU eviction & fake worker crash restart, `/api/audio` path-traversal/auth checks.
+    - `test_hoeren.py` (5) — migration `0004`, gender-matched speaker assignment, PCM resampling/stitching, Teil 2 double-used option scoring, exam play-count enforcement (`1` vs `2` plays) vs unlimited practice.
+    - `test_schreiben.py` (4) — migration `0005`, deterministic word-range/`<50%` Grade-E/register checks, prompt-injection defense + JSON retry + fallback, strong vs weak API scoring.
+    - `test_mock_and_progress.py` (4) — migration `0006`, `default` vs `conservative` Sprechen `/25` formulas, written/oral pass minimums, full 4-module mock + F5 resume + dashboard + mistake retry.
+    - `test_content_lint_and_hardening.py` (4) — `FAKE_PROVIDERS=true` forbidden in `prod`, served approved content A2 lint, zero key/script leaks across endpoints, FakeTTS audio serving & broken Piper graceful browser fallback.
+- **Frontend Unit, Type-Check, Lint & Build (`frontend/`, all exit 0):**
+  - `vitest run src`: **4/4 passed** (`audio.test.ts` WAV encoder + `MotionPrimitives.test.ts` reduced motion & progress math).
+  - `tsc -b --noEmit`, `eslint .`, `vite build`: **0 errors, 0 warnings**.
+- **Playwright E2E & `@axe-core/playwright` (`frontend/e2e/exam.spec.ts`, 7/7 passed):**
+  1. Login invite rejection, 18+ consent, Lobby, and Axe accessibility scans.
+  2. Lesen Exam mode (countdown, Teil 4 click + keyboard `b`/`x` matching, Axe scan, hidden keys on submit).
+  3. Hören Exam mode (Teil 2 1-play WAV clip playback, server count enforcement to `0` plays left, Axe scan).
+  4. Schreiben Practice mode (live `24 / 20–30 words` counter, AI rubric & bilingual DE/EN corrections, Axe scan).
+  5. Sprechen text + fake voice exam + concurrent `MAX_CONCURRENT_SESSIONS=3` refusal on 4th session (`Exam seat refused`), Axe scan.
+  6. Full 4-module Mock exam with F5 refresh-and-resume inside Lesen & Break screens, Sprechen WS turn, 100-pt Results (Practice Estimate & unassessed Pronunciation), Dashboard `#dashboard`, and Mistake Bank retry.
+  7. Mobile viewport (`375×812`) zero horizontal overflow + `prefers-reduced-motion: reduce` animation collapse.
 
 ---
 
-## 7. Pending `VERIFY:` Checklist
-- `VERIFY:` Fresh install and test run on **Python 3.12** on the personal laptop.
-- `VERIFY:` **10-minute manual test script** in `README.md` on the personal laptop, including `3000 ms` VAD breathing pause and updated spoken-mistake report filter.
-- `VERIFY:` `COOKIE_SECURE=true` behind HTTPS if exposed over a TLS reverse proxy.
-- `VERIFY:` Live `meta-llama/llama-prompt-guard-2-86m` output if `SAFETY_CHECK_ENABLED=true` is enabled later.
+## 7. Challenges Encountered (Phase 2 Highlights)
+
+1. **Piper Python Version Isolation (`M11`):** `piper-tts` required Python `3.12` while the app environment runs on `3.14.7`; solved by running `piper_worker.py` in a separate `.venv-piper` over async JSONL stdin/stdout with auto-restart and browser TTS fallback.
+2. **React 19 `<StrictMode>` Concurrent Seat Race (`M16`):** Vite dev `<StrictMode>` opened/closed two `/ws/exam` sockets milliseconds apart on mount, temporarily racing against `asyncio.Semaphore(3)` when 3 users connected concurrently; solved cleanly by debouncing the initial `ExamSocket.connect()` by `25 ms` with cleanup cancellation on unmount.
+3. **ARIA `role="tablist"` Compliance (`M16`):** `@axe-core/playwright` caught `Save & exit` inside `<div role="tablist">` on `LesenPlayer.tsx`; separated the button into a sibling wrapper outside `role="tablist"`.
+
+---
+
+## 8. Pending `VERIFY:` Checklist
+See the authoritative `VERIFY:` list in `README.md` (`Python 3.12` host verification, live personal laptop 10-minute walkthrough, approving generated sets in `exports/`, listening to `audio_cache/audition/*.wav` to finalize `voices.json` genders, and a live Chrome/Edge 4-module Mock run against Groq).

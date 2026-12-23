@@ -144,21 +144,21 @@ export interface SessionVoiceInfo {
 
 export type ServerMessage =
   | {
-      type: "state";
-      part: ExamPart;
-      card: ExamCard;
-      progress: ExamProgress;
-      talk_share?: TalkShareSummary;
-      voice_info?: SessionVoiceInfo;
-    }
+    type: "state";
+    part: ExamPart;
+    card: ExamCard;
+    progress: ExamProgress;
+    talk_share?: TalkShareSummary;
+    voice_info?: SessionVoiceInfo;
+  }
   | { type: "user_final"; text: string }
   | {
-      type: "bot";
-      role: "examiner" | "partner";
-      text: string;
-      speak: boolean;
-      audio_url?: string | null;
-    }
+    type: "bot";
+    role: "examiner" | "partner";
+    text: string;
+    speak: boolean;
+    audio_url?: string | null;
+  }
   | { type: "report"; session_id: string | null; data: ExamReportData }
   | { type: "error"; code: string; message: string };
 
@@ -326,18 +326,18 @@ export interface LesenMatchPublicItem {
 
 export type LesenPublicTeil =
   | {
-      teil: 1 | 2 | 3;
-      title: string;
-      text_type: string;
-      body: string;
-      items: LesenChoicePublicItem[];
-    }
+    teil: 1 | 2 | 3;
+    title: string;
+    text_type: string;
+    body: string;
+    items: LesenChoicePublicItem[];
+  }
   | {
-      teil: 4;
-      title: string;
-      ads: LesenAdPublic[];
-      items: LesenMatchPublicItem[];
-    };
+    teil: 4;
+    title: string;
+    ads: LesenAdPublic[];
+    items: LesenMatchPublicItem[];
+  };
 
 export interface LesenPublicPayload {
   module: "lesen";
@@ -381,22 +381,22 @@ export interface HoerenTeil4PublicItem {
 export type HoerenPublicTeil =
   | { teil: 1; items: HoerenTeil1PublicItem[] }
   | {
-      teil: 2;
-      plays: 1;
-      title: string;
-      options: Record<
-        "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i",
-        HoerenIconOption
-      >;
-      items: HoerenTeil2PublicItem[];
-    }
+    teil: 2;
+    plays: 1;
+    title: string;
+    options: Record<
+      "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i",
+      HoerenIconOption
+    >;
+    items: HoerenTeil2PublicItem[];
+  }
   | { teil: 3; items: HoerenTeil3PublicItem[] }
   | {
-      teil: 4;
-      plays: 2;
-      title: string;
-      items: HoerenTeil4PublicItem[];
-    };
+    teil: 4;
+    plays: 2;
+    title: string;
+    items: HoerenTeil4PublicItem[];
+  };
 
 export interface HoerenPublicPayload {
   module: "hoeren";

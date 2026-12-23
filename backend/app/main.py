@@ -463,6 +463,9 @@ def create_app(
     configure_logging(cfg)
     logger = logging.getLogger("sprechpath.app")
 
+    if cfg.fake_providers and cfg.app_env.strip().lower() == "prod":
+        raise RuntimeError("FAKE_PROVIDERS=true is forbidden when APP_ENV=prod.")
+
     if cfg.app_env not in ("dev", "test") and cfg.secret_key == "change-me":
         logger.warning(
             "Default SECRET_KEY is active outside dev/test; set a strong key in .env"
@@ -492,11 +495,16 @@ def create_app(
     application.state.db_session_factory = create_session_factory(
         application.state.db_engine
     )
-    application.state.voice_pool = scan_voice_pool(cfg)
     application.state.llm_provider = llm_provider or create_llm_provider(cfg)
     application.state.stt_provider = stt_provider or create_stt_provider(cfg)
     application.state.tts_provider = tts_provider or create_tts_provider(cfg)
     application.state.safety_provider = safety_provider or create_safety_provider(cfg)
+    application.state.voice_pool = (
+        application.state.tts_provider.voice_pool
+        if isinstance(application.state.tts_provider, PiperTTSProvider)
+        and application.state.tts_provider.voice_pool
+        else scan_voice_pool(cfg)
+    )
 
     application.add_middleware(
         CORSMiddleware,
@@ -599,6 +607,7 @@ def create_app(
                 module=payload.module,
                 set_id=payload.set_id,
                 mode=payload.mode,
+                voice_pool=request.app.state.voice_pool,
             )
         except FileNotFoundError as exc:
             raise HTTPException(
@@ -775,6 +784,11 @@ def create_app(
                 attempt_id=attempt_id,
                 item_id=item_id,
                 display_name=user.display_name,
+                voice_pool=(
+                    active_tts.voice_pool
+                    if isinstance(active_tts, PiperTTSProvider)
+                    else None
+                ),
             )
         except PermissionError as exc:
             raise HTTPException(
@@ -926,6 +940,7 @@ def create_app(
                 db_factory,
                 current_cfg,
                 display_name=user.display_name,
+                voice_pool=request.app.state.voice_pool,
             )
         except ValueError as exc:
             raise HTTPException(
@@ -971,6 +986,7 @@ def create_app(
                 current_cfg,
                 mock_id=mock_id,
                 display_name=user.display_name,
+                voice_pool=request.app.state.voice_pool,
             )
         except ValueError as exc:
             raise HTTPException(
