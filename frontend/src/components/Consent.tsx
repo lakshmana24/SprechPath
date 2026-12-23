@@ -26,19 +26,20 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
       </h2>
       <p className="mt-2 text-sm text-slate-700">
         Welcome, <span className="font-semibold">{displayName}</span>. Before
-        starting a mock speaking exam, please review how SprechPath handles your
-        data:
+        starting a Full A2 Mock Exam or practising Lesen, Hören, Schreiben, or
+        Sprechen individually, please review how SprechPath handles your data:
       </p>
 
       <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
         <li>
-          <strong>Adults (18+) only:</strong> This practice tool is intended for
+          <strong>Adults (18+) only:</strong> This practice suite is intended for
           adult learners.
         </li>
         <li>
-          <strong>No raw audio stored:</strong> SprechPath never saves audio
-          recordings; only text transcripts and practice feedback reports are
-          kept.
+          <strong>No raw audio stored:</strong> SprechPath never saves user
+          audio recordings; written answers, mistake-bank items, transcripts,
+          and practice reports are kept so you can track progress and learn from
+          mistakes.
         </li>
         <li>
           <strong>Speech processing:</strong> In voice mode, the live on-screen

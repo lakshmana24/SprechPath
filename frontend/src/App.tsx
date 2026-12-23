@@ -368,13 +368,17 @@ export function App() {
       <section className="sp-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="text-xs font-semibold uppercase tracking-wider text-sky-700">
               SprechPath
             </p>
-            <h1 className="mt-1 text-2xl font-semibold text-slate-900">
-              Goethe-Zertifikat A2 Speaking Practice
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
+              Goethe-Zertifikat A2 Practice Suite
             </h1>
-            <p className="mt-1 text-xs text-slate-600">
+            <p className="mt-1 text-xs font-medium text-slate-700">
+              Full A2 Mock Exam · Individual Tests (Lesen · Hören · Schreiben ·
+              Sprechen) · Score Reports · Mistake Bank &amp; Learning
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500">
               Practice estimate only, not an official result. Adults (18+) only.
             </p>
           </div>
@@ -433,89 +437,40 @@ export function App() {
           key={!authChecked ? "loading" : !user ? "login" : screen}
           className="sp-enter"
         >
-        {authChecked && !user && (
-          <Login onSuccess={(displayName) => setUser(displayName)} />
-        )}
+          {authChecked && !user && (
+            <Login onSuccess={(displayName) => setUser(displayName)} />
+          )}
 
-        {authChecked && user && screen === "consent" && (
-          <Consent displayName={user} onAccept={handleConsentAccepted} />
-        )}
+          {authChecked && user && screen === "consent" && (
+            <Consent displayName={user} onAccept={handleConsentAccepted} />
+          )}
 
-        {authChecked && user && screen === "lobby" && (
-          <Lobby
-            displayName={user}
-            onStartExam={() => {
-              window.location.hash = "";
-              setScreen("exam");
-            }}
-            onStartAttempt={handleStartAttempt}
-            onStartMock={handleStartMock}
-            onOpenDashboard={openDashboard}
-            onOpenHistory={openHistory}
-          />
-        )}
+          {authChecked && user && screen === "lobby" && (
+            <Lobby
+              displayName={user}
+              onStartExam={() => {
+                window.location.hash = "";
+                setScreen("exam");
+              }}
+              onStartAttempt={handleStartAttempt}
+              onStartMock={handleStartMock}
+              onOpenDashboard={openDashboard}
+              onOpenHistory={openHistory}
+            />
+          )}
 
-        {authChecked && user && screen === "mock" && activeMock && (
-          <MockExamRunner
-            key={activeMock.mock_id}
-            initialMock={activeMock}
-            onExitLobby={openLobby}
-            onOpenDashboard={openDashboard}
-          />
-        )}
+          {authChecked && user && screen === "mock" && activeMock && (
+            <MockExamRunner
+              key={activeMock.mock_id}
+              initialMock={activeMock}
+              onExitLobby={openLobby}
+              onOpenDashboard={openDashboard}
+            />
+          )}
 
-        {authChecked && user && screen === "mock" && !activeMock && (
-          <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
-            <p>{mockLoadError ?? "Loading saved mock exam..."}</p>
-            <button
-              type="button"
-              onClick={openLobby}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Back to lobby
-            </button>
-          </div>
-        )}
-
-        {authChecked && user && screen === "dashboard" && (
-          <Dashboard
-            onBackToLobby={openLobby}
-            onOpenMock={(id) => void handleOpenMockById(id)}
-          />
-        )}
-
-        {authChecked && user && screen === "lesen" && activeAttempt && (
-          <LesenPlayer
-            key={activeAttempt.attempt_id}
-            initialAttempt={activeAttempt}
-            onExitLobby={openLobby}
-          />
-        )}
-
-        {authChecked && user && screen === "hoeren" && activeAttempt && (
-          <HoerenPlayer
-            key={activeAttempt.attempt_id}
-            initialAttempt={activeAttempt}
-            onExitLobby={openLobby}
-          />
-        )}
-
-        {authChecked && user && screen === "schreiben" && activeAttempt && (
-          <SchreibenPlayer
-            key={activeAttempt.attempt_id}
-            initialAttempt={activeAttempt}
-            onExitLobby={openLobby}
-          />
-        )}
-
-        {authChecked &&
-          user &&
-          (screen === "lesen" ||
-            screen === "hoeren" ||
-            screen === "schreiben") &&
-          !activeAttempt && (
+          {authChecked && user && screen === "mock" && !activeMock && (
             <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
-              <p>{attemptLoadError ?? "Loading saved session..."}</p>
+              <p>{mockLoadError ?? "Loading saved mock exam..."}</p>
               <button
                 type="button"
                 onClick={openLobby}
@@ -526,42 +481,91 @@ export function App() {
             </div>
           )}
 
-        {authChecked && user && screen === "exam" && (
-          <ExamRoom
-            onExitLobby={openLobby}
-            onReportReady={handleExamReportReady}
-          />
-        )}
+          {authChecked && user && screen === "dashboard" && (
+            <Dashboard
+              onBackToLobby={openLobby}
+              onOpenMock={(id) => void handleOpenMockById(id)}
+            />
+          )}
 
-        {authChecked && user && screen === "history" && (
-          <History
-            onBackToLobby={openLobby}
-            onOpenReport={handleOpenStoredReport}
-          />
-        )}
+          {authChecked && user && screen === "lesen" && activeAttempt && (
+            <LesenPlayer
+              key={activeAttempt.attempt_id}
+              initialAttempt={activeAttempt}
+              onExitLobby={openLobby}
+            />
+          )}
 
-        {authChecked && user && screen === "report" && activeReport && (
-          <Report
-            report={activeReport.report}
-            turns={activeReport.turns}
-            startedAt={activeReport.startedAt}
-            onBackToLobby={openLobby}
-            onOpenHistory={openHistory}
-          />
-        )}
+          {authChecked && user && screen === "hoeren" && activeAttempt && (
+            <HoerenPlayer
+              key={activeAttempt.attempt_id}
+              initialAttempt={activeAttempt}
+              onExitLobby={openLobby}
+            />
+          )}
 
-        {authChecked && user && screen === "report" && !activeReport && (
-          <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
-            <p>{reportLoadError ?? "Loading saved feedback report..."}</p>
-            <button
-              type="button"
-              onClick={openLobby}
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Back to lobby
-            </button>
-          </div>
-        )}
+          {authChecked && user && screen === "schreiben" && activeAttempt && (
+            <SchreibenPlayer
+              key={activeAttempt.attempt_id}
+              initialAttempt={activeAttempt}
+              onExitLobby={openLobby}
+            />
+          )}
+
+          {authChecked &&
+            user &&
+            (screen === "lesen" ||
+              screen === "hoeren" ||
+              screen === "schreiben") &&
+            !activeAttempt && (
+              <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+                <p>{attemptLoadError ?? "Loading saved session..."}</p>
+                <button
+                  type="button"
+                  onClick={openLobby}
+                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                >
+                  Back to lobby
+                </button>
+              </div>
+            )}
+
+          {authChecked && user && screen === "exam" && (
+            <ExamRoom
+              onExitLobby={openLobby}
+              onReportReady={handleExamReportReady}
+            />
+          )}
+
+          {authChecked && user && screen === "history" && (
+            <History
+              onBackToLobby={openLobby}
+              onOpenReport={handleOpenStoredReport}
+            />
+          )}
+
+          {authChecked && user && screen === "report" && activeReport && (
+            <Report
+              report={activeReport.report}
+              turns={activeReport.turns}
+              startedAt={activeReport.startedAt}
+              onBackToLobby={openLobby}
+              onOpenHistory={openHistory}
+            />
+          )}
+
+          {authChecked && user && screen === "report" && !activeReport && (
+            <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+              <p>{reportLoadError ?? "Loading saved feedback report..."}</p>
+              <button
+                type="button"
+                onClick={openLobby}
+                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+              >
+                Back to lobby
+              </button>
+            </div>
+          )}
         </div>
       </section>
     </main>

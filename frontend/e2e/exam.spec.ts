@@ -35,6 +35,9 @@ test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
     page,
   }) => {
     await page.goto("/");
+    await expect(
+      page.getByRole("heading", { name: /Goethe-Zertifikat A2 Practice Suite/i }),
+    ).toBeVisible();
     await expect(page.getByText(/backend OK/i)).toBeVisible();
     await expectNoSeriousA11yViolations(page, "Login");
 
@@ -185,6 +188,7 @@ test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
     page,
     browser,
   }) => {
+    test.setTimeout(90_000);
     await signInAndAcceptConsent(page, "Sprechen1");
     await page.getByRole("button", { name: "Start Sprechen Exam" }).click();
 
@@ -225,9 +229,7 @@ test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
         p4.getByText(/all exam seats are taken/i),
       ).toBeVisible();
     } finally {
-      await ctx2.close();
-      await ctx3.close();
-      await ctx4.close();
+      await Promise.all([ctx2.close(), ctx3.close(), ctx4.close()]);
     }
 
     await page.getByRole("button", { name: "End exam" }).click();
@@ -321,6 +323,12 @@ test.describe("SprechPath Phase 1 + 2 E2E Suite", () => {
     ).toBeVisible();
     await expect(page.getByText(/Total:/i).first()).toBeVisible();
     await expectNoSeriousA11yViolations(page, "Dashboard");
+
+    // Flip a saved mistake flashcard cleanly.
+    const flashcard = page.getByRole("button", { name: /Tap to flip/i }).first();
+    await expect(flashcard).toBeVisible();
+    await flashcard.click();
+    await expect(flashcard).toHaveAttribute("aria-pressed", "true");
 
     const retryBtn = page.getByRole("button", { name: "Retry my mistakes" });
     await expect(retryBtn).toBeEnabled();

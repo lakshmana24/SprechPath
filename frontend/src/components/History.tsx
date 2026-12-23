@@ -70,11 +70,12 @@ export function History({ onBackToLobby, onOpenReport }: HistoryProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="history-heading" className="text-lg font-semibold text-slate-900">
-            Past Practice Sessions
+            Past Speaking Reports
           </h2>
           <p className="text-xs text-slate-600">
-            Transcripts and practice estimates saved on this server (no audio is
-            stored).
+            Sprechen transcripts and practice estimates saved on this server (no
+            audio stored). Written module scores &amp; mistakes live in{" "}
+            <strong>Progress</strong>.
           </p>
         </div>
         <button

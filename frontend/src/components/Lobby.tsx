@@ -81,12 +81,35 @@ function WrittenModuleCard({
     }
   }
 
+  const accentMap: Record<
+    "lesen" | "hoeren" | "schreiben",
+    { card: string; badge: string }
+  > = {
+    lesen: {
+      card: "border-slate-200 border-t-4 border-t-sky-500",
+      badge: "border-sky-200 bg-sky-50 text-sky-900",
+    },
+    hoeren: {
+      card: "border-slate-200 border-t-4 border-t-teal-500",
+      badge: "border-teal-200 bg-teal-50 text-teal-900",
+    },
+    schreiben: {
+      card: "border-slate-200 border-t-4 border-t-amber-500",
+      badge: "border-amber-200 bg-amber-50 text-amber-900",
+    },
+  };
+  const accent = accentMap[module];
+
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article
+      className={`sp-skill-card flex flex-col justify-between rounded-xl border bg-white p-5 shadow-sm ${accent.card}`}
+    >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-          <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+          <span
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${accent.badge}`}
+          >
             {badge}
           </span>
         </div>
@@ -119,7 +142,7 @@ function WrittenModuleCard({
                 disabled={!hasPlayable || starting}
                 className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
               >
-                <option value="">Random available set</option>
+                <option value="">Random full set</option>
                 {sets.map((s) => {
                   const playable = allowUnapproved || s.approved_items > 0;
                   return (
@@ -128,7 +151,8 @@ function WrittenModuleCard({
                       value={s.set_id}
                       disabled={!playable}
                     >
-                      {s.set_id} ({s.approved_items}/{s.expected_items} approved
+                      {s.set_id} ({s.approved_items}/{s.expected_items}{" "}
+                      {s.complete ? "ready" : "approved"}
                       {allowUnapproved ? ", dev" : ""})
                     </option>
                   );
@@ -143,11 +167,10 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "practice"}
                   onClick={() => setMode("practice")}
-                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${
-                    mode === "practice"
+                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "practice"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                  }`}
+                    }`}
                 >
                   Practice
                 </button>
@@ -155,11 +178,10 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "exam"}
                   onClick={() => setMode("exam")}
-                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${
-                    mode === "exam"
+                  className={`sp-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "exam"
                       ? "border-slate-900 bg-slate-900 text-white"
                       : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                  }`}
+                    }`}
                 >
                   Exam (30m)
                 </button>
@@ -268,9 +290,9 @@ export function Lobby({
 
   const totalCompleted = overview
     ? overview.completed_counts.lesen +
-      overview.completed_counts.hoeren +
-      overview.completed_counts.schreiben +
-      overview.completed_counts.sprechen
+    overview.completed_counts.hoeren +
+    overview.completed_counts.schreiben +
+    overview.completed_counts.sprechen
     : 0;
 
   return (
@@ -284,8 +306,9 @@ export function Lobby({
             Welcome back, {displayName}
           </h2>
           <p className="mt-1 text-sm text-slate-700">
-            Practise any of the four Goethe-Zertifikat A2 skills below. Every
-            score is a practice estimate, not an official result.
+            Take the <strong>Full A2 Mock Exam</strong> (all 4 skills, 100
+            points) or practise individual modules, review reports, and study
+            your Mistake Bank. Practice estimates only.
           </p>
         </div>
         <button
@@ -299,19 +322,20 @@ export function Lobby({
 
       {/* Full Mock + Progress + Mistake Bank Strip */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="sp-skill-card flex flex-col justify-between rounded-xl border border-indigo-200 border-t-4 border-t-indigo-600 bg-white p-4 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
                 Full A2 Mock Exam
               </h3>
-              <span className="rounded-full border border-sky-200 bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-900">
-                100 pts
+              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-900">
+                100 pts · Animated Stage
               </span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Combined Lesen + Hören + Schreiben + Sprechen with breaks, real
-              exam timers, and final practice pass check (60/100).
+              Complete Lesen + Hören + Schreiben + Sprechen (with animated
+              voice-matched Examiner &amp; Partner), breaks, timers, and final
+              pass check (60/100).
             </p>
             {mockError && (
               <p className="mt-2 rounded bg-rose-50 px-2 py-1 text-xs text-rose-800">
@@ -337,19 +361,19 @@ export function Lobby({
                   setStartingMock(false);
                 });
             }}
-            className="mt-3 min-h-[44px] w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="sp-choice-btn mt-3 min-h-[44px] w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
           >
             {startingMock ? "Starting mock..." : "Start Full Mock Exam"}
           </button>
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="sp-skill-card flex flex-col justify-between rounded-xl border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-4 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
-                Your Progress
+                Reports &amp; Progress
               </h3>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-800">
+              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
                 {totalCompleted} completed
               </span>
             </div>
@@ -358,7 +382,7 @@ export function Lobby({
                 Lesen:{" "}
                 <strong>
                   {overview?.latest_scaled_scores.lesen !== null &&
-                  overview?.latest_scaled_scores.lesen !== undefined
+                    overview?.latest_scaled_scores.lesen !== undefined
                     ? `${overview.latest_scaled_scores.lesen}/25`
                     : "—"}
                 </strong>
@@ -367,7 +391,7 @@ export function Lobby({
                 Hören:{" "}
                 <strong>
                   {overview?.latest_scaled_scores.hoeren !== null &&
-                  overview?.latest_scaled_scores.hoeren !== undefined
+                    overview?.latest_scaled_scores.hoeren !== undefined
                     ? `${overview.latest_scaled_scores.hoeren}/25`
                     : "—"}
                 </strong>
@@ -376,7 +400,7 @@ export function Lobby({
                 Schreiben:{" "}
                 <strong>
                   {overview?.latest_scaled_scores.schreiben !== null &&
-                  overview?.latest_scaled_scores.schreiben !== undefined
+                    overview?.latest_scaled_scores.schreiben !== undefined
                     ? `${overview.latest_scaled_scores.schreiben}/25`
                     : "—"}
                 </strong>
@@ -396,31 +420,30 @@ export function Lobby({
           </button>
         </div>
 
-        <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="sp-skill-card flex flex-col justify-between rounded-xl border border-amber-200 border-t-4 border-t-amber-500 bg-white p-4 shadow-sm">
           <div>
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-sm font-semibold text-slate-900">
-                Mistake Bank
+                Mistake Bank &amp; Learn
               </h3>
               <span
-                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
-                  (overview?.unreviewed_mistakes ?? 0) > 0
+                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${(overview?.unreviewed_mistakes ?? 0) > 0
                     ? "border-amber-200 bg-amber-50 text-amber-900"
                     : "border-emerald-200 bg-emerald-50 text-emerald-900"
-                }`}
+                  }`}
               >
                 {overview?.unreviewed_mistakes ?? 0} saved
               </span>
             </div>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Incorrect items and missed writing points are stored automatically
-              for interactive retry practice.
+              Incorrect items and missed writing points are logged automatically
+              as flip flashcards and retry drills.
             </p>
           </div>
           <button
             type="button"
             onClick={onOpenDashboard}
-            className="mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+            className="sp-choice-btn mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
           >
             Review &amp; Retry Mistakes
           </button>
@@ -465,21 +488,21 @@ export function Lobby({
           onStartAttempt={onStartAttempt}
         />
 
-        <article className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        <article className="sp-skill-card flex flex-col justify-between rounded-xl border border-slate-200 border-t-4 border-t-violet-500 bg-white p-5 shadow-sm">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-semibold text-slate-900">
                 Sprechen (Speaking · Partner + Examiner)
               </h3>
-              <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+              <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-900">
                 ~15m · Voice + Transcript
               </span>
             </div>
             <p className="mt-1.5 text-sm text-slate-600">
-              Paired speaking across Intro, Teil 1 (4 cards), Teil 2 (solo
+              Paired speaking across Intro, Teil 1 (flip cards), Teil 2 (solo
               topic), and Teil 3 (shared planning).
             </p>
-            <div className="mt-3 rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-900">
+            <div className="mt-3 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900">
               Chrome or Edge gives live grey speech preview; typed text fallback
               is always ready inside the room.
             </div>

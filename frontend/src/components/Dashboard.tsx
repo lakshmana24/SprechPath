@@ -14,14 +14,22 @@ interface DashboardProps {
 const SKILL_META: {
   key: "lesen" | "hoeren" | "schreiben" | "sprechen";
   label: string;
+  barClass: string;
+  cardBorder: string;
 }[] = [
-  { key: "lesen", label: "Lesen" },
-  { key: "hoeren", label: "Hören" },
-  { key: "schreiben", label: "Schreiben" },
-  { key: "sprechen", label: "Sprechen (Estimate)" },
+  { key: "lesen", label: "Lesen", barClass: "bg-sky-600", cardBorder: "border-t-4 border-t-sky-500" },
+  { key: "hoeren", label: "Hören", barClass: "bg-teal-600", cardBorder: "border-t-4 border-t-teal-500" },
+  { key: "schreiben", label: "Schreiben", barClass: "bg-amber-600", cardBorder: "border-t-4 border-t-amber-500" },
+  { key: "sprechen", label: "Sprechen (Estimate)", barClass: "bg-violet-600", cardBorder: "border-t-4 border-t-violet-500" },
 ];
 
-function ScoreMiniBars({ entries }: { entries: ProgressSkillEntry[] }) {
+function ScoreMiniBars({
+  entries,
+  barClass,
+}: {
+  entries: ProgressSkillEntry[];
+  barClass: string;
+}) {
   const recent = entries.slice(-6);
   if (recent.length === 0) {
     return (
@@ -43,7 +51,7 @@ function ScoreMiniBars({ entries }: { entries: ProgressSkillEntry[] }) {
             className="flex flex-1 flex-col items-center justify-end gap-1"
           >
             <div
-              className="w-full rounded-t bg-slate-800"
+              className={`w-full rounded-t ${barClass}`}
               style={{ height: `${pct}%` }}
             />
             <span className="text-[10px] font-medium text-slate-600">
@@ -69,6 +77,7 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
     useState<MistakeRetrySubmitResult | null>(null);
   const [retryLoading, setRetryLoading] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
+  const [flippedMistakeId, setFlippedMistakeId] = useState<number | null>(null);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -235,7 +244,7 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
               return (
                 <div
                   key={skill.key}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                  className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${skill.cardBorder}`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-semibold text-slate-900">
@@ -250,7 +259,7 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
                       ? `${latest.scaled_score} / 25`
                       : "— / 25"}
                   </p>
-                  <ScoreMiniBars entries={list} />
+                  <ScoreMiniBars entries={list} barClass={skill.barClass} />
                 </div>
               );
             })}
@@ -463,21 +472,64 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
             )}
 
             {data.mistakes.items.length > 0 && !retryOpen && (
-              <ul className="mt-3 space-y-2">
-                {data.mistakes.items.slice(0, 6).map((mk) => (
-                  <li
-                    key={mk.id}
-                    className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
-                  >
-                    <span className="font-semibold uppercase text-slate-900">
-                      {mk.module}
-                    </span>{" "}
-                    · {mk.item_id} — Your answer:{" "}
-                    <strong>{mk.user_answer || "(empty)"}</strong> · Expected:{" "}
-                    <strong>{mk.correct_answer}</strong>
-                  </li>
-                ))}
-              </ul>
+              <div className="mt-3 space-y-2">
+                <p className="text-xs text-slate-500">
+                  Click any mistake flashcard to flip and study the correction,
+                  or start the retry quiz above.
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {data.mistakes.items.slice(0, 6).map((mk) => {
+                    const flipped = flippedMistakeId === mk.id;
+                    return (
+                      <button
+                        key={mk.id}
+                        type="button"
+                        aria-pressed={flipped}
+                        onClick={() =>
+                          setFlippedMistakeId((prev) =>
+                            prev === mk.id ? null : mk.id,
+                          )
+                        }
+                        className="sp-flip-perspective block w-full rounded-xl text-left focus-visible:ring-2 focus-visible:ring-sky-500"
+                      >
+                        <div
+                          className={`sp-flip-inner min-h-[82px] rounded-xl ${
+                            flipped ? "is-flipped" : ""
+                          }`}
+                        >
+                          <div className="sp-flip-face rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-slate-800">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-semibold uppercase text-slate-900">
+                                {mk.module} · {mk.item_id}
+                              </span>
+                              <span className="text-[11px] font-medium text-amber-800">
+                                Tap to flip
+                              </span>
+                            </div>
+                            <p className="mt-1">
+                              Your answer:{" "}
+                              <strong className="text-rose-700">
+                                {mk.user_answer || "(empty)"}
+                              </strong>
+                            </p>
+                          </div>
+
+                          <div className="sp-flip-face sp-flip-back flex flex-col justify-center rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950">
+                            <p className="font-semibold">
+                              Expected: {mk.correct_answer}
+                            </p>
+                            {mk.rationale && (
+                              <p className="mt-0.5 line-clamp-2 text-[11px]">
+                                {mk.rationale}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             )}
           </div>
         </>

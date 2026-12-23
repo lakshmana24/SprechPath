@@ -167,43 +167,78 @@ export function Cards({ part, card, talkShare }: CardsProps) {
 
   if (part === "TEIL3" && card && "user_schedule" in card) {
     const t3 = card as Teil3Card;
+    const flipped = flippedCardKey === `t3-${t3.title}`;
     return (
       <div className="sp-enter rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-          Teil 3 — {t3.title}
-        </h3>
-        <p className="mt-2 text-sm text-slate-800">{t3.situation}</p>
-        <div className="mt-4 overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                <th className="py-2 pr-3">Time</th>
-                <th className="py-2 pr-3">Your schedule</th>
-                <th className="py-2">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {t3.user_schedule.map((slot) => (
-                <tr key={slot.time} className="border-b border-slate-100">
-                  <td className="py-2 pr-3 font-medium text-slate-900">
-                    {slot.time}
-                  </td>
-                  <td className="py-2 pr-3 text-slate-700">{slot.activity}</td>
-                  <td className="py-2">
-                    <span
-                      className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${
-                        slot.free
-                          ? "border-emerald-300 bg-emerald-50 text-emerald-800"
-                          : "border-slate-300 bg-slate-100 text-slate-700"
-                      }`}
-                    >
-                      {slot.free ? "Free" : "Busy"}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
+            Teil 3 — {t3.title}
+          </h3>
+          <button
+            type="button"
+            aria-pressed={flipped}
+            onClick={() => toggleFlip(`t3-${t3.title}`)}
+            className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+          >
+            {flipped ? "Show schedule" : "Flip for planning phrases"}
+          </button>
+        </div>
+
+        <div className="sp-flip-perspective mt-2">
+          <div className={`sp-flip-inner ${flipped ? "is-flipped" : ""}`}>
+            <div className="sp-flip-face">
+              <p className="text-sm text-slate-800">{t3.situation}</p>
+              <div className="mt-4 overflow-x-auto">
+                <table className="w-full border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
+                      <th className="py-2 pr-3">Time</th>
+                      <th className="py-2 pr-3">Your schedule</th>
+                      <th className="py-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {t3.user_schedule.map((slot) => (
+                      <tr key={slot.time} className="border-b border-slate-100">
+                        <td className="py-2 pr-3 font-medium text-slate-900">
+                          {slot.time}
+                        </td>
+                        <td className="py-2 pr-3 text-slate-700">
+                          {slot.activity}
+                        </td>
+                        <td className="py-2">
+                          <span
+                            className={`inline-block rounded-full border px-2 py-0.5 text-xs font-medium ${
+                              slot.free
+                                ? "border-emerald-300 bg-emerald-50 text-emerald-800"
+                                : "border-slate-300 bg-slate-100 text-slate-700"
+                            }`}
+                          >
+                            {slot.free ? "Free" : "Busy"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="sp-flip-face sp-flip-back rounded-lg border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
+              <p className="font-semibold">A2 Planning Starters (du / Sie)</p>
+              <ul className="mt-2 list-disc space-y-1 pl-4">
+                <li>
+                  <em>Hast du am Freitag um ... Uhr Zeit?</em>
+                </li>
+                <li>
+                  <em>Das geht leider nicht, da habe ich ...</em>
+                </li>
+                <li>
+                  <em>Ja, das passt mir gut! Wollen wir zusammen ...?</em>
+                </li>
+              </ul>
+            </div>
+          </div>
         </div>
       </div>
     );

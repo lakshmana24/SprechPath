@@ -2,7 +2,9 @@
 
 :root {
   color-scheme: light dark;
-  --sp-bg: #f8fafc;
+  --sp-bg: #f1f5f9;
+  --sp-bg-glow: radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.14), transparent 42%),
+    radial-gradient(circle at 88% 10%, rgba(139, 92, 246, 0.12), transparent 40%);
   --sp-surface: #ffffff;
   --sp-surface-muted: #f1f5f9;
   --sp-surface-subtle: #f8fafc;
@@ -21,7 +23,9 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --sp-bg: #0b1120;
+    --sp-bg: #090f1d;
+    --sp-bg-glow: radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.16), transparent 42%),
+      radial-gradient(circle at 88% 10%, rgba(139, 92, 246, 0.14), transparent 40%);
     --sp-surface: #111827;
     --sp-surface-muted: #1e293b;
     --sp-surface-subtle: #162032;
@@ -159,11 +163,47 @@
   .text-rose-700 {
     color: #fecdd3;
   }
+  .bg-teal-50,
+  .bg-teal-50\/70 {
+    background-color: #082f2e;
+  }
+  .border-teal-200,
+  .border-teal-300 {
+    border-color: #134e4a;
+  }
+  .text-teal-900,
+  .text-teal-800 {
+    color: #99f6e4;
+  }
+  .bg-violet-50,
+  .bg-violet-50\/70 {
+    background-color: #21163d;
+  }
+  .border-violet-200,
+  .border-violet-300 {
+    border-color: #4c1d95;
+  }
+  .text-violet-900,
+  .text-violet-800 {
+    color: #ddd6fe;
+  }
+  .bg-indigo-50 {
+    background-color: #1b2247;
+  }
+  .border-indigo-200,
+  .border-indigo-300 {
+    border-color: #3730a3;
+  }
+  .text-indigo-900 {
+    color: #c7d2fe;
+  }
 }
 
 html,
 body {
   background-color: var(--sp-bg);
+  background-image: var(--sp-bg-glow);
+  background-attachment: fixed;
   color: var(--sp-text);
   overflow-x: hidden;
 }
@@ -233,11 +273,20 @@ textarea:focus-visible {
 }
 
 .sp-choice-btn {
-  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease;
+  transition: transform 120ms ease, background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
 }
 
 .sp-choice-btn:active {
   transform: scale(0.985);
+}
+
+.sp-skill-card {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.sp-skill-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.14);
 }
 
 .sp-timer-urgent {
@@ -257,15 +306,15 @@ textarea:focus-visible {
   animation: sp-wave-dance 0.9s ease-in-out infinite;
 }
 
-/* 3D card flip for Sprechen Teil 1 / Teil 2 cards */
+/* 3D card flip for Sprechen cards and Mistake Bank flashcards */
 .sp-flip-perspective {
-  perspective: 900px;
+  perspective: 1000px;
 }
 
 .sp-flip-inner {
   position: relative;
   transform-style: preserve-3d;
-  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sp-flip-inner.is-flipped {
@@ -274,6 +323,7 @@ textarea:focus-visible {
 
 .sp-flip-face {
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
 }
 
 .sp-flip-back {
@@ -291,13 +341,15 @@ textarea:focus-visible {
   }
 
   .sp-choice-btn,
+  .sp-skill-card,
   .sp-wave-bar,
   .sp-flip-inner,
   .sp-progress-fill {
     transition: none !important;
   }
 
-  .sp-choice-btn:active {
+  .sp-choice-btn:active,
+  .sp-skill-card:hover {
     transform: none !important;
   }
 }
