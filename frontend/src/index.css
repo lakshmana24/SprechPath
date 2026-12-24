@@ -82,19 +82,7 @@ button[aria-pressed="true"].bg-slate-900:hover {
   background-color: var(--rz-surface-muted);
   color: var(--rz-ink);
 }
-[data-theme="dark"] .text-slate-900,
-.text-slate-800 {
-  color: var(--rz-ink);
-}
-.text-slate-700 {
-  color: var(--rz-text-secondary);
-}
-.text-slate-600,
-.text-slate-500 {
-  color: var(--rz-text-muted);
-}
-
-button.bg-slate-900,
+[data-theme="dark"] button.bg-slate-900,
 [data-theme="dark"] button[aria-pressed="true"].bg-slate-900,
 [data-theme="dark"] [role="radio"][aria-checked="true"].bg-slate-900,
 [data-theme="dark"] [role="tab"][aria-selected="true"].bg-slate-900 {

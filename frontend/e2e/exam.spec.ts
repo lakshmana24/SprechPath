@@ -462,7 +462,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(page.getByRole("heading", { name: "Unified History" })).toBeVisible();
   });
 
-  test("M23 design system route loads self-hosted fonts and passes Axe in light and dark themes", async ({
+  test("M23 design system route uses system-font wordmark, zero external requests, and passes Axe in light and dark themes", async ({
     page,
   }) => {
     const externalRequests: string[] = [];
@@ -592,5 +592,58 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await page.getByRole("button", { name: "View History" }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expect(page.getByText(/Simulation · restaurant_order/i).first()).toBeVisible();
+  });
+
+  test("M27 mobile nav drawer, dark mode shell Axe, hash redirects, and reduced motion", async ({
+    page,
+  }) => {
+    await signInAndAcceptConsent(page, "HygieneUser");
+
+    // Legacy item hash redirects
+    await page.goto("/#mock=missing-mock-id");
+    await expect(page).toHaveURL(/\/mock\/missing-mock-id$/);
+    await page.goto("/#lesen=missing-lesen-id");
+    await expect(page).toHaveURL(/\/lesen\/missing-lesen-id$/);
+    await page.goto("/");
+
+    // Dark mode toggle on main app shell + Axe checks across core pages
+    await page.getByRole("button", { name: /Switch to dark mode/i }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectNoSeriousA11yViolations(page, "Home (Dark)");
+
+    const nav = page.getByRole("navigation", { name: "Primary navigation" });
+    await nav.getByRole("link", { name: "Simulations" }).click();
+    await expect(page).toHaveURL(/\/simulations$/);
+    await expectNoSeriousA11yViolations(page, "Simulations (Dark)");
+
+    await nav.getByRole("link", { name: "History" }).click();
+    await expect(page).toHaveURL(/\/history$/);
+    await expectNoSeriousA11yViolations(page, "History (Dark)");
+
+    // Mobile 375px bottom bar + More drawer navigation
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto("/");
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth,
+    );
+    expect(overflow).toBe(false);
+
+    const mobileNav = page.getByRole("navigation", { name: "Mobile navigation" });
+    await expect(mobileNav).toBeVisible();
+    await mobileNav.getByRole("button", { name: "More" }).click();
+    await expect(page.getByRole("heading", { name: "Navigation" })).toBeVisible();
+    await page.getByRole("dialog").getByRole("link", { name: /About/i }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.getByText(/Privacy summary/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "About (Mobile Dark)");
+
+    // Reduced motion disables entrance animations
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/simulations");
+    const animName = await page.evaluate(() => {
+      const el = document.querySelector(".rz-enter");
+      return el ? getComputedStyle(el).animationName : "none";
+    });
+    expect(animName).toBe("none");
   });
 });
