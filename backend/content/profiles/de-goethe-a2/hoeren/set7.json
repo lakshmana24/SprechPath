@@ -1,0 +1,625 @@
+{
+  "module": "hoeren",
+  "set_id": "set7",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set7_t1_1",
+          "set_id": "set7",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht die Stadtverwaltung. Der nächste Bus zur Hauptstraße fährt um 15:30 Uhr. Bitte kommen Sie rechtzeitig."
+            }
+          ],
+          "prompt": "Wann fährt der nächste Bus zur Hauptstraße?",
+          "options": {
+            "a": "14:30",
+            "b": "15:30",
+            "c": "16:30"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass der Bus um 15:30 Uhr fährt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t1_2",
+          "set_id": "set7",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist die Tierarztpraxis. Ihr Termin für die Impfung ist am Freitag, den 5. Mai, um 10 Uhr. Bitte kommen Sie pünktlich."
+            }
+          ],
+          "prompt": "An welchem Tag ist der Impftermin?",
+          "options": {
+            "a": "Montag",
+            "b": "Freitag",
+            "c": "Mittwoch"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text nennt den Freitag, den 5. Mai als Termin.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t1_3",
+          "set_id": "set7",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Morgen, das ist die Bibliothek. Die Rückgabe von Büchern ist bis zum 20. April möglich. Danach fallen Mahngebühren an."
+            }
+          ],
+          "prompt": "Bis wann können Bücher zurückgegeben werden?",
+          "options": {
+            "a": "10. April",
+            "b": "20. April",
+            "c": "30. April"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass die Rückgabe bis zum 20. April möglich ist.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t1_4",
+          "set_id": "set7",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist das Fitnessstudio. Der Yoga‑Kurs findet jeden Mittwoch um 18 Uhr statt. Die Teilnahme ist kostenlos."
+            }
+          ],
+          "prompt": "Wie oft findet der Yoga‑Kurs statt?",
+          "options": {
+            "a": "täglich",
+            "b": "wöchentlich",
+            "c": "monatlich"
+          },
+          "answer_key": "b",
+          "rationale": "Der Kurs wird jeden Mittwoch angeboten, also wöchentlich.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t1_5",
+          "set_id": "set7",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Abend, Sie haben eine Nachricht von Ihrem Nachbarn. Der Müll wird morgen früh um 7 Uhr abgeholt. Bitte stellen Sie die Tüten raus."
+            }
+          ],
+          "prompt": "Wann wird der Müll abgeholt?",
+          "options": {
+            "a": "um 6 Uhr",
+            "b": "um 7 Uhr",
+            "c": "um 8 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text heißt es, dass die Abholung um 7 Uhr erfolgt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Fahrradtour zum See",
+      "script": [
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Hallo Lena, hast du am Samstag Zeit?"
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Ja, ich habe frei. Was hast du geplant?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Ich möchte mit dem Fahrrad zum See fahren."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Das klingt gut. Wann sollen wir uns treffen?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Lass uns um zehn Uhr am Bahnhof treffen."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Okay, ich bringe eine Decke und ein paar Snacks mit."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Super, ich kaufe noch Obst und Getränke."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Wir sollten das Wetter prüfen."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Ich höre gerade im Radio, es soll sonnig sein."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Perfekt, wir können Fotos vom Sonnenuntergang machen."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Nach dem Picknick gehen wir vielleicht ins Kino."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Ja, das wäre ein schöner Abschluss."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🚲",
+          "label": "Sie fahren mit dem Fahrrad zum See"
+        },
+        "b": {
+          "icon": "🛒",
+          "label": "Sie kaufen Snacks im Supermarkt"
+        },
+        "c": {
+          "icon": "🕙",
+          "label": "Sie treffen sich um 10 Uhr"
+        },
+        "d": {
+          "icon": "🎒",
+          "label": "Sie nehmen ein Picknick mit"
+        },
+        "e": {
+          "icon": "📸",
+          "label": "Sie wollen Fotos vom Sonnenuntergang machen"
+        },
+        "f": {
+          "icon": "📻",
+          "label": "Sie prüfen das Wetter im Radio"
+        },
+        "g": {
+          "icon": "🧣",
+          "label": "Sie bringen eine Decke mit"
+        },
+        "h": {
+          "icon": "🎬",
+          "label": "Sie planen, danach ins Kino zu gehen"
+        },
+        "i": {
+          "icon": "📞",
+          "label": "Sie rufen ihre Freunde an"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set7_t2_1",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Um wie viel Uhr treffen sich Tom und Lena?",
+          "answer_key": "c",
+          "rationale": "Im Dialog sagt Tom, sie treffen sich um zehn Uhr am Bahnhof.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t2_2",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Was nehmen sie für das Picknick mit?",
+          "answer_key": "d",
+          "rationale": "Lena erwähnt, dass sie eine Decke und Snacks mitbringt, das ist das Picknick.",
+          "status": "needs_fix",
+          "solver_answer": "d",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t2_3",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Wohin fahren sie am Wochenende?",
+          "answer_key": "a",
+          "rationale": "Tom sagt, er möchte mit dem Fahrrad zum See fahren.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t2_4",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Wie prüfen sie das Wetter?",
+          "answer_key": "f",
+          "rationale": "Tom hört im Radio, dass es sonnig sein soll.",
+          "status": "needs_fix",
+          "solver_answer": "f",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t2_5",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Was wollen sie am Abend machen?",
+          "answer_key": "h",
+          "rationale": "Tom schlägt vor, nach dem Picknick ins Kino zu gehen.",
+          "status": "needs_fix",
+          "solver_answer": "h",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set7_t3_1",
+          "set_id": "set7",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Markus",
+              "gender": "male",
+              "text": "Entschuldigung, der Zug nach Köln ist ausgefallen."
+            },
+            {
+              "speaker": "Lea",
+              "gender": "female",
+              "text": "Oh nein, wie kommen wir jetzt nach Berlin?"
+            }
+          ],
+          "prompt": "Was soll die Frau jetzt tun?",
+          "options": {
+            "a": {
+              "icon": "🚆",
+              "label": "Sie nimmt den nächsten Zug nach Berlin."
+            },
+            "b": {
+              "icon": "🚌",
+              "label": "Sie wartet auf den nächsten Bus."
+            },
+            "c": {
+              "icon": "🚗",
+              "label": "Sie fährt mit dem Auto."
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Der schnellste Weg ist, den nächsten Zug nach Berlin zu nehmen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Markus, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t3_2",
+          "set_id": "set7",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Sofia",
+              "gender": "female",
+              "text": "Ich habe noch Reis und Gemüse zu Hause."
+            },
+            {
+              "speaker": "Jonas",
+              "gender": "male",
+              "text": "Möchtest du ein schnelles Pfannengericht machen?"
+            }
+          ],
+          "prompt": "Was planen sie zu kochen?",
+          "options": {
+            "a": {
+              "icon": "🍝",
+              "label": "Spaghetti mit Tomatensauce."
+            },
+            "b": {
+              "icon": "🍚",
+              "label": "Gemüsereis aus der Pfanne."
+            },
+            "c": {
+              "icon": "🍕",
+              "label": "Pizza aus dem Ofen."
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sie haben Reis und Gemüse, das passt zu einem Pfannengericht.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Markus, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t3_3",
+          "set_id": "set7",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Lars",
+              "gender": "male",
+              "text": "Entschuldigung, wo ist die Apotheke?"
+            },
+            {
+              "speaker": "Mia",
+              "gender": "female",
+              "text": "Gehen Sie geradeaus, dann links an der Bank."
+            }
+          ],
+          "prompt": "Wohin muss die Person gehen?",
+          "options": {
+            "a": {
+              "icon": "➡️",
+              "label": "Rechts und dann geradeaus."
+            },
+            "b": {
+              "icon": "⬅️",
+              "label": "Geradeaus und dann links."
+            },
+            "c": {
+              "icon": "↩️",
+              "label": "Zurück und rechts."
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Die Anweisung lautet geradeaus und dann links.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Markus, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t3_4",
+          "set_id": "set7",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Lass uns am Samstag in den Wald wandern."
+            },
+            {
+              "speaker": "Tom",
+              "gender": "male",
+              "text": "Gute Idee, wir brauchen feste Schuhe."
+            }
+          ],
+          "prompt": "Was soll man mitnehmen?",
+          "options": {
+            "a": {
+              "icon": "🏊",
+              "label": "Badeanzug und Handtuch."
+            },
+            "b": {
+              "icon": "🥾",
+              "label": "Feste Schuhe und Wasser."
+            },
+            "c": {
+              "icon": "⛸️",
+              "label": "Schlittschuhe."
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Für eine Wanderung sind feste Schuhe und Wasser wichtig.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Markus, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t3_5",
+          "set_id": "set7",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Felix",
+              "gender": "male",
+              "text": "Der Rockkonzert ist ausverkauft."
+            },
+            {
+              "speaker": "Laura",
+              "gender": "female",
+              "text": "Dann kaufen wir Karten für das Jazzfestival."
+            }
+          ],
+          "prompt": "Was entscheiden sie?",
+          "options": {
+            "a": {
+              "icon": "🎬",
+              "label": "Sie gehen ins Kino."
+            },
+            "b": {
+              "icon": "🎷",
+              "label": "Sie kaufen Jazzkarten."
+            },
+            "c": {
+              "icon": "🏠",
+              "label": "Sie bleiben zu Hause."
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sie wählen das Jazzfestival, weil das Rockkonzert ausverkauft ist.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Markus, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Neuer Gemeinschaftsgarten im Viertel",
+      "script": [
+        {
+          "speaker": "Moderatorin",
+          "gender": "female",
+          "text": "Willkommen zum Radio-Interview. Heute sprechen wir mit Tom über den neuen Gemeinschaftsgarten."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Hallo, ich bin Tom. Der Garten hat im April eröffnet und wir pflanzen Gemüse."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set7_t4_1",
+          "set_id": "set7",
+          "teil": 4,
+          "statement": "Der Gemeinschaftsgarten liegt hinter der Grundschule.",
+          "answer_key": "richtig",
+          "rationale": "Im Interview sagt Tom, dass der Garten hinter der Grundschule ist.",
+          "status": "needs_fix",
+          "solver_answer": "wahr",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Solver mismatch: key='richtig', solver='wahr'",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t4_2",
+          "set_id": "set7",
+          "teil": 4,
+          "statement": "Der Garten wurde im Mai eröffnet.",
+          "answer_key": "falsch",
+          "rationale": "Tom nennt den April als Eröffnungsmonat, nicht den Mai.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t4_3",
+          "set_id": "set7",
+          "teil": 4,
+          "statement": "Freiwillige treffen sich jeden Dienstag im Garten.",
+          "answer_key": "richtig",
+          "rationale": "Tom erklärt, dass die Freiwilligen sich jeden Dienstag treffen.",
+          "status": "needs_fix",
+          "solver_answer": "wahr",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Solver mismatch: key='richtig', solver='wahr'",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t4_4",
+          "set_id": "set7",
+          "teil": 4,
+          "statement": "Im Garten werden nur Blumen, keine Gemüse angebaut.",
+          "answer_key": "falsch",
+          "rationale": "Tom sagt, dass sie Gemüse wie Tomaten und Karotten pflanzen.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set7_t4_5",
+          "set_id": "set7",
+          "teil": 4,
+          "statement": "Jeder kann kostenlos mitarbeiten, es gibt keine Mitgliedsgebühr.",
+          "answer_key": "richtig",
+          "rationale": "Der Garten ist offen für alle und es wird keine Gebühr verlangt.",
+          "status": "needs_fix",
+          "solver_answer": "wahr",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Solver mismatch: key='richtig', solver='wahr'",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    }
+  ]
+}

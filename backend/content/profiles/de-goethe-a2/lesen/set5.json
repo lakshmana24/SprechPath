@@ -1,0 +1,425 @@
+{
+  "module": "lesen",
+  "set_id": "set5",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Neuer Wochenmarkt im Stadtzentrum",
+      "text_type": "newspaper",
+      "body": "Der kleine Wochenmarkt im Stadtzentrum startet am nächsten Montag. Jeden Mittwoch verkaufen die Händler frisches Obst, Gemüse und selbstgemachte Marmelade. Maria Schmidt aus der Nachbarschaft eröffnet einen Stand mit hausgemachten Kuchen. Auch ein junger Bäcker, Lukas Weber, bietet Bio-Brot an. Die Besucher können kostenlos kosten und Fragen zu den Produkten stellen. Der Markt bleibt von zehn bis vier Uhr geöffnet. Es gibt keine Eintrittsgebühr, aber die Kunden sollen die Stände sauber halten. Die Organisatoren hoffen, dass viele Familien kommen und die lokale Wirtschaft unterstützen. Wer früh kommt, findet die besten Angebote. Am Samstag gibt es ein kleines Konzert neben dem Markt. Kinder können dort malen und spielen. Die Stadtverwaltung lädt alle ein, den Tag zu genießen.",
+      "items": [
+        {
+          "id": "lesen_set5_t1_1",
+          "set_id": "set5",
+          "teil": 1,
+          "prompt": "An welchem Tag beginnt der neue Wochenmarkt?",
+          "options": {
+            "a": "Montag",
+            "b": "Mittwoch",
+            "c": "Samstag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: \"Der kleine Wochenmarkt ... startet am nächsten Montag.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t1_2",
+          "set_id": "set5",
+          "teil": 1,
+          "prompt": "Was verkauft Maria Schmidt?",
+          "options": {
+            "a": "Brot",
+            "b": "Kuchen",
+            "c": "Marmelade"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"Maria Schmidt ... eröffnet einen Stand mit hausgemachten Kuchen.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t1_3",
+          "set_id": "set5",
+          "teil": 1,
+          "prompt": "Wie lange ist der Markt geöffnet?",
+          "options": {
+            "a": "von acht bis zwölf",
+            "b": "von zehn bis vier",
+            "c": "von neun bis fünf"
+          },
+          "answer_key": "b",
+          "rationale": "Der Satz lautet: \"Der Markt bleibt von zehn bis vier Uhr geöffnet.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t1_4",
+          "set_id": "set5",
+          "teil": 1,
+          "prompt": "Was gibt es am Samstag neben dem Markt?",
+          "options": {
+            "a": "ein Konzert",
+            "b": "ein Film",
+            "c": "ein Sportturnier"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht: \"Am Samstag gibt es ein kleines Konzert neben dem Markt.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t1_5",
+          "set_id": "set5",
+          "teil": 1,
+          "prompt": "Wer soll die Stände sauber halten?",
+          "options": {
+            "a": "die Organisatoren",
+            "b": "die Kunden",
+            "c": "die Stadtverwaltung"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt: \"die Kunden sollen die Stände sauber halten.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Sommerleseabend im Gemeindehaus",
+      "text_type": "notice",
+      "body": "Liebe Nachbarschaft, am Samstag, den 15. Juli, findet im Gemeindehaus ein Sommerleseabend statt. Der Abend beginnt um 18:00 Uhr und endet gegen 20:30 Uhr. Alle Familien sind herzlich eingeladen. Es gibt kurze Vorlesungen von Kindern, ein paar Gedichte und ein kleines Spiel. Bitte bringt eine Decke und ein Getränk mit, wenn ihr im Garten sitzen möchtet. Für Fragen ruft bitte Frau Keller unter 01234 56789 an. Wir freuen uns auf einen gemütlichen Abend mit euch! Parkplätze stehen vor dem Haus zur Verfügung. Wer ein Buch mitbringen möchte, kann es in der Leseecke ausleihen. Kinder dürfen bis 12 Jahre mitkommen.",
+      "items": [
+        {
+          "id": "lesen_set5_t2_1",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "An welchem Datum findet der Sommerleseabend statt?",
+          "options": {
+            "a": "15. Juli",
+            "b": "20. Juli",
+            "c": "1. August"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text nennt den 15. Juli als Datum.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t2_2",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Wo wird die Veranstaltung abgehalten?",
+          "options": {
+            "a": "im Stadtpark",
+            "b": "im Gemeindehaus",
+            "c": "im Schwimmbad"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass das Ereignis im Gemeindehaus stattfindet.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t2_3",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Was sollen die Teilnehmenden mitbringen?",
+          "options": {
+            "a": "ein Buch",
+            "b": "eine Decke und ein Getränk",
+            "c": "einen Grill"
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis fordert Decke und Getränk.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t2_4",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Wen können Sie bei Fragen anrufen?",
+          "options": {
+            "a": "Herrn Müller",
+            "b": "Frau Keller",
+            "c": "die Bibliothek"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text wird Frau Keller als Ansprechpartnerin genannt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t2_5",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Welche zusätzliche Möglichkeit wird erwähnt?",
+          "options": {
+            "a": "kostenfreie Parkplätze",
+            "b": "kostenloses Essen",
+            "c": "ein Konzert"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt, dass Parkplätze zur Verfügung stehen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Ausflug zum See – Email",
+      "text_type": "email",
+      "body": "Hallo Lukas,\nich hoffe, dir geht es gut. Ich möchte am Samstag zum See fahren und dachte, wir könnten zusammen ein Picknick machen. Wir treffen uns um zehn Uhr bei mir, dann fahren wir gemeinsam. Ich bringe die Decken und ein paar Sandwiches mit. Könntest du bitte die Getränke und die Früchte besorgen? Das Wetter soll sonnig sein, deshalb ist es eine gute Idee, Schwimmwesten mitzunehmen. Wir können ein kleines Boot mieten, das kostet fünf Euro pro Person. Wenn du noch etwas brauchst, sag mir bitte Bescheid. Ich freue mich auf den Tag!\nWir können nach dem Schwimmen noch ein Eis essen. Ich habe einen guten Platz am Ufer gefunden.\nLiebe Grüße,\nAnna",
+      "items": [
+        {
+          "id": "lesen_set5_t3_1",
+          "set_id": "set5",
+          "teil": 3,
+          "prompt": "An welchem Tag wollen Anna und Lukas zum See fahren?",
+          "options": {
+            "a": "Freitag",
+            "b": "Samstag",
+            "c": "Sonntag"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: „am Samstag zum See fahren“.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t3_2",
+          "set_id": "set5",
+          "teil": 3,
+          "prompt": "Wer bringt die Decken und die Sandwiches?",
+          "options": {
+            "a": "Lukas",
+            "b": "Anna",
+            "c": "Beide"
+          },
+          "answer_key": "b",
+          "rationale": "Anna schreibt: „Ich bringe die Decken und ein paar Sandwiches mit.“",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t3_3",
+          "set_id": "set5",
+          "teil": 3,
+          "prompt": "Was soll Lukas besorgen?",
+          "options": {
+            "a": "Getränke und Früchte",
+            "b": "Schwimmwesten",
+            "c": "Eis"
+          },
+          "answer_key": "a",
+          "rationale": "Anna fragt: „Könntest du bitte die Getränke und die Früchte besorgen?“",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t3_4",
+          "set_id": "set5",
+          "teil": 3,
+          "prompt": "Warum sollen sie Schwimmwesten mitnehmen?",
+          "options": {
+            "a": "Weil das Wasser kalt ist",
+            "b": "Weil das Wetter sonnig ist",
+            "c": "Weil das Boot gemietet wird"
+          },
+          "answer_key": "c",
+          "rationale": "Der Satz erklärt: „deshalb ist es eine gute Idee, Schwimmwesten mitzunehmen.“ – Grund ist das gemietete Boot.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Solver mismatch: key='c', solver='b'",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t3_5",
+          "set_id": "set5",
+          "teil": 3,
+          "prompt": "Wie viel kostet das Boot pro Person?",
+          "options": {
+            "a": "drei Euro",
+            "b": "fünf Euro",
+            "c": "zehn Euro"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: „das kostet fünf Euro pro Person.“",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Anzeigen für Alltagsbedarf",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Gebrauchte Gitarre zu verkaufen",
+          "body": "Ich verkaufe meine rote Gitarre. Sie ist gut erhalten und kostet 80 Euro."
+        },
+        {
+          "label": "b",
+          "title": "Nachhilfe in Mathe gesucht",
+          "body": "Ich biete Nachhilfe für Grundschüler an. Termine nachmittags, Preis 15 Euro pro Stunde."
+        },
+        {
+          "label": "c",
+          "title": "Fahrrad zu verschenken",
+          "body": "Ich verschenke ein mountainbike. Es hat 21 Gänge und ist noch neuwertig."
+        },
+        {
+          "label": "d",
+          "title": "Hundespaziergang am Abend",
+          "body": "Ich biete Hundespaziergänge von 18 bis 20 Uhr an. Preis 5 Euro pro Runde."
+        },
+        {
+          "label": "e",
+          "title": "WG‑Zimmer frei in zentraler Lage",
+          "body": "Ein Zimmer in einer 3‑Personen‑WG ist frei. Miete 350 Euro, Küche und Bad gemeinsam."
+        },
+        {
+          "label": "f",
+          "title": "Babysitting am Wochenende",
+          "body": "Ich biete Babysitting samstags und sonntags von 9 bis 14 Uhr. Erfahrung mit Kleinkindern."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set5_t4_1",
+          "set_id": "set5",
+          "teil": 4,
+          "person_name": "Anna",
+          "situation": "Anna möchte Gitarre lernen und sucht ein günstiges Instrument.",
+          "answer_key": "a",
+          "rationale": "Anzeige a bietet eine gebrauchte Gitarre zum Verkauf, genau das, was Anna sucht.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t4_2",
+          "set_id": "set5",
+          "teil": 4,
+          "person_name": "Mehmet",
+          "situation": "Mehmet braucht Hilfe bei Mathe für die Grundschule.",
+          "answer_key": "b",
+          "rationale": "Anzeige b bietet Nachhilfe in Mathe für Grundschüler, passend für Mehmet.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t4_3",
+          "set_id": "set5",
+          "teil": 4,
+          "person_name": "Sofia",
+          "situation": "Sofia sucht ein Zimmer in einer WG in der Stadt.",
+          "answer_key": "e",
+          "rationale": "Anzeige e listet ein freies WG‑Zimmer in zentraler Lage, genau Sofias Wunsch.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t4_4",
+          "set_id": "set5",
+          "teil": 4,
+          "person_name": "Jonas",
+          "situation": "Jonas hat einen Hund und braucht abends Spaziergänge.",
+          "answer_key": "d",
+          "rationale": "Anzeige d bietet Hundespaziergänge am Abend, passend für Jonas.",
+          "status": "needs_fix",
+          "solver_answer": "d",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set5_t4_5",
+          "set_id": "set5",
+          "teil": 4,
+          "person_name": "Lena",
+          "situation": "Lena sucht einen Spanischkurs für Anfänger.",
+          "answer_key": "X",
+          "rationale": "Keine der Anzeigen bietet einen Sprachkurs, deshalb gibt es keine passende Anzeige.",
+          "status": "needs_fix",
+          "solver_answer": "keine",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Solver mismatch: key='X', solver='keine'",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "module": "schreiben",
+  "set_id": "set10",
+  "tasks": [
+    {
+      "id": "schreiben_set10_t1",
+      "set_id": "set10",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du möchtest deine Schwester Lea um Hilfe beim Umzug am Samstag bitten und fragst, ob sie Zeit hat, dich zu unterstützen.",
+      "content_points": [
+        "Bitte um Hilfe beim Umzug",
+        "Nenne Tag und Uhrzeit",
+        "Bedanke dich am Ende"
+      ],
+      "sample_solution": "Hey Lea, ich ziehe am Samstag um 10 Uhr und bräuchte deine Hilfe. Hast du Zeit? Es wäre super, wenn du beim Tragen der Kartons helfen könntest. Danke!",
+      "rationale": "Die Aufgabe verlangt eine kurze SMS von 20‑30 Wörtern, was dem A2‑Niveau entspricht. Sie verwendet Präsens, einfache Modalverben und Alltagssprache (Umzug, Hilfe, Zeit). Die drei Inhalts­punkte geben klare Vorgaben, ohne komplexe Strukturen zu verlangen, und fördern das Schreiben im informellen Du‑Register.",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Sentence with 21 words exceeds hard max 20",
+        "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+        "Overused character/topic name(s) across registry (>=4 uses): Hast, Hey, Lea"
+      ]
+    },
+    {
+      "id": "schreiben_set10_t2",
+      "set_id": "set10",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie haben sich für einen Lesekreis in der Stadtbibliothek angemeldet und schreiben an die Organisatorin, um die Teilnahme zu bestätigen und nach den zu lesenden Büchern zu fragen.",
+      "content_points": [
+        "Bestätigung der Anmeldung erbitten",
+        "Liste der zu lesenden Bücher anfragen",
+        "Dank und freundliche Grußformel"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller, ich habe mich für den Lesekreis im Stadtbibliothek am 15. Mai angemeldet. Könnten Sie mir bitte die Bestätigung und die Liste der zu lesenden Bücher zusenden? Vielen Dank und freundliche Grüße, Anna Schmidt",
+      "rationale": "Die Aufgabe nutzt einen alltäglichen Kontext (Lesekreis) und verlangt eine kurze, semi‑formelle E‑Mail. Die geforderten Punkte (Bestätigung, Buchliste, Gruß) führen zu einem Text von 30‑40 Wörtern, der typische A2‑Vokabeln, Präsens und höfliche Formulierungen enthält und so das Niveau der Prüfung gut abbildet.",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Sentence with 28 words exceeds hard max 20",
+        "Overused character/topic name(s) across registry (>=4 uses): Anna, Bücher, Dank, Müller"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "module": "schreiben",
+  "set_id": "set8",
+  "tasks": [
+    {
+      "id": "schreiben_set8_t1",
+      "set_id": "set8",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du möchtest deine Freundin Mia zu einem Kinobesuch am Freitagabend einladen, weil ein neuer Film im Stadtzentrum läuft.",
+      "content_points": [
+        "Begrüßung und Hinweis auf den Film",
+        "Vorschlag für Tag und Uhrzeit",
+        "Bitte um Rückmeldung"
+      ],
+      "sample_solution": "Hey Mia, am Freitag um 19 Uhr läuft der neue Film im Kino. Hast du Lust, mit mir zu gehen? Sag Bescheid!",
+      "rationale": "The task requires a short informal SMS with typical A2 vocabulary, present tense, modal verb 'hast', and simple connectors. It practices inviting, suggesting a time, and asking for confirmation, fitting the word limit.",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Overused character/topic name(s) across registry (>=4 uses): Bescheid, Film, Hast, Hey, Mia"
+      ]
+    },
+    {
+      "id": "schreiben_set8_t2",
+      "set_id": "set8",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie haben ein Angebot für einen Yoga‑Einsteigerkurs in Ihrer Nähe erhalten und möchten per E‑Mail weitere Informationen zu den Kurszeiten, den Kosten und der Anmeldung erhalten.",
+      "content_points": [
+        "Interesse am Kurs ausdrücken",
+        "Nach genauen Kurszeiten und Kosten fragen",
+        "Um Bestätigung der Anmeldung bitten"
+      ],
+      "sample_solution": "Sehr geehrte Damen und Herren, ich habe Ihr Angebot für den Yoga‑Einsteigerkurs erhalten und bin sehr interessiert. Könnten Sie mir bitte die genauen Kurszeiten und die Kosten mitteilen? Ich möchte mich gern anmelden.",
+      "rationale": "Die Aufgabe verlangt ein halbformelles Schreiben mit Sie‑Anrede, das typische A2‑Themen (Kursinformation) abdeckt. Die geforderten Punkte (Interesse, Fragen zu Zeiten/Kosten, Anmeldewunsch) sind klar strukturiert. Der Mustervorschlag enthält 33 Wörter, einfache Sätze, Präsens und Modalverb, und nutzt gängige Konnektoren, sodass er dem Wortumfang von 30‑40 Wörtern entspricht und dem A2‑Sprachniveau gerecht wird.",
+      "status": "needs_fix",
+      "solver_answer": "missing:explicit request for confirmation of registration",
+      "flags": [
+        "Sentence with 26 words exceeds hard max 20",
+        "Overused character/topic name(s) across registry (>=4 uses): Anmeldung, Ich",
+        "Solver check flagged: missing:explicit request for confirmation of registration"
+      ]
+    }
+  ]
+}

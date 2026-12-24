@@ -1,0 +1,703 @@
+{
+  "module": "hoeren",
+  "set_id": "set5",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set5_t1_1",
+          "set_id": "set5",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht Frau Müller vom Sportverein. Das Training am Mittwoch fällt aus, weil das Hallenbad repariert wird. Bitte melden Sie sich, wenn Sie Fragen haben."
+            }
+          ],
+          "prompt": "Warum findet das Training nicht statt?",
+          "options": {
+            "a": "weil das Hallenbad repariert wird",
+            "b": "weil das Wetter schlecht ist",
+            "c": "weil die Trainer krank sind"
+          },
+          "answer_key": "a",
+          "rationale": "Die Ansage nennt die Reparatur des Hallenbads als Grund.",
+          "status": "machine_checked",
+          "solver_answer": "a",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set5_t1_2",
+          "set_id": "set5",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist Herr Schmidt von der Nachbarschaftshilfe. Am Samstag kommt die Müllabfuhr erst um 10 Uhr. Bitte stellen Sie Ihre Tonnen rechtzeitig raus."
+            }
+          ],
+          "prompt": "Wann kommt die Müllabfuhr?",
+          "options": {
+            "a": "um 8 Uhr",
+            "b": "um 10 Uhr",
+            "c": "um 12 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Die Meldung sagt, die Müllabfuhr kommt um 10 Uhr.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set5_t1_3",
+          "set_id": "set5",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Abend, Sie erreichen die Praxis Dr. Weber. Ihr Termin am Dienstag ist bestätigt. Bitte kommen Sie fünf Minuten früher."
+            }
+          ],
+          "prompt": "Wie soll der Patient zum Termin erscheinen?",
+          "options": {
+            "a": "pünktlich",
+            "b": "fünf Minuten früher",
+            "c": "eine Stunde später"
+          },
+          "answer_key": "b",
+          "rationale": "Die Praxis bittet um fünf Minuten früheres Erscheinen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set5_t1_4",
+          "set_id": "set5",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier spricht der Chef von der Bäckerei Krümel. Wir haben heute frische Brezeln und Croissants. Kommen Sie gern vorbei und probieren Sie etwas."
+            }
+          ],
+          "prompt": "Was gibt es heute frisch?",
+          "options": {
+            "a": "Kuchen",
+            "b": "Brezeln und Croissants",
+            "c": "Brötchen"
+          },
+          "answer_key": "b",
+          "rationale": "Der Chef nennt Brezeln und Croissants als frische Produkte.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set5_t1_5",
+          "set_id": "set5",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Morgen, hier ist die Information vom Kindergarten Regenbogen. Die Elternabende finden am 15. Mai um 18 Uhr im Saal statt. Wir freuen uns auf Ihr Kommen."
+            }
+          ],
+          "prompt": "Wann ist der Elternabend?",
+          "options": {
+            "a": "10. Mai",
+            "b": "15. Mai",
+            "c": "20. Mai"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ansage gibt den 15. Mai als Termin an.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Ein Ausflug zum See",
+      "script": [
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Anna, hast du Lust, am Samstag zum See zu fahren?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ja, das klingt gut. Wie kommen wir hin?"
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Wir können mit dem Fahrrad fahren."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Super, das ist umweltfreundlich."
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Wir nehmen einen Picknickkorb mit."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ich bringe Brot und Käse."
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Am See können wir schwimmen."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Und danach essen wir Eis."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🚲",
+          "label": "Sie fahren mit dem Fahrrad"
+        },
+        "b": {
+          "icon": "🏊‍♀️",
+          "label": "Sie schwimmen im See"
+        },
+        "c": {
+          "icon": "🍦",
+          "label": "Sie essen Eis"
+        },
+        "d": {
+          "icon": "📚",
+          "label": "Sie lesen ein Buch"
+        },
+        "e": {
+          "icon": "🧺",
+          "label": "Sie packen einen Picknickkorb"
+        },
+        "f": {
+          "icon": "☀️",
+          "label": "Sie genießen die Sonne"
+        },
+        "g": {
+          "icon": "🎣",
+          "label": "Sie angeln"
+        },
+        "h": {
+          "icon": "🚤",
+          "label": "Sie mieten ein Boot"
+        },
+        "i": {
+          "icon": "📱",
+          "label": "Sie telefonieren"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set5_t2_1",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Wie kommen die beiden zum See?",
+          "answer_key": "a",
+          "rationale": "Im Dialog sagt Lukas, sie können mit dem Fahrrad fahren.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t2_2",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Was machen sie, wenn sie am Wasser ankommen?",
+          "answer_key": "b",
+          "rationale": "Lukas sagt, am See können sie schwimmen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t2_3",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Was essen sie nach dem Schwimmen?",
+          "answer_key": "c",
+          "rationale": "Anna erwähnt, danach essen sie Eis.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t2_4",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Was nehmen sie mit, um zu essen?",
+          "answer_key": "e",
+          "rationale": "Lukas sagt, sie nehmen einen Picknickkorb mit.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t2_5",
+          "set_id": "set5",
+          "teil": 2,
+          "prompt": "Was tun sie, bevor sie nach Hause fahren?",
+          "answer_key": "f",
+          "rationale": "Sie genießen die Sonne, bevor sie gehen.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas",
+            "Solver mismatch: key='f', solver='c'"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set5_t3_1",
+          "set_id": "set5",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Hallo Maria, hast du Zeit am Samstag?"
+            },
+            {
+              "speaker": "Maria",
+              "gender": "female",
+              "text": "Ja, ich habe Zeit. Was sollen wir machen?"
+            },
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Wie wäre es mit einem Picknick im Park?"
+            },
+            {
+              "speaker": "Maria",
+              "gender": "female",
+              "text": "Gute Idee, ich bringe Sandwiches mit."
+            }
+          ],
+          "prompt": "Was planen Lukas und Maria?",
+          "options": {
+            "a": {
+              "icon": "🎬",
+              "label": "Sie gehen ins Kino."
+            },
+            "b": {
+              "icon": "🧺",
+              "label": "Sie machen ein Picknick im Park."
+            },
+            "c": {
+              "icon": "🏛️",
+              "label": "Sie besuchen das Museum."
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Im Dialog sprechen sie über ein Picknick im Park.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t3_2",
+          "set_id": "set5",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Ahmed",
+              "gender": "male",
+              "text": "Guten Tag, ich brauche einen Kuchen."
+            },
+            {
+              "speaker": "Frau Schmidt",
+              "gender": "female",
+              "text": "Für welchen Anlass?"
+            },
+            {
+              "speaker": "Ahmed",
+              "gender": "male",
+              "text": "Für den Geburtstag meiner Tochter."
+            },
+            {
+              "speaker": "Frau Schmidt",
+              "gender": "female",
+              "text": "Möchten Sie einen Schokoladenkuchen?"
+            },
+            {
+              "speaker": "Ahmed",
+              "gender": "male",
+              "text": "Ja, bitte. Ich nehme einen großen Kuchen."
+            }
+          ],
+          "prompt": "Was möchte Ahmed?",
+          "options": {
+            "a": {
+              "icon": "🍞",
+              "label": "Ein Brot kaufen."
+            },
+            "b": {
+              "icon": "🍰",
+              "label": "Ein Stück Kuchen essen."
+            },
+            "c": {
+              "icon": "🎂",
+              "label": "Einen Geburtstagskuchen bestellen."
+            }
+          },
+          "answer_key": "c",
+          "rationale": "Ahmed spricht von einem Kuchen für den Geburtstag seiner Tochter.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t3_3",
+          "set_id": "set5",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Jana",
+              "gender": "female",
+              "text": "Wir müssen zur Bahnstation."
+            },
+            {
+              "speaker": "Tim",
+              "gender": "male",
+              "text": "Wie kommen wir dorthin?"
+            },
+            {
+              "speaker": "Jana",
+              "gender": "female",
+              "text": "Wir können den Bus Nummer drei nehmen."
+            },
+            {
+              "speaker": "Tim",
+              "gender": "male",
+              "text": "Das ist gut, der Bus fährt gleich."
+            }
+          ],
+          "prompt": "Wie kommen Jana und Tim zur Bahn?",
+          "options": {
+            "a": {
+              "icon": "🚗",
+              "label": "Sie fahren mit dem Auto."
+            },
+            "b": {
+              "icon": "🚶",
+              "label": "Sie gehen zu Fuß."
+            },
+            "c": {
+              "icon": "🚌",
+              "label": "Sie nehmen den Bus."
+            }
+          },
+          "answer_key": "c",
+          "rationale": "Sie entscheiden sich, den Bus Nummer drei zu nehmen.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t3_4",
+          "set_id": "set5",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Tourist",
+              "gender": "male",
+              "text": "Entschuldigung, wo ist die Apotheke?"
+            },
+            {
+              "speaker": "Frau Müller",
+              "gender": "female",
+              "text": "Gehen Sie geradeaus und dann rechts."
+            },
+            {
+              "speaker": "Tourist",
+              "gender": "male",
+              "text": "Danke, wie lange ist es entfernt?"
+            },
+            {
+              "speaker": "Frau Müller",
+              "gender": "female",
+              "text": "Nur fünf Minuten zu Fuß."
+            }
+          ],
+          "prompt": "Wohin muss der Tourist gehen?",
+          "options": {
+            "a": {
+              "icon": "📚",
+              "label": "Zur Bibliothek."
+            },
+            "b": {
+              "icon": "💊",
+              "label": "Zur Apotheke."
+            },
+            "c": {
+              "icon": "🛒",
+              "label": "Zum Supermarkt."
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Die Wegbeschreibung führt zur Apotheke.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t3_5",
+          "set_id": "set5",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Leon",
+              "gender": "male",
+              "text": "Nach der Arbeit wollen wir etwas Sport machen."
+            },
+            {
+              "speaker": "Sara",
+              "gender": "female",
+              "text": "Ja, welche Sportart gefällt dir?"
+            },
+            {
+              "speaker": "Leon",
+              "gender": "male",
+              "text": "Ich möchte Fußball spielen."
+            },
+            {
+              "speaker": "Sara",
+              "gender": "female",
+              "text": "Okay, wir treffen uns am Sportplatz."
+            }
+          ],
+          "prompt": "Welchen Sport wollen sie machen?",
+          "options": {
+            "a": {
+              "icon": "⚽",
+              "label": "Fußball spielen."
+            },
+            "b": {
+              "icon": "🏊",
+              "label": "Schwimmen gehen."
+            },
+            "c": {
+              "icon": "🎾",
+              "label": "Tennis spielen."
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Leon sagt, er möchte Fußball spielen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Banned A2 structure matched 'wäre' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Lukas"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Neuer Fahrradverleih in der Stadt",
+      "script": [
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Willkommen bei Radio Stadt. Heute spreche ich mit Markus vom neuen Fahrradverleih."
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Hallo Anna, danke für die Einladung."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wie heißt Ihr Unternehmen genau?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Wir heißen RadMobil und wir verleihen Citybikes."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wo befindet sich die erste Station?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Sie ist am Marktplatz, direkt neben dem Rathaus."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wie viel kostet eine Stunde?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Eine Stunde kostet zwei Euro, das ist günstig."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Gibt es auch Tageskarten?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Ja, eine Tageskarte kostet acht Euro."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Kann man das Fahrrad online reservieren?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Ja, über unsere Webseite kann man reservieren."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wie lange ist die Öffnungszeit?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Wir haben von acht bis zwanzig Uhr geöffnet."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Vielen Dank für das Gespräch."
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Gern geschehen."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set5_t4_1",
+          "set_id": "set5",
+          "teil": 4,
+          "statement": "Das Unternehmen heißt RadMobil.",
+          "answer_key": "richtig",
+          "rationale": "Im Interview sagt Markus: \"Wir heißen RadMobil …\".",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t4_2",
+          "set_id": "set5",
+          "teil": 4,
+          "statement": "Die erste Station ist am Hauptbahnhof.",
+          "answer_key": "falsch",
+          "rationale": "Markus erklärt, die Station sei am Marktplatz, nicht am Hauptbahnhof.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t4_3",
+          "set_id": "set5",
+          "teil": 4,
+          "statement": "Eine Stunde kostet drei Euro.",
+          "answer_key": "falsch",
+          "rationale": "Im Gespräch wird ein Preis von zwei Euro pro Stunde genannt.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t4_4",
+          "set_id": "set5",
+          "teil": 4,
+          "statement": "Eine Tageskarte kostet acht Euro.",
+          "answer_key": "richtig",
+          "rationale": "Markus sagt: \"Eine Tageskarte kostet acht Euro.\"",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna"
+          ]
+        },
+        {
+          "id": "hoeren_set5_t4_5",
+          "set_id": "set5",
+          "teil": 4,
+          "statement": "Der Fahrradverleih ist von neun bis neunzehn Uhr geöffnet.",
+          "answer_key": "falsch",
+          "rationale": "Die Öffnungszeiten sind von acht bis zwanzig Uhr, nicht von neun bis neunzehn Uhr.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna"
+          ]
+        }
+      ]
+    }
+  ]
+}

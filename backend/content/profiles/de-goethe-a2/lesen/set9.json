@@ -1,0 +1,355 @@
+{
+  "module": "lesen",
+  "set_id": "set9",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Bücher‑Tauschbörse im Stadtteilzentrum",
+      "text_type": "newspaper",
+      "body": "Im Stadtteilzentrum findet jeden ersten Samstag im Monat eine Bücher‑Tauschbörse statt. Interessierte können ihre alten Bücher mitbringen und gegen andere tauschen. Die Veranstaltung beginnt um zehn Uhr und dauert bis vierzehn Uhr. Es gibt auch eine Leseecke, wo Kinder gemeinsam Vorlesegeschichten hören können. Freiwillige organisieren das Event und sorgen für Ordnung. Getränke und kleine Snacks stehen kostenlos bereit. Die Tauschbörse ist kostenlos, aber jede Person darf nicht mehr als fünf Bücher gleichzeitig mitnehmen. Viele Nachbarn freuen sich, weil sie so neue Bücher entdecken und alte gut nutzen können. Die Tauschbörse wird von der Stadt unterstützt. Jedes Jahr planen die Organisatoren ein größeres Fest. Die Teilnahme ist für alle Altersgruppen offen.",
+      "items": [
+        {
+          "id": "lesen_set9_t1_1",
+          "set_id": "set9",
+          "teil": 1,
+          "prompt": "An welchem Tag findet die Tauschbörse statt?",
+          "options": {
+            "a": "Samstag",
+            "b": "Sonntag",
+            "c": "Freitag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt 'jeden ersten Samstag'.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t1_2",
+          "set_id": "set9",
+          "teil": 1,
+          "prompt": "Wie lange dauert die Veranstaltung?",
+          "options": {
+            "a": "bis zehn Uhr",
+            "b": "bis zwölf Uhr",
+            "c": "bis vierzehn Uhr"
+          },
+          "answer_key": "c",
+          "rationale": "Im Text steht 'dauert bis vierzehn Uhr'.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t1_3",
+          "set_id": "set9",
+          "teil": 1,
+          "prompt": "Was können Kinder in der Leseecke machen?",
+          "options": {
+            "a": "Bücher schreiben",
+            "b": "Vorlesegeschichten hören",
+            "c": "Malen"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text erwähnt 'Vorlesegeschichten hören'.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t1_4",
+          "set_id": "set9",
+          "teil": 1,
+          "prompt": "Wie viele Bücher darf eine Person gleichzeitig mitnehmen?",
+          "options": {
+            "a": "drei",
+            "b": "fünf",
+            "c": "zehn"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht 'nicht mehr als fünf Bücher'.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t1_5",
+          "set_id": "set9",
+          "teil": 1,
+          "prompt": "Wer unterstützt die Tauschbörse?",
+          "options": {
+            "a": "die Stadt",
+            "b": "ein Unternehmen",
+            "c": "die Schule"
+          },
+          "answer_key": "a",
+          "rationale": "Der Satz 'Die Tauschbörse wird von der Stadt unterstützt' gibt die Antwort.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Spielnachmittag im Jugendzentrum",
+      "text_type": "notice",
+      "body": "Liebe Familien, am kommenden Samstag findet im Jugendzentrum Sonnenschein ein Spielnachmittag für Kinder von 6 bis 10 Jahren statt. Beginn ist um 10:00 Uhr und das Programm endet um 14:00 Uhr. Wir bieten Brettspiele, Bastelmaterial und kleine Snacks an. Bitte bringen Sie ein Lunchpaket für Ihr Kind mit. Die Teilnahme ist kostenlos, aber wir bitten um vorherige Anmeldung. Sie können sich bis Freitag per Telefon unter 01234 56789 oder per E‑Mail an info@jugendzentrum.de anmelden. Eltern können ebenfalls mitspielen, wenn sie möchten. Bei Regen findet das Event im Saal 2 statt. Wir freuen uns auf einen fröhlichen Tag mit vielen Spielen.",
+      "items": [
+        {
+          "id": "lesen_set9_t2_1",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "An welchem Tag findet der Spielnachmittag statt?",
+          "options": {
+            "a": "Samstag",
+            "b": "Sonntag",
+            "c": "Freitag"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht ‚am kommenden Samstag‘.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anmeldung",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t2_2",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Wie alt dürfen die Kinder höchstens sein?",
+          "options": {
+            "a": "8 Jahre",
+            "b": "10 Jahre",
+            "c": "12 Jahre"
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis lautet ‚Kinder von 6 bis 10 Jahren‘.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anmeldung",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t2_3",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Was sollen die Kinder mitbringen?",
+          "options": {
+            "a": "ein Lunchpaket",
+            "b": "ein Spielzeug",
+            "c": "ein Buch"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text fordert ein Lunchpaket für das Kind.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anmeldung",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t2_4",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Wie kann man sich anmelden?",
+          "options": {
+            "a": "per Post",
+            "b": "per Telefon oder E‑Mail",
+            "c": "persönlich"
+          },
+          "answer_key": "b",
+          "rationale": "Anmeldung ist per Telefon oder E‑Mail möglich.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anmeldung",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t2_5",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Wo findet das Spielnachmittag statt, wenn es regnet?",
+          "options": {
+            "a": "im Garten",
+            "b": "im Saal 2",
+            "c": "im Sportplatz"
+          },
+          "answer_key": "b",
+          "rationale": "Bei Regen wird das Event im Saal 2 durchgeführt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anmeldung",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Einladung zum Spielenachmittag",
+      "text_type": "email",
+      "body": "Liebe Anna,\nich hoffe, dir geht es gut. Letzte Woche habe ich ein neues Sofa bekommen und möchte es dir zeigen. Hast du am Samstag Zeit? Wir könnten ab 15 Uhr zusammen einen Kaffee trinken und ein Brettspiel spielen. Ich bringe Kekse und Tee mit. Wenn du willst, kannst du auch einen Salat mitbringen. Sag mir bitte, ob dir das passt. Ich freue mich auf deine Antwort. Das Wetter soll sonnig sein, also können wir später im Park spazieren gehen. Wir können auch Musik hören, wenn du deine Playlist mitbringst. Bitte sag mir, ob du Allergien hast, damit ich die Snacks anpassen kann.\nLiebe Grüße,\nLena",
+      "items": [
+        {
+          "id": "lesen_set9_t3_1",
+          "set_id": "set9",
+          "teil": 3,
+          "prompt": "Was möchte Lena Anna zeigen?",
+          "options": {
+            "a": "ein neues Sofa",
+            "b": "ein neues Auto",
+            "c": "einen neuen Garten"
+          },
+          "answer_key": "a",
+          "rationale": "Im zweiten Satz steht, dass Lena ein neues Sofa bekommen hat.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich, Lena",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t3_2",
+          "set_id": "set9",
+          "teil": 3,
+          "prompt": "An welchem Tag schlägt Lena das Treffen vor?",
+          "options": {
+            "a": "Sonntag",
+            "b": "Samstag",
+            "c": "Freitag"
+          },
+          "answer_key": "b",
+          "rationale": "Lena fragt: \"Hast du am Samstag Zeit?\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich, Lena",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t3_3",
+          "set_id": "set9",
+          "teil": 3,
+          "prompt": "Welche Aktivität wird im Text NICHT erwähnt?",
+          "options": {
+            "a": "Brettspiel spielen",
+            "b": "Film schauen",
+            "c": "Kaffee trinken"
+          },
+          "answer_key": "b",
+          "rationale": "Es gibt kein Hinweis auf einen Film, nur Brettspiel und Kaffee.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich, Lena",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Anzeigen und Gesuche Set 9",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Mathe‑Nachhilfe ab sofort",
+          "body": "Ich biete Nachhilfe für die 7. Klasse an. Unterricht jeden Mittwoch und Freitag. Preis 15 Euro pro Stunde."
+        },
+        {
+          "label": "b",
+          "title": "Hundespaziergang am Abend",
+          "body": "Ich suche jemanden, der meinen Hund ab 18 Uhr ausführt. Der Hund ist freundlich und braucht 30 Minuten Bewegung."
+        },
+        {
+          "label": "c",
+          "title": "Bücher aus dem Keller",
+          "body": "Ich verkaufe Romane und Sachbücher. Alles in gutem Zustand. Preis 5 Euro pro Buch."
+        },
+        {
+          "label": "d",
+          "title": "Gartenmöbel kostenlos",
+          "body": "Ich verschenke einen Tisch und vier Stühle. Sie sind aus Holz und noch gut. Abholung am Samstag."
+        },
+        {
+          "label": "e",
+          "title": "Kinderbetreuung nach der Schule",
+          "body": "Ich betreue Kinder von 6 bis 10 Jahren. Spiel und Hausaufgabenhilfe. Kosten 8 Euro pro Stunde."
+        },
+        {
+          "label": "f",
+          "title": "Fahrt nach Berlin am Freitag",
+          "body": "Ich fahre am Freitag nach Berlin und habe einen freien Sitzplatz. Kosten 20 Euro für die Fahrt."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set9_t4_1",
+          "set_id": "set9",
+          "teil": 4,
+          "person_name": "Lena Müller",
+          "situation": "Lena sucht Nachhilfe für Mathe in ihrer Klasse.",
+          "answer_key": "a",
+          "rationale": "Die Anzeige a bietet Mathe‑Nachhilfe an, genau das, was Lena sucht.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Duplicate topic title 'Lesen Teil 4 – Anzeigen und Gesuche Set 9' matches lesen/set4/t4",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t4_2",
+          "set_id": "set9",
+          "teil": 4,
+          "person_name": "Markus Schmidt",
+          "situation": "Markus hat einen kleinen Hund und braucht abends jemanden zum Spazierengehen.",
+          "answer_key": "b",
+          "rationale": "Anzeige b sucht jemanden für den Hundespaziergang am Abend, passend zu Markus Bedarf.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Lesen Teil 4 – Anzeigen und Gesuche Set 9' matches lesen/set4/t4",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        },
+        {
+          "id": "lesen_set9_t4_3",
+          "set_id": "set9",
+          "teil": 4,
+          "person_name": "Sofia Weber",
+          "situation": "Sofia möchte ein gutes Buch für den Urlaub kaufen.",
+          "answer_key": "c",
+          "rationale": "Anzeige c verkauft Bücher in gutem Zustand, genau das, was Sofia kaufen will.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Duplicate topic title 'Lesen Teil 4 – Anzeigen und Gesuche Set 9' matches lesen/set4/t4",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (1/13, 8%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "module": "schreiben",
+  "set_id": "set7",
+  "tasks": [
+    {
+      "id": "schreiben_set7_t1",
+      "set_id": "set7",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du möchtest deine Klassenkameradin Sara zu einem gemeinsamen Schwimmbadbesuch am Samstag einladen und nach ihrer Meinung fragen.",
+      "content_points": [
+        "Vorschlag für das Treffen (Ort und Zeit)",
+        "Grund für die Einladung (Spaß haben)",
+        "Bitte um Rückmeldung"
+      ],
+      "sample_solution": "Hey Sara, hast du Lust, am Samstag um 14 Uhr ins Schwimmbad zu gehen? Wir können danach noch ein Eis essen. Sag Bescheid!",
+      "rationale": "Die Aufgabe fordert eine kurze, informelle SMS (20‑30 Wörter) im Du‑Register. Sie nutzt einfache Präsens‑ und Modalverben, klare Satzstrukturen und alltägliche Vokabeln. Die drei Punkte decken die typischen A2‑Inhalte: Termin vorschlagen, Grund nennen und um Bestätigung bitten.",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Overused character/topic name(s) across registry (>=4 uses): Bescheid, Hey, Sara"
+      ]
+    },
+    {
+      "id": "schreiben_set7_t2",
+      "set_id": "set7",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie haben sich für einen Fotografie‑Workshop in der Stadtbibliothek angemeldet und benötigen Informationen zum Ablauf und zu den benötigten Materialien.",
+      "content_points": [
+        "Nachfrage nach dem genauen Zeitplan",
+        "Frage nach den benötigten Materialien",
+        "Bitte um Bestätigung der Anmeldung"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller, ich habe mich für den Fotografie‑Workshop am 15. April angemeldet. Könnten Sie mir bitte den genauen Zeitplan und die erforderlichen Materialien mitteilen? Vielen Dank und freundliche Grüße, Anna Schmidt",
+      "rationale": "Die Aufgabe fordert die Teilnehmenden, eine kurze semi‑formelle E‑Mail zu schreiben. Sie nutzt einfache Sätze, Präsens und Modalverb, enthält typische A2‑Vokabeln und verbindet drei klare Informationswünsche, die dem Prüfungsniveau entsprechen.",
+      "status": "needs_fix",
+      "solver_answer": "missing:Bitte um Bestätigung der Anmeldung",
+      "flags": [
+        "Overused character/topic name(s) across registry (>=4 uses): Anna, Sie",
+        "Solver check flagged: missing:Bitte um Bestätigung der Anmeldung"
+      ]
+    }
+  ]
+}

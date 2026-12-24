@@ -108,15 +108,15 @@ From `python -m app.tools.content status` on 2026-12-24:
 | Module / Bank | Total | Approved | Machine Checked | Needs Fix | Draft | Rejected |
 | --- | --- | --- | --- | --- | --- | --- |
 | `lesen/set1..set3` | `60` | `60` | `0` | `0` | `0` | `0` |
-| `lesen/set4..set6` *(uncommitted M22 batch 1)* | `59` | `0` | `0` | `59` | `0` | `0` |
+| `lesen/set4..set10` *(unapproved drafts)* | `131` | `0` | `0` | `131` | `0` | `0` |
 | `hoeren/set1..set3` | `60` | `60` | `0` | `0` | `0` | `0` |
-| `hoeren/set4..set6` *(uncommitted M22 batch 1)* | `60` | `0` | `10` | `50` | `0` | `0` |
+| `hoeren/set4..set10` *(unapproved drafts, emojis + audio cached)* | `139` | `0` | `10` | `129` | `0` | `0` |
 | `schreiben/set1..set3` | `6` | `6` | `0` | `0` | `0` | `0` |
-| `schreiben/set4..set6` *(uncommitted M22 batch 1)* | `6` | `0` | `0` | `6` | `0` | `0` |
-| `sprechen/a2_cards.json` | `18/30` T1, `10/25` T2, `6/15` T3 | T1 1–12 existing; 13–18 uncommitted draft | — | — | — | — |
+| `schreiben/set4..set10` *(unapproved drafts)* | `14` | `0` | `0` | `14` | `0` | `0` |
+| `sprechen/a2_cards.json` | `30/30` T1, `25/25` T2, `15/15` T3 | T1 1–12, T2 1–10, T3 1–6 existing; remainder unapproved drafts | — | — | — | — |
 | `simulations/*.json` (12 scenarios) | `12` | `0` | `12` | `0` | `0` | `0` |
 
-> Targets configured in `.env.example`: `lesen=10`, `hoeren=10`, `schreiben=10`, `teil1=30`, `teil2=25`, `teil3=15`. Remaining quota in `exports/.content_quota.json`: `197/300` (from last M22 batch run).
+> Targets configured in `.env.example` are all drafted (`lesen=10/10`, `hoeren=10/10`, `schreiben=10/10`, `teil1=30/30`, `teil2=25/25`, `teil3=15/15`, `simulations=12/12`). Quota used on 2026-12-24: `234/300` (`66` remaining). Review sheets exported to `exports/*_review.md`.
 
 ---
 
@@ -124,8 +124,10 @@ From `python -m app.tools.content status` on 2026-12-24:
 
 - **Initial JS bundle split (M25 → M26):** `864.65 kB` (gzip `240.47 kB`) → **`272.42 kB`** (gzip **`82.57 kB`**), lazy VAD/ONNX `451.03 kB`, lazy `SimulationRoom` `15.76 kB` (gzip `4.55 kB`); Vite `>500 kB` chunk warning eliminated.
 - **Automated suites (final M27 run, 2026-12-24):**
-  - **Backend `pytest`:** **85 passed, 1 failed** (covers `test_profiles.py` including second dummy profile, `test_content_scaleup.py` duplicate/balance checks + unseen/LRU selection, `test_unified_history.py`, `test_simulations.py` 5/5 including migration `0009`, plus Phase 1 & 2 suites).
-    - Known pre-existing failure (left untouched for user content review): `test_content_lint_and_hardening.py::test_served_approved_content_respects_a2_limits` flags `"icon_comedy.png"` in uncommitted M22 draft `hoeren/set4–6.json`.
+  - **Backend `pytest`:** **86 passed, 0 failed** (covers `test_profiles.py` including second dummy profile, `test_content_scaleup.py`, `test_unified_history.py`, `test_simulations.py` 5/5 including migration `0009`, `test_content_lint_and_hardening.py` 5/5 after replacing `*.png` draft icons with Unicode emojis, plus Phase 1 & 2 suites).
+  - **Live provider & Piper checks (2026-12-24):**
+    - `python -m app.tools.check_providers`: all `[OK]` (`openai/gpt-oss-120b` `1094 ms`, `openai/gpt-oss-20b` `449 ms`, `qwen/qwen3.8-27b` `429 ms`, `whisper-large-v3-turbo` `244 ms`).
+    - `.venv-piper` verified working; `render-audio --pending` synthesized all clips for `hoeren/set4–set10` into `audio_cache/`.
   - **Frontend:** `tsc -b --noEmit` **0 errors**, `eslint .` **0 errors / 0 warnings**, `vitest run src` **7/7 passed** (3 files), `vite build` **OK, zero warnings** (`dist/assets/index-Bn_HaHeg.js` `272.42 kB` / gzip `82.56 kB`).
   - **Playwright E2E + `@axe-core/playwright`:** **11/11 passed** (2.6m), including M24 nav/hash, M23 light/dark `/design`, M26 full simulation flow, and M27 mobile `More` drawer / dark-mode shell Axe / `#mock=` & `#lesen=` redirects / reduced motion.
 
@@ -133,8 +135,8 @@ From `python -m app.tools.content status` on 2026-12-24:
 
 ## 8. `VERIFY:` Items
 
-- `VERIFY:` Review and approve uncommitted M22 draft sets (`lesen`/`hoeren`/`schreiben` `set4–6`, replacing `"icon_comedy.png"` in `hoeren/set4–6`), Sprechen cards `t1_13..t1_18`, and the 12 draft simulation scenarios under `backend/content/profiles/de-goethe-a2/simulations/` before setting `ALLOW_UNAPPROVED_CONTENT=false` in production.
-- `VERIFY:` Recreate `.venv-piper` if moved from an earlier folder name (`SprechPath`), then test `python -m app.tools.content render-audio --pending` and live Piper TTS playback in `SimulationRoom` and `ExamRoom`.
+- `VERIFY:` User review & approval of draft sets (`lesen`/`hoeren`/`schreiben` `set4–10`, Sprechen cards `t1_13..30`, `t2_11..25`, `t3_07..15`, and 12 simulation scenarios) using `exports/*_review.md` and `approve-set` before setting `ALLOW_UNAPPROVED_CONTENT=false`. Note some sets generated slightly below 20 items (`lesen/set6`: 19, `set7`: 17, `set9`: 16, `set10`: 19; `hoeren/set9`: 19).
+- `VERIFY:` Optionally audition and add `de_DE-karlsson-low` and `de_DE-pavoque-low` (present in `voices/`) to `backend/content/voices/de.json`, and run a live browser voice walkthrough with `TTS_PROVIDER=piper` + `PIPER_PYTHON=./.venv-piper/Scripts/python.exe`.
 - `VERIFY:` Once npm registry access is restored (optional), swap `RadixPrimitives.tsx` internals to `@radix-ui/react-{dialog,select,tabs,tooltip}` and load self-hosted `Unbounded` + `Noto Sans Tamil` via `@fontsource` (zero component API changes required).
 - `VERIFY:` Live Groq LLM/STT simulation walkthrough in Chrome/Edge (E2E ran with `FAKE_PROVIDERS=true` and typed fallback).
 - `VERIFY:` Non-Windows personal laptop setup (`COOKIE_SECURE=true` behind HTTPS) and official Goethe A2 `Modellsatz` Schreiben examiner sheet wording carried forward from `docs/phase2.md`.

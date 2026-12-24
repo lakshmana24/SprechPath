@@ -1,0 +1,52 @@
+{
+  "module": "schreiben",
+  "set_id": "set9",
+  "tasks": [
+    {
+      "id": "schreiben_set9_t1",
+      "set_id": "set9",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du hast ein neues Brettspiel gekauft und möchtest deine Freundin Lena am Freitagabend zu dir nach Hause einladen, um gemeinsam zu spielen.",
+      "content_points": [
+        "Vorschlag für Tag und Uhrzeit",
+        "Erwähnung des Brettspiels",
+        "Bitte um Rückmeldung"
+      ],
+      "sample_solution": "Hey Lena, ich habe ein neues Brettspiel. Hast du am Freitag ab 19 Uhr Zeit, zu mir zu kommen und zusammen zu spielen?",
+      "rationale": "Die Aufgabe trainiert das Schreiben kurzer, informeller SMS im Du‑Register. Sie verlangt einfache Satzstrukturen, Präsens und Perfekt, sowie Modalverben und das Bindewort \"und\". Die Themenwahl (Brettspielabend) ist alltagsnah und motiviert Lernende, relevante Informationen (Zeit, Ort, Grund) kompakt zu vermitteln – typische Anforderungen auf Niveau A2.",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Sentence with 22 words exceeds hard max 20",
+        "Overused character/topic name(s) across registry (>=4 uses): Freundin, Hast, Hey, Lena"
+      ]
+    },
+    {
+      "id": "schreiben_set9_t2",
+      "set_id": "set9",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie möchten an einem Bastelkurs im Kulturzentrum teilnehmen und benötigen Informationen zu Termin und Kosten.",
+      "content_points": [
+        "Fragen Sie nach der genauen Kurszeit",
+        "Erkundigen Sie sich nach der Teilnahmegebühr",
+        "Bitten Sie um Bestätigung Ihrer Anmeldung"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller, ich möchte mich für den Bastelkurs am 12. Mai anmelden. Können Sie mir bitte die genauen Zeiten und die Teilnahmegebühr mitteilen? Vielen Dank und freundliche Grüße, Anna Schmidt",
+      "rationale": "Die Aufgabe fordert eine kurze, semi‑formelle E‑Mail mit drei klaren Informationsfragen. Der Wortumfang liegt im geforderten A2‑Bereich (30‑40 Wörter). Die verwendeten Strukturen (Präsens, Modalverb \"möchte\", Frage‑Sätze) und das Vokabular (Kurs, Termin, Gebühr, Anmeldung) entsprechen dem Alltag und sind für Lernende auf Niveau A2 gut erreichbar.",
+      "status": "needs_fix",
+      "solver_answer": "missing:Bestätigung der Anmeldung",
+      "flags": [
+        "Overused character/topic name(s) across registry (>=4 uses): Anna, Dank, Informationen, Müller, Sie",
+        "Solver check flagged: missing:Bestätigung der Anmeldung"
+      ]
+    }
+  ]
+}

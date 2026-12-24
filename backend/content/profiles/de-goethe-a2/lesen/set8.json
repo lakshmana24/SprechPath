@@ -1,0 +1,434 @@
+{
+  "module": "lesen",
+  "set_id": "set8",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Tierheim veranstaltet Adoptionstag",
+      "text_type": "newspaper",
+      "body": "Am kommenden Samstag findet im Rathaus ein Tieradoptionstag statt. Das örtliche Tierheim bringt zehn Hunde und acht Katzen mit. Besucher können die Tiere streicheln und mehr über ihre Pflege erfahren. Die Anmeldung ist kostenlos und kann online oder direkt am Tag erfolgen. Wer ein Tier adoptieren möchte, muss einen Ausweis und einen Nachweis über die Wohnsituation vorzeigen. Für Familien mit Kindern gibt es ein spezielles Spielzeug- und Leckerli‑Paket. Der Eintritt ist frei, aber Spenden werden gern angenommen. Die Veranstaltung endet um vier Uhr nachmittags. Das Tierheim hofft, dass viele Tiere ein neues Zuhause finden. Die Stadtverwaltung unterstützt das Projekt mit Werbematerial und freiwilligen Helfern. Interessierte können auch per Telefon Fragen stellen.",
+      "items": [
+        {
+          "id": "lesen_set8_t1_1",
+          "set_id": "set8",
+          "teil": 1,
+          "prompt": "Was ist das Hauptziel des Tages?",
+          "options": {
+            "a": "Tiere zur Adoption anbieten",
+            "b": "Tierfutter verkaufen",
+            "c": "Hundeschule öffnen"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt, dass Besucher Tiere streicheln und adoptieren können.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t1_2",
+          "set_id": "set8",
+          "teil": 1,
+          "prompt": "Wo findet das Ereignis statt?",
+          "options": {
+            "a": "im Rathaus",
+            "b": "im Sportzentrum",
+            "c": "im Park"
+          },
+          "answer_key": "a",
+          "rationale": "Im ersten Satz steht, dass es im Rathaus stattfindet.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t1_3",
+          "set_id": "set8",
+          "teil": 1,
+          "prompt": "Wie viele Katzen werden mitgebracht?",
+          "options": {
+            "a": "fünf",
+            "b": "acht",
+            "c": "zwölf"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text nennt ausdrücklich acht Katzen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t1_4",
+          "set_id": "set8",
+          "teil": 1,
+          "prompt": "Was müssen zukünftige Tierhalter vorzeigen?",
+          "options": {
+            "a": "Führerschein",
+            "b": "Ausweis und Wohnsituation",
+            "c": "Reisepass"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text verlangt einen Ausweis und einen Nachweis über die Wohnsituation.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t1_5",
+          "set_id": "set8",
+          "teil": 1,
+          "prompt": "Wer unterstützt das Projekt zusätzlich?",
+          "options": {
+            "a": "die Schule",
+            "b": "die Stadtverwaltung",
+            "c": "das Krankenhaus"
+          },
+          "answer_key": "b",
+          "rationale": "Ein Satz erwähnt, dass die Stadtverwaltung das Projekt unterstützt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Besucher, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Kostenloser Bastel‑Workshop im Jugendzentrum",
+      "text_type": "notice",
+      "body": "Liebe Jugendliche, am Samstag, den 15. März, findet im Jugendzentrum „Sonnenschein“ ein kostenloser Bastel‑Workshop statt. Der Kurs beginnt um 10 Uhr und endet um 13 Uhr. Wir basteln zusammen Freundschaftsarmbänder und kleine Schlüsselanhänger. Alle Materialien werden gestellt, du brauchst nur deine Kreativität. Die Anmeldung ist bis zum 10. März per E‑Mail an workshop@jugendzentrum.de möglich. Wer nicht vorher anmeldet, kann trotzdem kommen, aber die Plätze sind begrenzt. Der Workshop ist für alle ab 12 Jahren geeignet. Es gibt auch eine kleine Pause mit Snacks und Getränken. Bei Fragen rufst du Anna Müller unter 01234 56789 an. Wir freuen uns auf dich!",
+      "items": [
+        {
+          "id": "lesen_set8_t2_1",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Wann findet der Workshop statt?",
+          "options": {
+            "a": "Samstag, 15. März",
+            "b": "Sonntag, 16. März",
+            "c": "Freitag, 14. März"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text nennt Samstag, den 15. März als Datum.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t2_2",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Um wie viel Uhr beginnt der Kurs?",
+          "options": {
+            "a": "9 Uhr",
+            "b": "10 Uhr",
+            "c": "11 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass der Kurs um 10 Uhr beginnt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t2_3",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Wer stellt die Materialien bereit?",
+          "options": {
+            "a": "Die Teilnehmer",
+            "b": "Das Jugendzentrum",
+            "c": "Die Stadt"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt, dass alle Materialien vom Jugendzentrum gestellt werden.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t2_4",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Bis wann muss man sich anmelden?",
+          "options": {
+            "a": "5. März",
+            "b": "10. März",
+            "c": "15. März"
+          },
+          "answer_key": "b",
+          "rationale": "Die Anmeldefrist ist im Text bis zum 10. März.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t2_5",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Für welches Mindestalter ist der Workshop geeignet?",
+          "options": {
+            "a": "ab 10 Jahren",
+            "b": "ab 12 Jahren",
+            "c": "ab 14 Jahren"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text nennt, dass der Workshop für alle ab 12 Jahren geeignet ist.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Fragen",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Wochenendausflug zum See – Email",
+      "text_type": "email",
+      "body": "Liebe Anna,\nich hoffe, dir geht es gut. Letztes Wochenende habe ich das Wetter am See genossen und dachte, wir könnten das zusammen machen. Hast du am nächsten Samstag Zeit? Wir könnten früh mit dem Zug fahren, ein Picknick mitbringen und am Nachmittag schwimmen gehen. Wenn du Lust hast, bring bitte Brot und Käse mit. Ich bringe Getränke und Früchte. Wir können nach dem Schwimmen noch einen Spaziergang am Ufer machen. Sag mir bitte, ob das für dich passt. Ich freue mich auf deine Antwort.\nWir treffen uns um zehn Uhr vor dem Bahnhof. Bitte vergiss nicht, Sonnencreme und ein Handtuch mitzunehmen. Wenn das Wetter regnet, können wir ins Café in der Stadt gehen.\nLiebe Grüße,\nLukas",
+      "items": [
+        {
+          "id": "lesen_set8_t3_1",
+          "set_id": "set8",
+          "teil": 3,
+          "prompt": "Wann treffen sich die beiden?",
+          "options": {
+            "a": "um zehn Uhr vor dem Bahnhof",
+            "b": "um acht Uhr im Park",
+            "c": "um zwölf Uhr im Café"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: \"Wir treffen uns um zehn Uhr vor dem Bahnhof.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t3_2",
+          "set_id": "set8",
+          "teil": 3,
+          "prompt": "Was soll Anna zum Picknick mitbringen?",
+          "options": {
+            "a": "Brot und Käse",
+            "b": "Getränke und Früchte",
+            "c": "Sonnencreme"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht: \"bring bitte Brot und Käse mit.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t3_3",
+          "set_id": "set8",
+          "teil": 3,
+          "prompt": "Was machen sie, wenn es regnet?",
+          "options": {
+            "a": "Sie gehen ins Café",
+            "b": "Sie bleiben zu Hause",
+            "c": "Sie schwimmen im Hallenbad"
+          },
+          "answer_key": "a",
+          "rationale": "Der Satz lautet: \"Wenn das Wetter regnet, können wir ins Café in der Stadt gehen.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t3_4",
+          "set_id": "set8",
+          "teil": 3,
+          "prompt": "Wie kommt Lukas zum See?",
+          "options": {
+            "a": "Mit dem Zug",
+            "b": "Mit dem Auto",
+            "c": "Zu Fuß"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht: \"Wir könnten früh mit dem Zug fahren.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t3_5",
+          "set_id": "set8",
+          "teil": 3,
+          "prompt": "Welche Gegenstände sollen nicht vergessen werden?",
+          "options": {
+            "a": "Sonnencreme und Handtuch",
+            "b": "Buch und Laptop",
+            "c": "Regenschirm und Hut"
+          },
+          "answer_key": "a",
+          "rationale": "Der Hinweis lautet: \"Bitte vergiss nicht, Sonnencreme und ein Handtuch mitzunehmen.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Hast, Ich",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Alltagsanzeigen Set 8",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Bücher zu verkaufen",
+          "body": "Ich verkaufe gebrauchte Romane und Krimis. Preis 3 Euro pro Buch. Abholung am Samstag."
+        },
+        {
+          "label": "b",
+          "title": "Fahrradreparatur",
+          "body": "Ich biete einfache Reparaturen an. Kette wechseln, Bremsen einstellen. 5 Euro pro Stunde. Montag bis Freitag."
+        },
+        {
+          "label": "c",
+          "title": "Hundespaziergang",
+          "body": "Ich gehe gerne mit Hunden spazieren. 10 Euro pro Stunde. Flexible Zeiten. Kontakt per Telefon."
+        },
+        {
+          "label": "d",
+          "title": "Nachmittagsbetreuung",
+          "body": "Ich betreue Kinder von 6 bis 10 Jahren. Hausaufgabenhilfe und Spielen. 8 Euro pro Stunde. Mittwoch und Freitag."
+        },
+        {
+          "label": "e",
+          "title": "Möbel verschenken",
+          "body": "Ich verschenke einen kleinen Tisch und zwei Stühle. Nur Abholung. Keine Kosten."
+        },
+        {
+          "label": "f",
+          "title": "Deutsch üben",
+          "body": "Ich suche einen Partner zum Deutsch sprechen. Treffen im Café. 30 Minuten kostenlos."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set8_t4_1",
+          "set_id": "set8",
+          "teil": 4,
+          "person_name": "Anna Müller",
+          "situation": "Anna sucht ein Buch für ihre Freizeit.",
+          "answer_key": "a",
+          "rationale": "Anzeige a bietet gebrauchte Romane zum Kauf an, genau das Buch, das Anna sucht.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Near-duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' (~0.75) matches lesen/set6/t4",
+            "Duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' matches lesen/set7/t4",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t4_2",
+          "set_id": "set8",
+          "teil": 4,
+          "person_name": "Bernd Schmidt",
+          "situation": "Bernd hat ein kaputtes Fahrrad und braucht schnelle Hilfe.",
+          "answer_key": "b",
+          "rationale": "Anzeige b nennt einfache Fahrradreparaturen und ist deshalb passend für Bernds Problem.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Near-duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' (~0.75) matches lesen/set6/t4",
+            "Duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' matches lesen/set7/t4",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t4_3",
+          "set_id": "set8",
+          "teil": 4,
+          "person_name": "Claudia Weber",
+          "situation": "Claudia hat einen Hund und braucht jemanden für Spaziergänge.",
+          "answer_key": "c",
+          "rationale": "Anzeige c bietet Hundespaziergänge an, genau das, was Claudia benötigt.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Near-duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' (~0.75) matches lesen/set6/t4",
+            "Duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' matches lesen/set7/t4",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t4_4",
+          "set_id": "set8",
+          "teil": 4,
+          "person_name": "David Braun",
+          "situation": "David sucht nach einer kostenlosen Deutschübung.",
+          "answer_key": "f",
+          "rationale": "Anzeige f sucht einen Partner zum Deutsch sprechen und bietet das Gespräch kostenlos an.",
+          "status": "needs_fix",
+          "solver_answer": "f",
+          "flags": [
+            "Near-duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' (~0.75) matches lesen/set6/t4",
+            "Duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' matches lesen/set7/t4",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set8_t4_5",
+          "set_id": "set8",
+          "teil": 4,
+          "person_name": "Eva König",
+          "situation": "Eva sucht ein neues Sofa für ihr Wohnzimmer.",
+          "answer_key": "X",
+          "rationale": "Keine Anzeige bietet ein Sofa an, daher gibt es keine passende Anzeige.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Near-duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' (~0.75) matches lesen/set6/t4",
+            "Duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 8' matches lesen/set7/t4",
+            "Solver mismatch: key='X', solver='e'",
+            "Balance: Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

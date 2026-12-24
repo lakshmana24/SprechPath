@@ -1,0 +1,609 @@
+{
+  "module": "hoeren",
+  "set_id": "set8",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set8_t1_1",
+          "set_id": "set8",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht die Praxis Dr. Müller. Ihr Termin am Freitag um zehn Uhr ist bestätigt. Bitte kommen Sie pünktlich."
+            }
+          ],
+          "prompt": "Was soll der Hörer tun?",
+          "options": {
+            "a": "Den Termin absagen.",
+            "b": "Zum Termin kommen.",
+            "c": "Eine Rechnung bezahlen."
+          },
+          "answer_key": "b",
+          "rationale": "Die Nachricht bestätigt den Termin, daher soll der Hörer zum Termin kommen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set6/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t1_2",
+          "set_id": "set8",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Liebe Nachbarn, im Gemeinschaftszentrum gibt es jeden Mittwoch um 18 Uhr eine kostenlose Yoga‑Stunde. Alle sind willkommen."
+            }
+          ],
+          "prompt": "Wann findet die Yoga‑Stunde statt?",
+          "options": {
+            "a": "Dienstag um 18 Uhr.",
+            "b": "Mittwoch um 18 Uhr.",
+            "c": "Donnerstag um 18 Uhr."
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass die Yoga‑Stunde jeden Mittwoch um 18 Uhr stattfindet.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set6/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t1_3",
+          "set_id": "set8",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist Tim. Ich fahre am Samstag zur Arbeit und kann dich mitnehmen, wenn du willst."
+            }
+          ],
+          "prompt": "Was bietet Tim an?",
+          "options": {
+            "a": "Ein Ticket für den Zug.",
+            "b": "Eine Mitfahrgelegenheit.",
+            "c": "Ein Mittagessen."
+          },
+          "answer_key": "b",
+          "rationale": "Tim sagt, er kann dich mitnehmen – das ist eine Mitfahrgelegenheit.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set6/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t1_4",
+          "set_id": "set8",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Achtung, im Park wurde ein brauner Hund ohne Halsband gefunden. Er heißt Max und gehört Frau Schmidt."
+            }
+          ],
+          "prompt": "Wo wurde der Hund gefunden?",
+          "options": {
+            "a": "Im Supermarkt.",
+            "b": "Im Park.",
+            "c": "Auf der Straße."
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis „im Park\" gibt den Fundort des Hundes an.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set6/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t1_5",
+          "set_id": "set8",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Abend, hier ist die Bäckerei Sonnenbrot. Heute haben wir frische Apfelküchlein, bitte kommen Sie bald."
+            }
+          ],
+          "prompt": "Was gibt es heute in der Bäckerei?",
+          "options": {
+            "a": "Apfelküchlein.",
+            "b": "Schokoladenkekse.",
+            "c": "Brezeln."
+          },
+          "answer_key": "a",
+          "rationale": "Die Ansage erwähnt ausdrücklich frische Apfelküchlein als heutiges Angebot.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set6/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Planung einer Wanderung",
+      "script": [
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Hallo Laura, hast du am Samstag Zeit?"
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Ja, ich möchte gern wandern gehen."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Super! Wir treffen uns um neun Uhr am Parkplatz."
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Ich bringe meinen Hund mit, er bellt manchmal."
+        },
+        {
+          "speaker": "Thomas",
+          "gender": "male",
+          "text": "Dann fahren wir mit dem Auto, das ist schnell."
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Am Wegesrand gibt es einen kleinen Fluss, das Wasser plätschert."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🎵",
+          "label": "Vogelgezwitscher"
+        },
+        "b": {
+          "icon": "🎵",
+          "label": "Hund bellt"
+        },
+        "c": {
+          "icon": "🎵",
+          "label": "Auto fährt vorbei"
+        },
+        "d": {
+          "icon": "🎵",
+          "label": "Wind rauscht"
+        },
+        "e": {
+          "icon": "🎵",
+          "label": "Wasser plätschert"
+        },
+        "f": {
+          "icon": "🎵",
+          "label": "Telefon klingelt"
+        },
+        "g": {
+          "icon": "🎵",
+          "label": "Kinder lachen"
+        },
+        "h": {
+          "icon": "🎵",
+          "label": "Fahrradklingel"
+        },
+        "i": {
+          "icon": "🎵",
+          "label": "Mülltonne rumpelt"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set8_t2_1",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Welches Geräusch hört man zu Beginn der Unterhaltung?",
+          "answer_key": "a",
+          "rationale": "Zu Beginn hört man Vogelgezwitscher, das die Szene im Wald einleitet.",
+          "status": "needs_fix",
+          "solver_answer": "f",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Thomas",
+            "Solver mismatch: key='a', solver='f'",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t2_2",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Welches Geräusch wird erwähnt, als Laura ihr Haustier erwähnt?",
+          "answer_key": "b",
+          "rationale": "Laura sagt, ihr Hund bellt, deshalb ist das Geräusch 'Hund bellt'.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Thomas",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t2_3",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Welches Geräusch hört man, wenn Thomas über die Anfahrt spricht?",
+          "answer_key": "c",
+          "rationale": "Thomas spricht über die Anfahrt, ein Auto fährt vorbei, das Geräusch ist 'Auto fährt vorbei'.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Thomas",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t2_4",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Welches Geräusch wird beschrieben, als sie am Fluss ankommen?",
+          "answer_key": "e",
+          "rationale": "Am Fluss hört man Wasser plätschern, das ist das Geräusch.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Thomas",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t2_5",
+          "set_id": "set8",
+          "teil": 2,
+          "prompt": "Welches Geräusch hört man, als sie das Lager aufbauen?",
+          "answer_key": "d",
+          "rationale": "Beim Aufbauen weht der Wind, das Geräusch ist 'Wind rauscht'.",
+          "status": "needs_fix",
+          "solver_answer": "i",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Thomas",
+            "Solver mismatch: key='d', solver='i'",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set8_t3_1",
+          "set_id": "set8",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Tom",
+              "gender": "male",
+              "text": "Hallo, hast du Zeit am Samstag?"
+            },
+            {
+              "speaker": "Lea",
+              "gender": "female",
+              "text": "Ja, ich möchte im Park Kaffee trinken."
+            }
+          ],
+          "prompt": "Wo treffen sie sich?",
+          "options": {
+            "a": {
+              "icon": "🌳",
+              "label": "im Park"
+            },
+            "b": {
+              "icon": "☕",
+              "label": "im Café"
+            },
+            "c": {
+              "icon": "📚",
+              "label": "in der Bibliothek"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Sie sagen, sie treffen sich im Park.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Lea, Lukas, Markus, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t3_2",
+          "set_id": "set8",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Markus",
+              "gender": "male",
+              "text": "Ich brauche ein Ticket nach Berlin."
+            },
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Der Zug fährt um acht Uhr, das kostet zehn Euro."
+            }
+          ],
+          "prompt": "Wohin will er fahren?",
+          "options": {
+            "a": {
+              "icon": "🐻",
+              "label": "nach Berlin"
+            },
+            "b": {
+              "icon": "🥨",
+              "label": "nach München"
+            },
+            "c": {
+              "icon": "⚓",
+              "label": "nach Hamburg"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Er erwähnt das Ziel Berlin.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Lea, Lukas, Markus, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t3_3",
+          "set_id": "set8",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Sofia",
+              "gender": "female",
+              "text": "Ich suche ein Haustier."
+            },
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Wir haben einen kleinen Hund im Tierheim."
+            }
+          ],
+          "prompt": "Welches Tier wird angeboten?",
+          "options": {
+            "a": {
+              "icon": "🐶",
+              "label": "Hund"
+            },
+            "b": {
+              "icon": "🐱",
+              "label": "Katze"
+            },
+            "c": {
+              "icon": "🐰",
+              "label": "Kaninchen"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Lukas sagt, es gibt einen Hund.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Lea, Lukas, Markus, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t3_4",
+          "set_id": "set8",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Nina",
+              "gender": "female",
+              "text": "Der Kochkurs beginnt nächste Woche."
+            },
+            {
+              "speaker": "Paul",
+              "gender": "male",
+              "text": "An welchem Tag ist er?"
+            },
+            {
+              "speaker": "Nina",
+              "gender": "female",
+              "text": "Am Mittwoch um 18 Uhr."
+            }
+          ],
+          "prompt": "An welchem Tag findet der Kurs statt?",
+          "options": {
+            "a": {
+              "icon": "📅",
+              "label": "Montag"
+            },
+            "b": {
+              "icon": "🗓️",
+              "label": "Mittwoch"
+            },
+            "c": {
+              "icon": "🎉",
+              "label": "Freitag"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Nina nennt den Mittwoch.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Lea, Lukas, Markus, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t3_5",
+          "set_id": "set8",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Clara",
+              "gender": "female",
+              "text": "Die Bibliothek veranstaltet ein Lesefest."
+            },
+            {
+              "speaker": "Jonas",
+              "gender": "male",
+              "text": "Wann ist das?"
+            },
+            {
+              "speaker": "Clara",
+              "gender": "female",
+              "text": "Am ersten Sonntag im Monat."
+            }
+          ],
+          "prompt": "Was findet in der Bibliothek statt?",
+          "options": {
+            "a": {
+              "icon": "📖",
+              "label": "Lesefest"
+            },
+            "b": {
+              "icon": "🎬",
+              "label": "Filmabend"
+            },
+            "c": {
+              "icon": "🎵",
+              "label": "Konzert"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Clara sagt, es gibt ein Lesefest.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Lea, Lukas, Markus, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Neuer Yoga‑Kurs im Kulturzentrum",
+      "script": [
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Willkommen zu unserem Radioprogramm. Heute spreche ich mit Tom, dem Leiter des neuen Yoga‑Kurses im Kulturzentrum. Tom, wann beginnt der Kurs?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Der Kurs startet am Mittwoch um 18 Uhr. Er dauert acht Wochen und findet jeden Mittwoch statt. Die Teilnahme ist kostenlos, aber man muss sich vorher anmelden."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set8_t4_1",
+          "set_id": "set8",
+          "teil": 4,
+          "statement": "Der Yoga‑Kurs beginnt am Dienstag.",
+          "answer_key": "falsch",
+          "rationale": "Im Interview sagt Tom, der Kurs startet am Mittwoch.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t4_2",
+          "set_id": "set8",
+          "teil": 4,
+          "statement": "Der Kurs dauert acht Wochen.",
+          "answer_key": "richtig",
+          "rationale": "Tom erwähnt, dass der Kurs acht Wochen dauert.",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t4_3",
+          "set_id": "set8",
+          "teil": 4,
+          "statement": "Die Teilnahme ist kostenpflichtig.",
+          "answer_key": "falsch",
+          "rationale": "Tom sagt, die Teilnahme ist kostenlos.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t4_4",
+          "set_id": "set8",
+          "teil": 4,
+          "statement": "Man kann sich auch spontan ohne Anmeldung anmelden.",
+          "answer_key": "falsch",
+          "rationale": "Tom erklärt, man muss sich vorher anmelden.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set8_t4_5",
+          "set_id": "set8",
+          "teil": 4,
+          "statement": "Der Kurs findet im Kulturzentrum statt.",
+          "answer_key": "richtig",
+          "rationale": "Im Interview wird das Kulturzentrum als Ort genannt.",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Tom",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    }
+  ]
+}

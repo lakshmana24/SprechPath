@@ -1,0 +1,52 @@
+{
+  "module": "schreiben",
+  "set_id": "set6",
+  "tasks": [
+    {
+      "id": "schreiben_set6_t1",
+      "set_id": "set6",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du möchtest deine Nachbarin Anna zu einem Grillabend am Sonntag einladen, weil das Wetter gut ist.",
+      "content_points": [
+        "Begrüßung und kurzer Smalltalk",
+        "Einladung zum Grillen am Sonntag um 15 Uhr",
+        "Bitte um kurze Rückmeldung"
+      ],
+      "sample_solution": "Hey Anna, am Sonntag soll das Wetter schön sein. Hast du Lust, bei mir zu grillen? Wir starten um 15 Uhr. Sag bitte Bescheid!",
+      "rationale": "Die Aufgabe prüft, ob die Lernenden eine informelle SMS mit einfacher Struktur, gängigen Vokabeln und den geforderten Informationen (Begrüßung, Termin, Rückmeldung) schreiben können. Die Wortzahl liegt im vorgegebenen Bereich und die Sprache entspricht dem A2‑Niveau.",
+      "status": "needs_fix",
+      "solver_answer": "missing:No explicit greeting (Begrüßung) or smalltalk beyond the weather statement; the invitation and request for feedback are present.",
+      "flags": [
+        "Overused character/topic name(s) across registry (>=4 uses): Anna, Bescheid, Hast, Hey",
+        "Solver check flagged: missing:No explicit greeting (Begrüßung) or smalltalk beyond the weather statement; the invitation and request for feedback are present."
+      ]
+    },
+    {
+      "id": "schreiben_set6_t2",
+      "set_id": "set6",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie haben sich für einen Kochkurs in Ihrer Stadt angemeldet und benötigen noch Informationen zum genauen Termin, den benötigten Utensilien und einer Rezeptliste.",
+      "content_points": [
+        "Nachfrage nach genauer Uhrzeit",
+        "Frage nach benötigten Küchenutensilien",
+        "Bitte um Rezeptliste"
+      ],
+      "sample_solution": "Sehr geehrte Frau Schmidt, ich habe mich für den Kochkurs am 15. Mai angemeldet. Können Sie mir die genaue Uhrzeit und die benötigten Küchenutensilien nennen? Außerdem bitte ich um die Rezeptliste. Vielen Dank, Anna Weber.",
+      "rationale": "Die Aufgabe verlangt eine kurze, semi-formelle E‑Mail mit Sie‑Anrede. Sie verwendet einfache Sätze, Präsens und Modalverb \"können\", typische A2‑Wortschatz (Kochkurs, Uhrzeit, Utensilien, Rezeptliste) und klare Struktur. Die Wortzahl liegt zwischen 30 und 40, passend für das Niveau.",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Sentence with 23 words exceeds hard max 20",
+        "Overused character/topic name(s) across registry (>=4 uses): Anna"
+      ]
+    }
+  ]
+}

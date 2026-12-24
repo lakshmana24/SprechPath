@@ -1,0 +1,53 @@
+{
+  "module": "schreiben",
+  "set_id": "set4",
+  "tasks": [
+    {
+      "id": "schreiben_set4_t1",
+      "set_id": "set4",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du möchtest deine Cousine Lina zu einem Picknick im Stadtpark am kommenden Samstag einladen und brauchst ihre Hilfe bei der Verpflegung.",
+      "content_points": [
+        "Datum und Uhrzeit vorschlagen",
+        "Was du mitbringst angeben",
+        "Freund um Mitbringen von etwas bitten und Rückmeldung erfragen"
+      ],
+      "sample_solution": "Hey Lina, hast du am Samstag Zeit für ein Picknick im Stadtpark? Ich bringe Sandwiches, du könntest Getränke und Obst mitbringen. Bitte sag Bescheid!",
+      "rationale": "Die Aufgabe fordert eine kurze, informelle SMS (20‑30 Wörter) im Du‑Register, passend zum A2‑Niveau. Der Text enthält ein konkretes Datum, einen Ort, ein Angebot zum Mitbringen von Essen und die Bitte um Rückmeldung – genau die drei geforderten Inhaltspunkte. Die Sprache ist einfach, nutzt Präsens und Modalverb „könntest“, und die Satzlänge bleibt im A2‑Rahmen.",
+      "status": "needs_fix",
+      "solver_answer": "missing:No specific time proposed (only 'Saturday')",
+      "flags": [
+        "Sentence with 21 words exceeds hard max 20",
+        "Overused character/topic name(s) across registry (>=4 uses): Ich",
+        "Solver check flagged: missing:No specific time proposed (only 'Saturday')"
+      ]
+    },
+    {
+      "id": "schreiben_set4_t2",
+      "set_id": "set4",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie haben sich für einen Deutschkurs an der Volkshochschule angemeldet und benötigen weitere Informationen zum genauen Kursbeginn, den benötigten Unterlagen und einer Bestätigung per E‑Mail.",
+      "content_points": [
+        "Fragen zum genauen Beginn der ersten Stunde",
+        "Nachfrage zu den erforderlichen Unterlagen",
+        "Bitte um Bestätigung per E‑Mail"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller,\n\nich habe mich für den Deutschkurs ab 10. Oktober angemeldet und habe Fragen. Wann beginnt die erste Stunde? Welche Unterlagen brauche ich? Können Sie mir die Bestätigung per E‑Mail schicken?\n\nMit Grüßen,\nAnna Schmidt",
+      "rationale": "Die Aufgabe trainiert das Schreiben einer kurzen, semi‑formellen E‑Mail im Sie‑Register. Die Teilnehmenden üben, Informationen zu Kurszeiten, Materialien und Bestätigungen zu erfragen – typische A2‑Kommunikationssituationen. Die Wortvorgabe (30‑40 Wörter) zwingt zu knappen Sätzen, die dem A2‑Niveau entsprechen. Die geforderten Punkte decken drei einfache Fragen ab, die mit Präsens, Perfekt und Modalverben formuliert werden können, und fördern die Nutzung von gängigen Connectoren (und, weil, dass).",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Sentence with 25 words exceeds hard max 20",
+        "Overused character/topic name(s) across registry (>=4 uses): Anna, Fragen"
+      ]
+    }
+  ]
+}

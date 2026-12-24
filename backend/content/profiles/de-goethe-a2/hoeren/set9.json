@@ -1,0 +1,648 @@
+{
+  "module": "hoeren",
+  "set_id": "set9",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set9_t1_1",
+          "set_id": "set9",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht die Post. Ihr Paket wurde heute zugestellt, aber niemand war zu Hause."
+            }
+          ],
+          "prompt": "Was soll der Empfänger jetzt tun?",
+          "options": {
+            "a": "Das Paket abholen",
+            "b": "Einen neuen Liefertermin vereinbaren",
+            "c": "Das Paket zurückschicken"
+          },
+          "answer_key": "b",
+          "rationale": "Da niemand zu Hause war, muss ein neuer Liefertermin vereinbart werden.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Solver mismatch: key='b', solver='a'",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t1_2",
+          "set_id": "set9",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist das Schwimmbad. Ab Montag haben wir von 8 bis 20 Uhr geöffnet."
+            }
+          ],
+          "prompt": "Wie lange ist das Schwimmbad jetzt täglich geöffnet?",
+          "options": {
+            "a": "10 Stunden",
+            "b": "12 Stunden",
+            "c": "14 Stunden"
+          },
+          "answer_key": "b",
+          "rationale": "Von 8 bis 20 Uhr sind es 12 Stunden.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Solver mismatch: key='b', solver='c'",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t1_3",
+          "set_id": "set9",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Morgen, das ist Ihre Zahnarztpraxis. Ihr Termin am Freitag um 15 Uhr wurde auf Mittwoch verschoben."
+            }
+          ],
+          "prompt": "Wohin wurde der Termin verschoben?",
+          "options": {
+            "a": "Montag",
+            "b": "Dienstag",
+            "c": "Mittwoch"
+          },
+          "answer_key": "c",
+          "rationale": "Im Text steht, dass der Termin auf Mittwoch verschoben wurde.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t1_4",
+          "set_id": "set9",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Liebe Nachbarn, am Samstag findet eine Müllsammelaktion im Stadtpark von 9 bis 12 Uhr statt."
+            }
+          ],
+          "prompt": "Wann beginnt die Müllsammelaktion?",
+          "options": {
+            "a": "8 Uhr",
+            "b": "9 Uhr",
+            "c": "10 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ankündigung nennt den Beginn um 9 Uhr.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t1_5",
+          "set_id": "set9",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Hallo, hier ist Anna. Ich lade dich zu meiner Geburtstagsparty am Sonntag um 18 Uhr ein."
+            }
+          ],
+          "prompt": "An welchem Tag ist die Party?",
+          "options": {
+            "a": "Samstag",
+            "b": "Sonntag",
+            "c": "Montag"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text wird der Sonntag als Tag der Party genannt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Ein neues Hobby im Park",
+      "script": [
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Hallo Lena, hast du am Samstag Zeit?"
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Ja, ich habe frei. Was hast du im Kopf?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Ich möchte den neuen Gemeinschaftsgarten im Stadtteil besuchen."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Das klingt gut. Ich habe auch einen Kochkurs gefunden."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Super! Der Kurs ist am Nachmittag und dauert zwei Stunden."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Nach dem Kurs könnten wir eine Fahrradtour am Fluss machen."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Gute Idee. Dann fahren wir zurück und trinken Kaffee im Café."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Im Café gibt es eine Leseecke. Wir können ein Buch lesen."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Am Abend gibt es im Park ein kleines Konzert."
+        },
+        {
+          "speaker": "Lena",
+          "gender": "female",
+          "text": "Dann gehen wir nach dem Café zum Konzert."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🎵",
+          "label": "Gemeinschaftsgarten besuchen"
+        },
+        "b": {
+          "icon": "🎵",
+          "label": "Kochkurs machen"
+        },
+        "c": {
+          "icon": "🎵",
+          "label": "Fahrradtour am Fluss"
+        },
+        "d": {
+          "icon": "🎵",
+          "label": "Buch im Café lesen"
+        },
+        "e": {
+          "icon": "🎵",
+          "label": "Konzert im Park hören"
+        },
+        "f": {
+          "icon": "🎵",
+          "label": "Film im Kino schauen"
+        },
+        "g": {
+          "icon": "🎵",
+          "label": "Yoga im Kulturzentrum"
+        },
+        "h": {
+          "icon": "🎵",
+          "label": "Museumsführung besuchen"
+        },
+        "i": {
+          "icon": "🎵",
+          "label": "Freunde zum Grillen einladen"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set9_t2_1",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Was wollen Tom und Lena am Samstag zuerst machen?",
+          "answer_key": "a",
+          "rationale": "Tom schlägt vor, den Gemeinschaftsgarten zu besuchen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t2_2",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Welchen Kurs möchte Lena besuchen?",
+          "answer_key": "b",
+          "rationale": "Lena erwähnt, dass sie einen Kochkurs gefunden hat.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t2_3",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Welche Aktivität planen sie nach dem Kochkurs?",
+          "answer_key": "c",
+          "rationale": "Lena schlägt eine Fahrradtour am Fluss nach dem Kurs vor.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t2_4",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Wo wollen sie nach der Fahrradtour etwas trinken?",
+          "answer_key": "d",
+          "rationale": "Tom sagt, sie trinken Kaffee im Café, wo sie ein Buch lesen können.",
+          "status": "needs_fix",
+          "solver_answer": "d",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t2_5",
+          "set_id": "set9",
+          "teil": 2,
+          "prompt": "Was findet am Abend im Park statt?",
+          "answer_key": "e",
+          "rationale": "Tom erwähnt ein kleines Konzert im Park am Abend.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Lena, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set9_t3_1",
+          "set_id": "set9",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Hallo, willst du heute Nachmittag Kaffee trinken?"
+            },
+            {
+              "speaker": "Mark",
+              "gender": "male",
+              "text": "Ja, gern. Wir treffen uns um drei im Café neben dem Park."
+            },
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Super, ich bringe die Zeitung mit."
+            },
+            {
+              "speaker": "Mark",
+              "gender": "male",
+              "text": "Dann bis später."
+            }
+          ],
+          "prompt": "Was haben die beiden vor?",
+          "options": {
+            "a": {
+              "icon": "☕",
+              "label": "Zusammen Kaffee trinken"
+            },
+            "b": {
+              "icon": "🏃",
+              "label": "Zusammen joggen"
+            },
+            "c": {
+              "icon": "🏊",
+              "label": "Zusammen schwimmen"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Im Dialog vereinbaren sie ein Treffen im Café zum Kaffeetrinken.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lea, Lukas, Mark, Mia, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t3_2",
+          "set_id": "set9",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Lea",
+              "gender": "female",
+              "text": "Ich suche ein Geschenk für meine Nichte."
+            },
+            {
+              "speaker": "Tom",
+              "gender": "male",
+              "text": "Was mag sie denn am liebsten?"
+            },
+            {
+              "speaker": "Lea",
+              "gender": "female",
+              "text": "Sie liebt bunte Spielzeuge."
+            },
+            {
+              "speaker": "Tom",
+              "gender": "male",
+              "text": "Dann schaue ich im Spielzeugbereich."
+            }
+          ],
+          "prompt": "Was sucht die Frau?",
+          "options": {
+            "a": {
+              "icon": "📚",
+              "label": "Ein Buch"
+            },
+            "b": {
+              "icon": "🧴",
+              "label": "Ein Parfüm"
+            },
+            "c": {
+              "icon": "🧸",
+              "label": "Ein Spielzeug"
+            }
+          },
+          "answer_key": "c",
+          "rationale": "Lea sagt, ihre Nichte liebt bunte Spielzeuge, also sucht sie ein Spielzeug.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lea, Lukas, Mark, Mia, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t3_3",
+          "set_id": "set9",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Jan",
+              "gender": "male",
+              "text": "Der Zug ist verspätet, wir nehmen den Bus."
+            },
+            {
+              "speaker": "Mia",
+              "gender": "female",
+              "text": "Welcher Bus fährt zum Museum?"
+            },
+            {
+              "speaker": "Jan",
+              "gender": "male",
+              "text": "Der Linie 5 fährt direkt dorthin."
+            },
+            {
+              "speaker": "Mia",
+              "gender": "female",
+              "text": "Gut, wir steigen in fünf Minuten ein."
+            }
+          ],
+          "prompt": "Wohin fahren sie?",
+          "options": {
+            "a": {
+              "icon": "🛒",
+              "label": "Zum Supermarkt"
+            },
+            "b": {
+              "icon": "🏛️",
+              "label": "Zum Museum"
+            },
+            "c": {
+              "icon": "🏊",
+              "label": "Zum Schwimmbad"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Jan nennt die Buslinie 5, die direkt zum Museum fährt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lea, Lukas, Mark, Mia, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t3_4",
+          "set_id": "set9",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Sophie",
+              "gender": "female",
+              "text": "Kannst du mir beim Umzug helfen?"
+            },
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Klar, ich komme am Samstag."
+            },
+            {
+              "speaker": "Sophie",
+              "gender": "female",
+              "text": "Wir tragen die Möbel in den Aufzug."
+            },
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Dann geht es schneller."
+            }
+          ],
+          "prompt": "Was machen die beiden?",
+          "options": {
+            "a": {
+              "icon": "🍳",
+              "label": "Sie kochen zusammen"
+            },
+            "b": {
+              "icon": "📦",
+              "label": "Sie helfen beim Umzug"
+            },
+            "c": {
+              "icon": "🎬",
+              "label": "Sie gehen ins Kino"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sie sprechen davon, Möbel zu tragen und beim Umzug zu helfen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lea, Lukas, Mark, Mia, Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Interview über den neuen Spielplatz im Viertel",
+      "script": [
+        {
+          "speaker": "Lina",
+          "gender": "female",
+          "text": "Hallo, hier ist Lina im Radio. Heute spreche ich mit Tom über den neuen Spielplatz."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Hallo Lina, ich bin Tom, Projektleiter vom Spielplatz."
+        },
+        {
+          "speaker": "Lina",
+          "gender": "female",
+          "text": "Wann wird der Spielplatz eröffnet?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Er öffnet nächsten Samstag, am 15. Mai."
+        },
+        {
+          "speaker": "Lina",
+          "gender": "female",
+          "text": "Was gibt es dort zu spielen?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Es gibt eine Rutsche, ein Klettergerüst und eine Schaukel."
+        },
+        {
+          "speaker": "Lina",
+          "gender": "female",
+          "text": "Wie haben die Nachbarn geholfen?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Viele Nachbarn haben beim Bau mitgeholfen und Blumen gepflanzt."
+        },
+        {
+          "speaker": "Lina",
+          "gender": "female",
+          "text": "Gibt es ein Fest zur Eröffnung?"
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Ja, wir feiern mit Musik und Eis am Nachmittag."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set9_t4_1",
+          "set_id": "set9",
+          "teil": 4,
+          "statement": "Der Spielplatz eröffnet am 15. Mai.",
+          "answer_key": "richtig",
+          "rationale": "Tom sagt: „Er öffnet nächsten Samstag, am 15. Mai.“",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t4_2",
+          "set_id": "set9",
+          "teil": 4,
+          "statement": "Es gibt dort ein Trampolin.",
+          "answer_key": "falsch",
+          "rationale": "Im Dialog werden nur Rutsche, Klettergerüst und Schaukel genannt.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t4_3",
+          "set_id": "set9",
+          "teil": 4,
+          "statement": "Viele Nachbarn haben beim Bau mitgeholfen.",
+          "answer_key": "richtig",
+          "rationale": "Tom erklärt: „Viele Nachbarn haben beim Bau mitgeholfen …“",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t4_4",
+          "set_id": "set9",
+          "teil": 4,
+          "statement": "Das Eröffnungsfest findet am Abend statt.",
+          "answer_key": "falsch",
+          "rationale": "Tom sagt, das Fest ist am Nachmittag mit Musik und Eis.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        },
+        {
+          "id": "hoeren_set9_t5_5",
+          "set_id": "set9",
+          "teil": 4,
+          "statement": "Tom ist der Bürgermeister.",
+          "answer_key": "falsch",
+          "rationale": "Tom stellt sich als Projektleiter vom Spielplatz vor, nicht als Bürgermeister.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Tom",
+            "Balance: Hören key 'b' is overrepresented (6/9, 67%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

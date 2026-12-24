@@ -1,0 +1,409 @@
+{
+  "module": "lesen",
+  "set_id": "set6",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Kostenloser Yogakurs im Stadtpark",
+      "text_type": "newspaper",
+      "body": "Ab nächsten Mittwoch startet ein kostenloser Yogakurs im Stadtpark. Der Kurs findet jeden Mittwoch um 18:00 Uhr statt und dauert 45 Minuten. Anna Müller, eine erfahrene Yogalehrerin, leitet die Stunde. Sie erklärt einfache Übungen, die für Anfänger geeignet sind. Die Teilnehmer sollen ein Handtuch und eine Wasserflasche mitbringen. Die Anmeldung ist per E‑Mail an yogapark@stadt.de möglich. Die Plätze sind begrenzt, deshalb wird empfohlen, sich früh anzumelden. Der Kurs ist für alle Altersgruppen offen und kostet nichts. Jede Woche gibt es danach einen kurzen Austausch. Die Stadt unterstützt das Projekt mit Matten und Lautsprechern. Die Kinder können nach dem Kurs im Spielplatz spielen.",
+      "items": [
+        {
+          "id": "lesen_set6_t1_1",
+          "set_id": "set6",
+          "teil": 1,
+          "prompt": "Wann findet der Yogakurs statt?",
+          "options": {
+            "a": "jeden Montag",
+            "b": "jeden Mittwoch",
+            "c": "jeden Freitag"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt: \"Der Kurs findet jeden Mittwoch…\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t1_2",
+          "set_id": "set6",
+          "teil": 1,
+          "prompt": "Wer leitet den Kurs?",
+          "options": {
+            "a": "Anna Müller",
+            "b": "Peter Schmidt",
+            "c": "Laura Becker"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht: \"Anna Müller, eine erfahrene Yogalehrerin, leitet die Stunde.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t1_3",
+          "set_id": "set6",
+          "teil": 1,
+          "prompt": "Wie lange dauert jede Einheit?",
+          "options": {
+            "a": "30 Minuten",
+            "b": "45 Minuten",
+            "c": "60 Minuten"
+          },
+          "answer_key": "b",
+          "rationale": "Der Kurs \"dauert 45 Minuten\" laut Text.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t1_4",
+          "set_id": "set6",
+          "teil": 1,
+          "prompt": "Wie kann man sich anmelden?",
+          "options": {
+            "a": "per Telefon",
+            "b": "per E‑Mail",
+            "c": "persönlich im Rathaus"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text nennt: \"Die Anmeldung ist per E‑Mail…\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t1_5",
+          "set_id": "set6",
+          "teil": 1,
+          "prompt": "Für wen ist der Kurs geeignet?",
+          "options": {
+            "a": "nur für Kinder",
+            "b": "nur für Senioren",
+            "c": "für alle Altersgruppen"
+          },
+          "answer_key": "c",
+          "rationale": "Im Text steht: \"Der Kurs ist für alle Altersgruppen offen.\"",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Neuer Spielplatz im Stadtpark – Hinweis",
+      "text_type": "notice",
+      "body": "Liebe Nachbarschaft, ab dem 1. Juni wird im Stadtpark ein neuer Spielplatz gebaut. Die Bauarbeiten dauern bis zum 15. Juli. Während dieser Zeit ist das Feld für Ballspiele gesperrt. Bitte achten Sie auf die Absperrungen und halten Sie Kinder vom Baugelände fern. Der fertige Spielplatz hat Schaukeln, Klettergerüste und ein Sandbecken. Er ist täglich von 8 bis 20 Uhr geöffnet. Für Fragen stehen die Mitarbeiter im Bürgerbüro Montag bis Freitag von 9 bis 12 Uhr bereit. Wir freuen uns auf viele fröhliche Spielstunden! Die Nutzung ist kostenlos. Bitte melden Sie Schäden sofort.",
+      "items": [
+        {
+          "id": "lesen_set6_t2_1",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Wann beginnt der Bau des neuen Spielplatzes?",
+          "options": {
+            "a": "1. Juni",
+            "b": "15. Juli",
+            "c": "1. August"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht, dass der Bau ab dem 1. Juni startet.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t2_2",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Bis wann sind die Bauarbeiten geplant?",
+          "options": {
+            "a": "1. Juli",
+            "b": "15. Juli",
+            "c": "30. Juni"
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis nennt das Enddatum der Bauarbeiten: 15. Juli.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t2_3",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Welche Spielgeräte gibt es laut Hinweis?",
+          "options": {
+            "a": "Rutsche",
+            "b": "Schaukeln, Klettergerüste und Sandbecken",
+            "c": "Karussell"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text werden Schaukeln, Klettergerüste und ein Sandbecken genannt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t2_4",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Wie lange ist der Spielplatz täglich geöffnet?",
+          "options": {
+            "a": "6 bis 22 Uhr",
+            "b": "8 bis 20 Uhr",
+            "c": "9 bis 18 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Die Öffnungszeiten sind im Text mit 8 bis 20 Uhr angegeben.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t2_5",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Wo können Fragen gestellt werden?",
+          "options": {
+            "a": "im Rathaus",
+            "b": "im Bürgerbüro",
+            "c": "im Sportverein"
+          },
+          "answer_key": "b",
+          "rationale": "Fragen können im Bürgerbüro gestellt werden, wie im Text steht.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Potluck am Freitag",
+      "text_type": "email",
+      "body": "Hallo zusammen, ich lade euch herzlich zu einem kleinen Potluck bei mir zu Hause ein. Wir treffen uns am Freitag, den 15. März, um 18:30 Uhr in meiner Wohnung in der Lindenstraße 12. Jeder bringt bitte eine Kleinigkeit zu essen oder zu trinken mit. Ich stelle die Teller und Gläser bereit. Wer mag, kann auch ein Spiel mitbringen. Bitte sagt mir bis Mittwoch Bescheid, ob ihr kommen könnt, damit ich genug Sitzplätze vorbereiten kann. Ich freue mich auf einen gemütlichen Abend mit euch! Liebe Grüße, Anna Vegane Snacks sind ebenfalls gern gesehen. Ich habe eine kleine Musikanlage, die leise Hintergrundmusik spielt.",
+      "items": [
+        {
+          "id": "lesen_set6_t3_1",
+          "set_id": "set6",
+          "teil": 3,
+          "prompt": "Wer organisiert das Potluck?",
+          "options": {
+            "a": "Anna",
+            "b": "Peter",
+            "c": "Maria"
+          },
+          "answer_key": "a",
+          "rationale": "Der Absender der E‑Mail heißt Anna.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t3_2",
+          "set_id": "set6",
+          "teil": 3,
+          "prompt": "An welchem Tag findet das Treffen statt?",
+          "options": {
+            "a": "Montag",
+            "b": "Freitag",
+            "c": "Sonntag"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"Wir treffen uns am Freitag...\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t3_3",
+          "set_id": "set6",
+          "teil": 3,
+          "prompt": "Wie spät beginnt das Treffen?",
+          "options": {
+            "a": "17:00 Uhr",
+            "b": "18:30 Uhr",
+            "c": "20:00 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Die Zeit wird mit 18:30 Uhr angegeben.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t3_4",
+          "set_id": "set6",
+          "teil": 3,
+          "prompt": "Was soll jeder mitbringen?",
+          "options": {
+            "a": "Nur Getränke",
+            "b": "Eine Kleinigkeit zu essen oder zu trinken",
+            "c": "Nur ein Spiel"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text fordert: \"Jeder bringt bitte eine Kleinigkeit zu essen oder zu trinken mit.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t3_5",
+          "set_id": "set6",
+          "teil": 3,
+          "prompt": "Welche Musik wird gespielt?",
+          "options": {
+            "a": "Laut Rockmusik",
+            "b": "Leise Hintergrundmusik",
+            "c": "Keine Musik"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"die leise Hintergrundmusik spielt.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Alltagsanzeigen",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Kleinwagen zu verkaufen",
+          "body": "Ich verkaufe einen kleinen blauen Wagen. Preis 3000 Euro. Besichtigung nach Absprache."
+        },
+        {
+          "label": "b",
+          "title": "Kinderbetreuung gesucht",
+          "body": "Ich suche eine zuverlässige Person für meine 4‑jährige Tochter. Arbeit nachmittags, 2 Stunden, 8 Euro pro Stunde."
+        },
+        {
+          "label": "c",
+          "title": "Gartenwerkzeug zu verschenken",
+          "body": "Ich verschenke alte Schaufel und Harke. Abholung im Hof. Nur für Nachbarn."
+        },
+        {
+          "label": "d",
+          "title": "Sprachkurs Deutsch A2",
+          "body": "Ich biete einen wöchentlichen Deutschkurs an. Jeden Mittwoch 18 Uhr, 5 Euro pro Stunde."
+        },
+        {
+          "label": "e",
+          "title": "Wohnungszimmermöbel zu vermieten",
+          "body": "Ich vermiete ein gemütliches Wohnzimmer für Kurzzeit. 50 Euro pro Woche, Küche inklusive."
+        },
+        {
+          "label": "f",
+          "title": "Hundespaziergang",
+          "body": "Ich gehe gern mit Hunden spazieren. 30 Minuten, 5 Euro pro Runde. Kontakt per Telefon."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set6_t4_1",
+          "set_id": "set6",
+          "teil": 4,
+          "person_name": "Anna Müller",
+          "situation": "Anna sucht einen kleinen Wagen für die Arbeit.",
+          "answer_key": "a",
+          "rationale": "Anzeige a bietet einen kleinen Wagen zum Verkauf, passend zu Annas Wunsch.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t4_2",
+          "set_id": "set6",
+          "teil": 4,
+          "person_name": "Bernd Schmidt",
+          "situation": "Bernd braucht Hilfe für seine Tochter nach der Schule.",
+          "answer_key": "b",
+          "rationale": "Anzeige b sucht eine Betreuungsperson für ein Kind, genau das, was Bernd braucht.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t4_3",
+          "set_id": "set6",
+          "teil": 4,
+          "person_name": "Clara Weber",
+          "situation": "Clara möchte Gartenwerkzeug bekommen.",
+          "answer_key": "c",
+          "rationale": "Anzeige c verschenkt Schaufel und Harke, das gesuchte Gartenwerkzeug für Clara.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set6_t4_4",
+          "set_id": "set6",
+          "teil": 4,
+          "person_name": "David Braun",
+          "situation": "David will Deutsch lernen, aber hat keinen Kurs gefunden.",
+          "answer_key": "d",
+          "rationale": "Anzeige d bietet einen Deutschkurs A2 an, passend für Davids Lernwunsch.",
+          "status": "needs_fix",
+          "solver_answer": "d",
+          "flags": [
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'b' is overrepresented (11/15, 73%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

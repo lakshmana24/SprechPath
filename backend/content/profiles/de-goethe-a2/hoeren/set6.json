@@ -1,0 +1,667 @@
+{
+  "module": "hoeren",
+  "set_id": "set6",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set6_t1_1",
+          "set_id": "set6",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht die Praxis Dr. Müller. Ihr Zahnarzttermin ist am Montag um 10 Uhr. Bitte bestätigen Sie den Termin per SMS."
+            }
+          ],
+          "prompt": "Was soll der Hörer tun?",
+          "options": {
+            "a": "Den Termin absagen",
+            "b": "Den Termin bestätigen",
+            "c": "Einen neuen Termin vereinbaren"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ansage bittet ausdrücklich um eine Bestätigung per SMS.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t1_2",
+          "set_id": "set6",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Achtung, der Zug nach Hamburg hat Verspätung von 15 Minuten. Bitte bleiben Sie am Bahnsteig."
+            }
+          ],
+          "prompt": "Wie lange verspätet sich der Zug?",
+          "options": {
+            "a": "5 Minuten",
+            "b": "15 Minuten",
+            "c": "30 Minuten"
+          },
+          "answer_key": "b",
+          "rationale": "Die Durchsage nennt eine Verspätung von 15 Minuten.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t1_3",
+          "set_id": "set6",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Hallo, hier ist Ihre Nachbarin Frau Schmidt. Ich habe ein Paket für Sie erhalten. Ich bringe es morgen vormittag vorbei."
+            }
+          ],
+          "prompt": "Wann wird das Paket gebracht?",
+          "options": {
+            "a": "Heute Abend",
+            "b": "Morgen Vormittag",
+            "c": "Übermorgen"
+          },
+          "answer_key": "b",
+          "rationale": "Die Nachbarin sagt, sie bringt das Paket morgen Vormittag.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t1_4",
+          "set_id": "set6",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Liebe Mitglieder, der Yoga‑Kurs startet am Freitag um 18 Uhr. Bringen Sie Ihre Matte mit."
+            }
+          ],
+          "prompt": "Um wie viel Uhr beginnt der Kurs?",
+          "options": {
+            "a": "16 Uhr",
+            "b": "18 Uhr",
+            "c": "20 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ankündigung nennt den Beginn um 18 Uhr.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t1_5",
+          "set_id": "set6",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hey, hier ist Tom. Wir grillen am Samstag im Park um 13 Uhr. Bring bitte einen Salat mit."
+            }
+          ],
+          "prompt": "Was soll die Person mitbringen?",
+          "options": {
+            "a": "Getränke",
+            "b": "Salat",
+            "c": "Brot"
+          },
+          "answer_key": "b",
+          "rationale": "Tom bittet ausdrücklich, einen Salat mitzubringen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Duplicate topic title 'Was soll der Hörer tun?' matches hoeren/set4/t1",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Ein neuer Flohmarkt im Viertel",
+      "script": [
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Hallo Lea, hast du vom Flohmarkt heute gehört?"
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Ja, ich komme gleich. Es gibt einen Obststand."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Ich will auch einen Kaffee trinken und ein Buch lesen."
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Der Kaffeestand ist neben dem Kinderbereich."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Im Kinderbereich gibt es eine Hüpfburg für die Kleinen."
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Miriam verkauft handgemachten Schmuck am Stand neben dem Essen."
+        },
+        {
+          "speaker": "Tom",
+          "gender": "male",
+          "text": "Es gibt auch Stände mit Kleidung und Kunstwerken."
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Dann gehen wir zuerst zum Obststand und danach zum Kaffee."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🎵",
+          "label": "Stände mit Kleidung"
+        },
+        "b": {
+          "icon": "🎵",
+          "label": "Frisches Obst"
+        },
+        "c": {
+          "icon": "🎵",
+          "label": "Handgemachter Schmuck"
+        },
+        "d": {
+          "icon": "🎵",
+          "label": "Bücher"
+        },
+        "e": {
+          "icon": "🎵",
+          "label": "Kaffee"
+        },
+        "f": {
+          "icon": "🎵",
+          "label": "Musik"
+        },
+        "g": {
+          "icon": "🎵",
+          "label": "Kinderbereich"
+        },
+        "h": {
+          "icon": "🎵",
+          "label": "Kunstwerke"
+        },
+        "i": {
+          "icon": "🎵",
+          "label": "Straßenessen"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set6_t2_1",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Welcher Stand verkauft frisches Obst?",
+          "answer_key": "b",
+          "rationale": "Lea erwähnt, dass es einen Obststand gibt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t2_2",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Wo kann man Kaffee trinken?",
+          "answer_key": "e",
+          "rationale": "Tom will Kaffee, und Lea nennt den Kaffeestand.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t2_3",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Wer verkauft handgemachten Schmuck?",
+          "answer_key": "c",
+          "rationale": "Lea sagt, Miriam verkauft handgemachten Schmuck.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t2_4",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Welcher Bereich ist für Kinder?",
+          "answer_key": "g",
+          "rationale": "Tom erwähnt den Kinderbereich mit einer Hüpfburg.",
+          "status": "needs_fix",
+          "solver_answer": "g",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t2_5",
+          "set_id": "set6",
+          "teil": 2,
+          "prompt": "Welcher Stand bietet Bücher an?",
+          "answer_key": "d",
+          "rationale": "Tom will ein Buch lesen, also gibt es einen Buchstand.",
+          "status": "needs_fix",
+          "solver_answer": "d",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set6_t3_1",
+          "set_id": "set6",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Tim",
+              "gender": "male",
+              "text": "Ich habe heute viel gearbeitet."
+            },
+            {
+              "speaker": "Lena",
+              "gender": "female",
+              "text": "Möchtest du nach der Arbeit schwimmen gehen?"
+            },
+            {
+              "speaker": "Tim",
+              "gender": "male",
+              "text": "Ja, das klingt gut."
+            }
+          ],
+          "prompt": "Was wollen die beiden nach der Arbeit machen?",
+          "options": {
+            "a": {
+              "icon": "🏊",
+              "label": "Schwimmen gehen"
+            },
+            "b": {
+              "icon": "🎬",
+              "label": "Ins Kino gehen"
+            },
+            "c": {
+              "icon": "🛍️",
+              "label": "Einkaufen gehen"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Im Dialog sprechen Tim und Lena darüber, schwimmen zu gehen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t3_2",
+          "set_id": "set6",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Dein altes Fahrrad ist kaputt."
+            },
+            {
+              "speaker": "Ben",
+              "gender": "male",
+              "text": "Kann ich ein neues Fahrrad kaufen?"
+            },
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Ja, wir können am Samstag ins Fachgeschäft gehen."
+            }
+          ],
+          "prompt": "Wohin gehen Anna und Ben am Samstag?",
+          "options": {
+            "a": {
+              "icon": "🧺",
+              "label": "Zum Markt"
+            },
+            "b": {
+              "icon": "🚲",
+              "label": "Ins Fahrradgeschäft"
+            },
+            "c": {
+              "icon": "🎬",
+              "label": "Zum Kino"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sie planen, am Samstag ins Fahrradgeschäft zu gehen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t3_3",
+          "set_id": "set6",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Mark",
+              "gender": "male",
+              "text": "Ich habe heute keinen Kaffee getrunken."
+            },
+            {
+              "speaker": "Sara",
+              "gender": "female",
+              "text": "Wollen wir zusammen eine Pause machen?"
+            },
+            {
+              "speaker": "Mark",
+              "gender": "male",
+              "text": "Gern, wir gehen in die Cafeteria."
+            }
+          ],
+          "prompt": "Wohin gehen Mark und Sara?",
+          "options": {
+            "a": {
+              "icon": "☕",
+              "label": "In die Cafeteria"
+            },
+            "b": {
+              "icon": "🌳",
+              "label": "In den Park"
+            },
+            "c": {
+              "icon": "📚",
+              "label": "In die Bibliothek"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Sie entscheiden sich, in die Cafeteria zu gehen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t3_4",
+          "set_id": "set6",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Klaus",
+              "gender": "male",
+              "text": "Am Sonntag gibt es einen Flohmarkt."
+            },
+            {
+              "speaker": "Petra",
+              "gender": "female",
+              "text": "Möchtest du mitkommen?"
+            },
+            {
+              "speaker": "Klaus",
+              "gender": "male",
+              "text": "Ja, wir treffen uns um zehn Uhr vor dem Rathaus."
+            }
+          ],
+          "prompt": "Wo treffen sich Klaus und Petra?",
+          "options": {
+            "a": {
+              "icon": "🏛️",
+              "label": "Vor dem Rathaus"
+            },
+            "b": {
+              "icon": "🏫",
+              "label": "Vor der Schule"
+            },
+            "c": {
+              "icon": "🌳",
+              "label": "Im Park"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Im Dialog wird das Treffen vor dem Rathaus vereinbart.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t3_5",
+          "set_id": "set6",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Jonas",
+              "gender": "male",
+              "text": "Ich habe einen interessanten Dokumentarfilm gefunden."
+            },
+            {
+              "speaker": "Lea",
+              "gender": "female",
+              "text": "Wollen wir ihn heute Abend zusammen sehen?"
+            },
+            {
+              "speaker": "Jonas",
+              "gender": "male",
+              "text": "Ja, wir starten um acht Uhr im Wohnzimmer."
+            }
+          ],
+          "prompt": "Was wollen Jonas und Lea heute Abend machen?",
+          "options": {
+            "a": {
+              "icon": "🎬",
+              "label": "Film schauen"
+            },
+            "b": {
+              "icon": "🎲",
+              "label": "Spielen"
+            },
+            "c": {
+              "icon": "📖",
+              "label": "Lesen"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Sie wollen den Dokumentarfilm gemeinsam anschauen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark",
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Buchclub im Stadtpark – Interview",
+      "script": [
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Guten Tag, hier spricht Laura vom Radio Stadtklang."
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Hallo Laura, ich bin Markus, Koordinator des Buchclubs im Stadtpark."
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Wie oft trifft ihr euch?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Wir treffen uns jeden zweiten Samstag um zehn Uhr."
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Was liest ihr meistens?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Wir lesen gern aktuelle Romane und manchmal Krimis."
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Kann jeder mitmachen?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Ja, jeder kann kostenlos teilnehmen, nur ein Buch mitbringen."
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Wie kann man sich anmelden?"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Man meldet sich per E‑Mail oder direkt im Park."
+        },
+        {
+          "speaker": "Laura",
+          "gender": "female",
+          "text": "Danke für das Interview, viel Erfolg!"
+        },
+        {
+          "speaker": "Markus",
+          "gender": "male",
+          "text": "Danke, bis bald!"
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set6_t4_1",
+          "set_id": "set6",
+          "teil": 4,
+          "statement": "Der Buchclub trifft sich jeden ersten Samstag im Monat.",
+          "answer_key": "falsch",
+          "rationale": "Markus sagt, sie treffen sich jeden zweiten Samstag.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t4_2",
+          "set_id": "set6",
+          "teil": 4,
+          "statement": "Jeder kann kostenlos am Buchclub teilnehmen.",
+          "answer_key": "richtig",
+          "rationale": "Markus bestätigt, dass die Teilnahme kostenlos ist.",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t4_3",
+          "set_id": "set6",
+          "teil": 4,
+          "statement": "Man muss ein Buch kaufen, um mitzumachen.",
+          "answer_key": "falsch",
+          "rationale": "Man muss nur ein Buch mitbringen, nicht kaufen.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t4_4",
+          "set_id": "set6",
+          "teil": 4,
+          "statement": "Die Treffen finden um zehn Uhr morgens statt.",
+          "answer_key": "richtig",
+          "rationale": "Die Zeit wird mit zehn Uhr angegeben.",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set6_t4_5",
+          "set_id": "set6",
+          "teil": 4,
+          "statement": "Die Gespräche drehen sich nur um Krimis.",
+          "answer_key": "falsch",
+          "rationale": "Sie lesen auch aktuelle Romane, nicht nur Krimis.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Balance: Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    }
+  ]
+}

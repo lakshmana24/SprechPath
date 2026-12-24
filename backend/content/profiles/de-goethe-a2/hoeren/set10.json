@@ -1,0 +1,602 @@
+{
+  "module": "hoeren",
+  "set_id": "set10",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set10_t1_1",
+          "set_id": "set10",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht Frau Keller vom Stadtmuseum. Die Führung um 15 Uhr wurde wegen Regen auf 16 Uhr verschoben."
+            }
+          ],
+          "prompt": "Wann findet die Führung jetzt statt?",
+          "options": {
+            "a": "14 Uhr",
+            "b": "16 Uhr",
+            "c": "nicht statt"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ansage sagt, die Führung wurde auf 16 Uhr verschoben.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t1_2",
+          "set_id": "set10",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist Herr Schmidt von der Bäckerei. Ihr Brot ist fertig, Sie können es heute ab 10 Uhr abholen."
+            }
+          ],
+          "prompt": "Ab wann kann man das Brot abholen?",
+          "options": {
+            "a": "8 Uhr",
+            "b": "10 Uhr",
+            "c": "12 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ansage nennt ausdrücklich 10 Uhr als Abholzeit.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t1_3",
+          "set_id": "set10",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Abend, das ist die Information vom Fitnessstudio. Der Yoga‑Kurs am Mittwoch fällt aus, wir bieten stattdessen einen Pilates‑Kurs an."
+            }
+          ],
+          "prompt": "Welcher Kurs wird stattdessen angeboten?",
+          "options": {
+            "a": "Zumba",
+            "b": "Pilates",
+            "c": "Schwimmen"
+          },
+          "answer_key": "b",
+          "rationale": "In der Ansage wird ein Pilates‑Kurs als Ersatz genannt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t1_4",
+          "set_id": "set10",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "male",
+              "text": "Hallo, hier ist die Post. Ihr Paket ist heute angekommen und liegt in der Filiale Musterstraße 5."
+            }
+          ],
+          "prompt": "Wo liegt das Paket?",
+          "options": {
+            "a": "bei Ihnen zu Hause",
+            "b": "in der Filiale Musterstraße 5",
+            "c": "im Nachbarhaus"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ansage sagt, das Paket liegt in der Filiale Musterstraße 5.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t1_5",
+          "set_id": "set10",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Morgen, hier spricht Frau Novak vom Nachbarschaftsverein. Das Treffen am Freitag beginnt um 19 Uhr im Gemeinschaftsraum."
+            }
+          ],
+          "prompt": "Um wie viel Uhr beginnt das Treffen?",
+          "options": {
+            "a": "18 Uhr",
+            "b": "19 Uhr",
+            "c": "20 Uhr"
+          },
+          "answer_key": "b",
+          "rationale": "Die Ansage nennt 19 Uhr als Beginnzeit des Treffens.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Picknick im Stadtpark",
+      "script": [
+        {
+          "speaker": "Jonas",
+          "gender": "male",
+          "text": "Hallo Lea, hast du am Samstag Zeit?"
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Ja, ich habe frei. Was hast du im Kopf?"
+        },
+        {
+          "speaker": "Jonas",
+          "gender": "male",
+          "text": "Ich möchte ein Picknick im Stadtpark machen."
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Das klingt gut. Wir können eine Decke und Sandwiches mitnehmen."
+        },
+        {
+          "speaker": "Jonas",
+          "gender": "male",
+          "text": "Super. Ich bringe auch Eis mit."
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Ich mag Vanilleeis. Und wir können Frisbee spielen."
+        },
+        {
+          "speaker": "Jonas",
+          "gender": "male",
+          "text": "Ja, Frisbee ist toll. Mein Fahrrad ist aber kaputt."
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Dann repariere ich es morgen, damit du mitkommen kannst."
+        },
+        {
+          "speaker": "Jonas",
+          "gender": "male",
+          "text": "Danke! Und ich will ein neues Rezept für Salat ausprobieren."
+        },
+        {
+          "speaker": "Lea",
+          "gender": "female",
+          "text": "Perfekt, dann haben wir Essen, Spiel und ein neues Rezept."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🎵",
+          "label": "Ein Eis essen"
+        },
+        "b": {
+          "icon": "🎵",
+          "label": "Ein Buch lesen"
+        },
+        "c": {
+          "icon": "🎵",
+          "label": "Ein Picknick machen"
+        },
+        "d": {
+          "icon": "🎵",
+          "label": "Ein Konzert besuchen"
+        },
+        "e": {
+          "icon": "🎵",
+          "label": "Ein Film schauen"
+        },
+        "f": {
+          "icon": "🎵",
+          "label": "Ein Fahrrad reparieren"
+        },
+        "g": {
+          "icon": "🎵",
+          "label": "Ein Spiel spielen"
+        },
+        "h": {
+          "icon": "🎵",
+          "label": "Ein Museum besuchen"
+        },
+        "i": {
+          "icon": "🎵",
+          "label": "Ein neues Rezept ausprobieren"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set10_t2_1",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Was planen Jonas und Lea für den Samstag?",
+          "answer_key": "c",
+          "rationale": "Im Dialog sagt Jonas: „Ich möchte ein Picknick im Stadtpark machen.“ Das entspricht dem Hinweis „Ein Picknick machen\".",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Jonas, Lea",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t2_2",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Was möchte Jonas zum Nachtisch mitbringen?",
+          "answer_key": "a",
+          "rationale": "Jonas sagt: „Super. Ich bringe auch Eis mit.“ Das passt zu \"Ein Eis essen\".",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Jonas, Lea",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t2_3",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Welches Spiel wollen sie nach dem Essen spielen?",
+          "answer_key": "g",
+          "rationale": "Lea erwähnt: „Wir können Frisbee spielen.“ Das ist ein Spiel, also \"Ein Spiel spielen\".",
+          "status": "needs_fix",
+          "solver_answer": "g",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Jonas, Lea",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t2_4",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Was muss Lea am nächsten Tag reparieren?",
+          "answer_key": "f",
+          "rationale": "Lea sagt: „Dann repariere ich es morgen, damit du mitkommen kannst.“ Sie spricht vom Fahrrad, also \"Ein Fahrrad reparieren\".",
+          "status": "needs_fix",
+          "solver_answer": "f",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Jonas, Lea",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t2_5",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Welches neue Vorhaben hat Jonas für das Picknick?",
+          "answer_key": "i",
+          "rationale": "Jonas meint: „Ich will ein neues Rezept für Salat ausprobieren.\" Das entspricht \"Ein neues Rezept ausprobieren\".",
+          "status": "needs_fix",
+          "solver_answer": "i",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Jonas, Lea",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set10_t3_1",
+          "set_id": "set10",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Entschuldigung, wie viel kostet ein Einzelticket nach Berlin?"
+            },
+            {
+              "speaker": "Tom",
+              "gender": "male",
+              "text": "Es kostet fünf Euro, und du brauchst einen Fahrschein."
+            }
+          ],
+          "prompt": "Wie viel kostet das Ticket?",
+          "options": {
+            "a": {
+              "icon": "💶",
+              "label": "5 Euro"
+            },
+            "b": {
+              "icon": "🎫",
+              "label": "7 Euro"
+            },
+            "c": {
+              "icon": "💵",
+              "label": "10 Euro"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Tom sagt, das Ticket kostet fünf Euro.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark, Sara, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t3_2",
+          "set_id": "set10",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Lina",
+              "gender": "female",
+              "text": "Ich möchte ein Croissant, bitte."
+            },
+            {
+              "speaker": "Mark",
+              "gender": "male",
+              "text": "Das Croissant kostet zwei Euro und ein Stück Kuchen drei Euro."
+            }
+          ],
+          "prompt": "Was kostet das Croissant?",
+          "options": {
+            "a": {
+              "icon": "🥐",
+              "label": "1 Euro"
+            },
+            "b": {
+              "icon": "💶",
+              "label": "2 Euro"
+            },
+            "c": {
+              "icon": "💵",
+              "label": "3 Euro"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Mark nennt den Preis von zwei Euro für das Croissant.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark, Sara, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t3_3",
+          "set_id": "set10",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Paul",
+              "gender": "male",
+              "text": "Wann öffnet die Bibliothek am Samstag?"
+            },
+            {
+              "speaker": "Sara",
+              "gender": "female",
+              "text": "Sie öffnet um zehn Uhr und schließt um vierzehn Uhr."
+            }
+          ],
+          "prompt": "Um wie viel Uhr öffnet die Bibliothek?",
+          "options": {
+            "a": {
+              "icon": "🕗",
+              "label": "acht Uhr"
+            },
+            "b": {
+              "icon": "🕙",
+              "label": "zehn Uhr"
+            },
+            "c": {
+              "icon": "🕛",
+              "label": "zwölf Uhr"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Sara sagt, die Bibliothek öffnet um zehn Uhr.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark, Sara, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t3_4",
+          "set_id": "set10",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Jonas",
+              "gender": "male",
+              "text": "Möchtest du heute Fußball spielen?"
+            },
+            {
+              "speaker": "Eva",
+              "gender": "female",
+              "text": "Ja, ich habe meine Schuhe dabei."
+            }
+          ],
+          "prompt": "Was wollen sie machen?",
+          "options": {
+            "a": {
+              "icon": "🏊",
+              "label": "schwimmen"
+            },
+            "b": {
+              "icon": "⚽",
+              "label": "Fußball spielen"
+            },
+            "c": {
+              "icon": "📖",
+              "label": "lesen"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Jonas fragt nach Fußball und Eva stimmt zu.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark, Sara, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t3_5",
+          "set_id": "set10",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Karl",
+              "gender": "male",
+              "text": "Ich brauche ein Schmerzmittel, das nicht verschreibungspflichtig ist."
+            },
+            {
+              "speaker": "Maria",
+              "gender": "female",
+              "text": "Sie können Paracetamol kaufen, das kostet vier Euro."
+            }
+          ],
+          "prompt": "Welches Medikament wird empfohlen?",
+          "options": {
+            "a": {
+              "icon": "💊",
+              "label": "Aspirin"
+            },
+            "b": {
+              "icon": "🩺",
+              "label": "Paracetamol"
+            },
+            "c": {
+              "icon": "💉",
+              "label": "Ibuprofen"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Maria empfiehlt Paracetamol.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Jonas, Mark, Sara, Tom",
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Eröffnung des Stadtmuseums",
+      "script": [
+        {
+          "speaker": "Herr Becker",
+          "gender": "male",
+          "text": "Guten Tag, ich bin Herr Becker, der Direktor vom neuen Stadtmuseum. Wir öffnen heute um zehn Uhr. Das Museum zeigt Kunst aus der Region. Es gibt auch ein Café im Erdgeschoss."
+        },
+        {
+          "speaker": "Frau Leni",
+          "gender": "female",
+          "text": "Hallo, ich bin Leni Müller, ich habe das Museum gestern besucht. Die Ausstellung war sehr interessant. Ich habe viele alte Fotos gesehen. Das Café hat leckeren Kuchen."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set10_t4_1",
+          "set_id": "set10",
+          "teil": 4,
+          "statement": "Das Stadtmuseum öffnet heute um zehn Uhr.",
+          "answer_key": "richtig",
+          "rationale": "Im ersten Satz sagt Herr Becker, dass das Museum heute um zehn Uhr öffnet.",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t4_2",
+          "set_id": "set10",
+          "teil": 4,
+          "statement": "Im Museum gibt es keine Cafeteria.",
+          "answer_key": "falsch",
+          "rationale": "Herr Becker erwähnt ein Café im Erdgeschoss, also gibt es eine Cafeteria.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t4_3",
+          "set_id": "set10",
+          "teil": 4,
+          "statement": "Die Ausstellung zeigt Kunst aus der ganzen Welt.",
+          "answer_key": "falsch",
+          "rationale": "Herr Becker sagt, die Ausstellung zeigt Kunst aus der Region, nicht aus der ganzen Welt.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t4_4",
+          "set_id": "set10",
+          "teil": 4,
+          "statement": "Leni hat das Museum letzte Woche besucht.",
+          "answer_key": "falsch",
+          "rationale": "Leni sagt, sie hat das Museum gestern besucht, nicht letzte Woche.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        },
+        {
+          "id": "hoeren_set10_t4_5",
+          "set_id": "set10",
+          "teil": 4,
+          "statement": "Im Erdgeschoss gibt es ein Café.",
+          "answer_key": "richtig",
+          "rationale": "Herr Becker nennt ausdrücklich, dass es ein Café im Erdgeschoss gibt.",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Balance: Hören key 'b' is overrepresented (9/10, 90%); Hören key 'c' never appears across 10 a/b/c items"
+          ]
+        }
+      ]
+    }
+  ]
+}

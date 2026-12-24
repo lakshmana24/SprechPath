@@ -1,0 +1,429 @@
+{
+  "module": "lesen",
+  "set_id": "set4",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Neuer Fahrradreparaturstand im Stadtzentrum",
+      "text_type": "newspaper",
+      "body": "Ein neuer Fahrradreparaturstand eröffnet am Montag im Stadtzentrum. Der Stand steht vor dem Rathaus und ist leicht zu finden. Freiwillige Mechaniker helfen bei kleinen Reparaturen. Das Angebot ist kostenlos für alle Bewohner. Man kann die Bremsen einstellen, den Reifen flicken oder die Kette ölen. Die Öffnungszeiten sind von Dienstag bis Freitag, jeweils von zehn bis vier Uhr. An Samstagen gibt es einen Workshop für Anfänger. Für den Workshop braucht man nur ein eigenes Fahrrad. Wer Fragen hat, kann die Ansprechpartnerin Anna Müller anrufen. Die Telefonnummer steht an der Tafel. Der Stand ist für alle Radfahrer eine große Hilfe. Am ersten Wochenende gibt es eine kleine Feier mit Kuchen. Viele Nachbarn kommen, um das neue Angebot zu probieren.",
+      "items": [
+        {
+          "id": "lesen_set4_t1_1",
+          "set_id": "set4",
+          "teil": 1,
+          "prompt": "Wann eröffnet der Fahrradreparaturstand?",
+          "options": {
+            "a": "Montag",
+            "b": "Dienstag",
+            "c": "Freitag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: \"eröffnet am Montag\".",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t1_2",
+          "set_id": "set4",
+          "teil": 1,
+          "prompt": "Wer hilft bei den Reparaturen?",
+          "options": {
+            "a": "professionelle Werkstatt",
+            "b": "freiwillige Mechaniker",
+            "c": "Polizisten"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"Freiwillige Mechaniker helfen\".",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t1_3",
+          "set_id": "set4",
+          "teil": 1,
+          "prompt": "Wie viel kostet das Angebot?",
+          "options": {
+            "a": "5 Euro",
+            "b": "10 Euro",
+            "c": "kostenlos"
+          },
+          "answer_key": "c",
+          "rationale": "Der Text: \"Das Angebot ist kostenlos\".",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t1_4",
+          "set_id": "set4",
+          "teil": 1,
+          "prompt": "Bis wann sind die Öffnungszeiten?",
+          "options": {
+            "a": "von zehn bis vier Uhr",
+            "b": "von neun bis fünf Uhr",
+            "c": "von acht bis zwölf Uhr"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text: \"von zehn bis vier Uhr\".",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t1_5",
+          "set_id": "set4",
+          "teil": 1,
+          "prompt": "Was gibt es am ersten Wochenende?",
+          "options": {
+            "a": "ein Konzert",
+            "b": "eine kleine Feier mit Kuchen",
+            "c": "ein Sportturnier"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text erwähnt: \"eine kleine Feier mit Kuchen\".",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Nachbarschaftshilfe-Programm – Hinweis",
+      "text_type": "notice",
+      "body": "Liebe Nachbarn, ab dem 1. Mai startet das neue Nachbarschaftshilfe-Programm im Wohnviertel Sonnenschein. Jeden Mittwoch von 16 bis 18 Uhr treffen wir uns vor dem Gemeinschaftshaus. Freiwillige können beim Einkauf für ältere Bewohner helfen, Briefe abholen oder den Garten pflegen. Die Teilnahme ist kostenlos, aber eine Anmeldung ist nötig. Bitte melden Sie sich bis zum 20. April per E‑Mail an helfe@sonnenschein.de oder kommen Sie persönlich zur Info‑Stunde am Montag, 10. Mai, 19:00 Uhr im Gemeindezentrum. Wir freuen uns auf Ihre Unterstützung! Kinder dürfen ebenfalls mithelfen, zum Beispiel beim Aufräumen des Spielplatzes. Bei Fragen rufen Sie bitte Frau Müller unter 01234 56789 an.",
+      "items": [
+        {
+          "id": "lesen_set4_t2_1",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Wann beginnt das Nachbarschaftshilfe-Programm?",
+          "options": {
+            "a": "1. Mai",
+            "b": "1. Juni",
+            "c": "15. Mai"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: \"ab dem 1. Mai startet das neue ...\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t2_2",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "An welchem Wochentag trifft man sich?",
+          "options": {
+            "a": "Montag",
+            "b": "Mittwoch",
+            "c": "Freitag"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"Jeden Mittwoch von 16 bis 18 Uhr treffen wir uns...\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t2_3",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Welche Aufgabe wird im Hinweis genannt?",
+          "options": {
+            "a": "Kochen",
+            "b": "Einkauf für ältere Bewohner",
+            "c": "Autoreparatur"
+          },
+          "answer_key": "b",
+          "rationale": "Der Hinweis nennt: \"Einkauf für ältere Bewohner helfen\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t2_4",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Wie kann man sich anmelden?",
+          "options": {
+            "a": "per Telefon",
+            "b": "per E‑Mail",
+            "c": "per Post"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text: \"Bitte melden Sie sich ... per E‑Mail an ...\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t2_5",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Wen kann man bei Fragen anrufen?",
+          "options": {
+            "a": "Herrn Schmidt",
+            "b": "Frau Müller",
+            "c": "Frau Becker"
+          },
+          "answer_key": "b",
+          "rationale": "Am Ende steht: \"Bei Fragen rufen Sie bitte Frau Müller an.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Wanderung am Wochenende",
+      "text_type": "email",
+      "body": "Liebe Anna,\nich hoffe, dir geht es gut. Ich plane am Samstag eine kleine Wanderung im Wald bei uns. Wir könnten um 9 Uhr starten und ein Picknick machen. Hast du Lust, mitzukommen? Ich bringe Brot, Käse und Saft mit. Wenn du etwas anderes mitbringen willst, sag mir bitte Bescheid. Die Strecke ist nicht sehr schwer, aber das Wetter könnte kühl sein, also zieh eine Jacke an. Wir treffen uns vor dem Café an der Hauptstraße. Schreib mir, ob du dabei bist. Ich freue mich auf deine Antwort.\nAm Sonntag könnten wir noch einen kurzen Spaziergang am See machen, wenn das Wetter schön ist.\nLass mich wissen, ob du ein Fahrrad mitbringen möchtest, dann können wir schneller fahren.\nWir können nach dem Wandern im Café einen Kuchen essen.\nLiebe Grüße,\nLena",
+      "items": [
+        {
+          "id": "lesen_set4_t3_1",
+          "set_id": "set4",
+          "teil": 3,
+          "prompt": "Wann findet die Wanderung statt?",
+          "options": {
+            "a": "Samstag",
+            "b": "Sonntag",
+            "c": "Freitag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: \"am Samstag\".",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Banned A2 structure matched 'könnte' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t3_2",
+          "set_id": "set4",
+          "teil": 3,
+          "prompt": "Was bringt Lena mit?",
+          "options": {
+            "a": "Saft",
+            "b": "Wasser",
+            "c": "Cola"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht: \"Ich bringe Brot, Käse und Saft mit.\"",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Banned A2 structure matched 'könnte' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t3_3",
+          "set_id": "set4",
+          "teil": 3,
+          "prompt": "Wo treffen sie sich?",
+          "options": {
+            "a": "Vor dem Bahnhof",
+            "b": "Vor dem Café an der Hauptstraße",
+            "c": "Im Park"
+          },
+          "answer_key": "b",
+          "rationale": "Der Treffpunkt ist: \"vor dem Café an der Hauptstraße\".",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'könnte' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t3_4",
+          "set_id": "set4",
+          "teil": 3,
+          "prompt": "Was schlägt Lena für den Sonntag vor?",
+          "options": {
+            "a": "Ein Kinobesuch",
+            "b": "Ein Spaziergang am See",
+            "c": "Ein Konzert"
+          },
+          "answer_key": "b",
+          "rationale": "Sie schreibt: \"Am Sonntag könnten wir noch einen kurzen Spaziergang am See machen.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'könnte' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t3_5",
+          "set_id": "set4",
+          "teil": 3,
+          "prompt": "Was könnte man nach dem Wandern essen?",
+          "options": {
+            "a": "Pizza",
+            "b": "Kuchen",
+            "c": "Salat"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: \"Wir können nach dem Wandern im Café einen Kuchen essen.\"",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Banned A2 structure matched 'könnte' (rule: \\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b)",
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Anzeigen und Gesuche (Set 4)",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Mathe‑Nachhilfe für Schüler",
+          "body": "Ich biete Nachhilfe in Mathe für Grundschüler. Zweimal pro Woche, 30 Euro."
+        },
+        {
+          "label": "b",
+          "title": "Hundespaziergang gesucht",
+          "body": "Ich suche jemanden, der meinen Hund am Abend ausführt. 15 Euro pro Stunde."
+        },
+        {
+          "label": "c",
+          "title": "Gebrauchte Gitarre zu verkaufen",
+          "body": "Ich verkaufe meine akustische Gitarre. Sie ist gut erhalten, 80 Euro."
+        },
+        {
+          "label": "d",
+          "title": "Freies Zimmer in WG",
+          "body": "Ein Zimmer in einer netten WG ist frei. Miete 350 Euro, Küche gemeinsam."
+        },
+        {
+          "label": "e",
+          "title": "Kochkurs für Anfänger",
+          "body": "Ich gebe einen wöchentlichen Kochkurs. Jeder lernt einfache Gerichte, 20 Euro pro Stunde."
+        },
+        {
+          "label": "f",
+          "title": "Bücherbörse im Gemeindehaus",
+          "body": "Am Samstag findet im Gemeindehaus eine Bücherbörse statt. Bringe deine Bücher mit."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set4_t4_1",
+          "set_id": "set4",
+          "teil": 4,
+          "person_name": "Anna",
+          "situation": "Anna sucht Hilfe für Mathe‑Hausaufgaben.",
+          "answer_key": "a",
+          "rationale": "Die Anzeige a bietet Mathe‑Nachhilfe, genau das, was Anna braucht.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t4_2",
+          "set_id": "set4",
+          "teil": 4,
+          "person_name": "Ben",
+          "situation": "Ben braucht jemanden, der abends mit seinem Hund spazieren geht.",
+          "answer_key": "b",
+          "rationale": "Anzeige b sucht einen Hundespaziergänger, das passt zu Bens Wunsch.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t4_3",
+          "set_id": "set4",
+          "teil": 4,
+          "person_name": "Clara",
+          "situation": "Clara möchte eine gebrauchte Gitarre kaufen.",
+          "answer_key": "c",
+          "rationale": "Anzeige c verkauft eine akustische Gitarre, das ist Claras Gesuch.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t4_4",
+          "set_id": "set4",
+          "teil": 4,
+          "person_name": "David",
+          "situation": "David sucht ein freies Zimmer in einer WG.",
+          "answer_key": "d",
+          "rationale": "Anzeige d bietet ein freies WG‑Zimmer, genau Davids Bedarf.",
+          "status": "needs_fix",
+          "solver_answer": "d",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set4_t4_5",
+          "set_id": "set4",
+          "teil": 4,
+          "person_name": "Eva",
+          "situation": "Eva möchte an einem Yoga‑Kurs teilnehmen.",
+          "answer_key": "X",
+          "rationale": "Keine Anzeige bietet Yoga, deshalb gibt es kein passendes Angebot.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Solver mismatch: key='X', solver='e'",
+            "Balance: Answer key 'b' is overrepresented (9/15, 60%); Answer key 'c' is underrepresented (1/15, 7%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

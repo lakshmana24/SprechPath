@@ -1,0 +1,383 @@
+{
+  "module": "lesen",
+  "set_id": "set7",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Neue vegane und glutenfreie Backwaren in der Bäckerei Sonnenschein",
+      "text_type": "newspaper",
+      "body": "Die Bäckerei Sonnenschein in der Hauptstraße hat ab Montag ein neues Angebot. Neben den klassischen Brötchen gibt es jetzt vegane Kuchen und glutenfreie Muffins. Die neue Produktpalette wurde von der jungen Bäckerin Anna Müller entwickelt. Sie möchte, dass alle Kunden gesunde Alternativen finden. Die Öffnungszeiten bleiben gleich: Montag bis Freitag von 7 bis 18 Uhr und am Samstag von 8 bis 14 Uhr. Kunden können die neuen Backwaren im Schaufenster probieren. Wer ein Stück kaufen möchte, bezahlt bar oder mit Karte. Die Bäckerei hofft, dass die Idee gut ankommt. In der ersten Woche gibt es ein Sonderangebot: ein Stück Kuchen für nur ein Euro. Viele Nachbarn haben bereits Interesse gezeigt und planen, das neue Sortiment zu testen. Die Bäckerei plant außerdem, im Sommer ein kleines Café im Innenhof zu eröffnen.",
+      "items": [
+        {
+          "id": "lesen_set7_t1_1",
+          "set_id": "set7",
+          "teil": 1,
+          "prompt": "Wann beginnt das neue Angebot?",
+          "options": {
+            "a": "Montag",
+            "b": "Freitag",
+            "c": "Sonntag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt 'ab Montag'.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t1_2",
+          "set_id": "set7",
+          "teil": 1,
+          "prompt": "Welche neuen Backwaren gibt es?",
+          "options": {
+            "a": "vegane Kuchen und glutenfreie Muffins",
+            "b": "Schokoladenkekse",
+            "c": "Brezeln"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text werden vegane Kuchen und glutenfreie Muffins genannt.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t1_3",
+          "set_id": "set7",
+          "teil": 1,
+          "prompt": "Wer hat die neue Produktpalette entwickelt?",
+          "options": {
+            "a": "Herr Schmidt",
+            "b": "Anna Müller",
+            "c": "Peter Lange"
+          },
+          "answer_key": "b",
+          "rationale": "Die Bäckerin Anna Müller wird im Text erwähnt.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t1_4",
+          "set_id": "set7",
+          "teil": 1,
+          "prompt": "Wie lange sind die Öffnungszeiten am Samstag?",
+          "options": {
+            "a": "8 bis 14 Uhr",
+            "b": "9 bis 15 Uhr",
+            "c": "10 bis 16 Uhr"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text gibt die Samstagszeit als 8 bis 14 Uhr an.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t1_5",
+          "set_id": "set7",
+          "teil": 1,
+          "prompt": "Was gibt es in der ersten Woche als Sonderangebot?",
+          "options": {
+            "a": "ein Stück Kuchen für ein Euro",
+            "b": "ein Kaffee gratis",
+            "c": "ein Brötchen zum halben Preis"
+          },
+          "answer_key": "a",
+          "rationale": "Das Sonderangebot wird als Kuchen für einen Euro beschrieben.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Kostenloser Fahrrad-Workshop im Gemeindehaus",
+      "text_type": "notice",
+      "body": "Liebe Nachbarn, am kommenden Samstag findet ein kostenloser Fahrrad-Workshop im Gemeindehaus statt. Der Kurs beginnt um zehn Uhr und dauert etwa zwei Stunden. Der Kurs endet um zwölf Uhr. Alle Bewohnerinnen und Bewohner sind herzlich eingeladen, ihr eigenes Fahrrad mitzubringen. Der Trainer zeigt, wie man Reifen wechselt, die Kette schmiert und kleine Reparaturen selbst macht. Es werden keine Werkzeuge bereitgestellt, deshalb bitte ein kleines Werkzeugset mitbringen. Der Workshop ist kostenlos, es wird nur um eine freiwillige Spende gebeten. Bei Fragen können Sie Frau Meyer im Büro des Gemeindehauses anrufen. Wir freuen uns auf viele Teilnehmer!",
+      "items": [
+        {
+          "id": "lesen_set7_t2_1",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Um wie viel Uhr beginnt der Workshop?",
+          "options": {
+            "a": "10:00 Uhr",
+            "b": "14:00 Uhr",
+            "c": "18:00 Uhr"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt: Der Kurs beginnt um zehn Uhr.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t2_2",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Wer darf am Workshop teilnehmen?",
+          "options": {
+            "a": "Nur Kinder",
+            "b": "Alle Bewohner",
+            "c": "Nur Senioren"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: Alle Bewohnerinnen und Bewohner sind herzlich eingeladen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t2_3",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Was muss man zum Workshop mitbringen?",
+          "options": {
+            "a": "Ein Fahrrad",
+            "b": "Einen Helm",
+            "c": "Ein Handtuch"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text fordert: ihr eigenes Fahrrad mitzubringen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t2_4",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Wie hoch ist die Teilnahmegebühr?",
+          "options": {
+            "a": "Ja, 5 Euro",
+            "b": "Nein, kostenlos",
+            "c": "Nur für Mitglieder"
+          },
+          "answer_key": "b",
+          "rationale": "Der Workshop ist kostenlos, nur eine freiwillige Spende wird erbeten.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t2_5",
+          "set_id": "set7",
+          "teil": 2,
+          "prompt": "Wo findet der Workshop statt?",
+          "options": {
+            "a": "Im Rathaus",
+            "b": "Im Gemeindehaus",
+            "c": "Im Sportplatz"
+          },
+          "answer_key": "b",
+          "rationale": "Im ersten Satz steht: im Gemeindehaus.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Fragen",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Einladung zum Abendessen",
+      "text_type": "email",
+      "body": "Liebe Anna,\nich hoffe, dir geht es gut. Ich möchte dich zu einem kleinen Abendessen am Freitag, den 5. Mai, bei mir einladen. Wir können zusammen kochen und ein paar Spiele spielen. Ich bringe einen Salat und ein Dessert mit. Wenn du magst, kannst du etwas zum Essen oder Trinken mitbringen. Bitte sag mir bis Mittwoch, ob du kommen kannst, damit ich genug vorbereiten kann. Ich freue mich auf einen gemütlichen Abend mit dir und unseren Freunden.\nViele Grüße,\nLena\nWir könnten nach dem Essen einen kurzen Spaziergang im Park machen, weil das Wetter schön sein soll. Falls du ein Lieblingslied hast, das du teilen möchtest, bring es gern mit. Ich habe auch ein neues Brettspiel, das wir ausprobieren können.",
+      "items": [
+        {
+          "id": "lesen_set7_t3_1",
+          "set_id": "set7",
+          "teil": 3,
+          "prompt": "An welchem Tag findet das Abendessen statt?",
+          "options": {
+            "a": "Freitag",
+            "b": "Samstag",
+            "c": "Sonntag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text nennt den Freitag, den 5. Mai.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t3_2",
+          "set_id": "set7",
+          "teil": 3,
+          "prompt": "Was bringt Lena mit?",
+          "options": {
+            "a": "Hauptgericht",
+            "b": "Salat und Dessert",
+            "c": "Getränke"
+          },
+          "answer_key": "b",
+          "rationale": "Lena sagt, sie bringe einen Salat und ein Dessert.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t3_3",
+          "set_id": "set7",
+          "teil": 3,
+          "prompt": "Was schlägt Lena für die Zeit nach dem Essen vor?",
+          "options": {
+            "a": "Film schauen",
+            "b": "Spaziergang im Park",
+            "c": "Brettspiel spielen"
+          },
+          "answer_key": "b",
+          "rationale": "Sie erwähnt einen kurzen Spaziergang im Park nach dem Essen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t3_4",
+          "set_id": "set7",
+          "teil": 3,
+          "prompt": "Wie soll Anna reagieren, wenn sie ein Lieblingslied hat?",
+          "options": {
+            "a": "Es per E‑Mail schicken",
+            "b": "Es mitbringen",
+            "c": "Es nicht erwähnen"
+          },
+          "answer_key": "b",
+          "rationale": "Lena bittet, das Lieblingslied gern mitzubringen.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t3_5",
+          "set_id": "set7",
+          "teil": 3,
+          "prompt": "Bis wann soll Anna Bescheid geben?",
+          "options": {
+            "a": "Mittwoch",
+            "b": "Donnerstag",
+            "c": "Freitag"
+          },
+          "answer_key": "a",
+          "rationale": "Im Text steht, dass Anna bis Mittwoch antworten soll.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ich",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Alltagsanzeigen Set 7",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Bücherverkauf",
+          "body": "Ich verkaufe gebrauchte Romane. Preis 5 Euro pro Buch. Abholung am Samstag."
+        },
+        {
+          "label": "b",
+          "title": "Nachhilfe für Mathe",
+          "body": "Ich biete Mathe-Nachhilfe für Grundschüler an. Zwei Stunden pro Woche. 15 Euro pro Stunde."
+        },
+        {
+          "label": "c",
+          "title": "Hundespaziergang",
+          "body": "Ich suche jemanden, der mit meinem Hund spazieren geht. Jeden Morgen 30 Minuten. 8 Euro pro Stunde."
+        },
+        {
+          "label": "d",
+          "title": "Gartenwerkzeug verleihen",
+          "body": "Ich verleihe Rasenmäher und Schaufel. Nur für Nachbarn. Kostenlos, nur Abholung."
+        },
+        {
+          "label": "e",
+          "title": "Kindergeburtstagshilfe",
+          "body": "Ich helfe bei der Organisation von Kindergeburtstagen. Spiele, Kuchen, Dekoration. 20 Euro pro Party."
+        },
+        {
+          "label": "f",
+          "title": "Fahrrad reparieren",
+          "body": "Ich repariere Fahrräder. Kette, Bremsen und Reifen. 10 Euro pro Stunde. Termin nach Vereinbarung."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set7_t4_1",
+          "set_id": "set7",
+          "teil": 4,
+          "person_name": "Lena",
+          "situation": "Lena sucht ein günstiges Buch, das sie sofort mitnehmen kann.",
+          "answer_key": "a",
+          "rationale": "Die Anzeige a bietet gebrauchte Romane zum Verkauf an, genau das, was Lena sucht.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Near-duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 7' (~0.75) matches lesen/set6/t4",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        },
+        {
+          "id": "lesen_set7_t4_2",
+          "set_id": "set7",
+          "teil": 4,
+          "person_name": "Murat",
+          "situation": "Murat braucht Hilfe bei Mathe für seine Tochter.",
+          "answer_key": "b",
+          "rationale": "Anzeige b beschreibt Mathe‑Nachhilfe für Grundschüler, passend für Murats Tochter.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Near-duplicate topic title 'Lesen Teil 4 – Alltagsanzeigen Set 7' (~0.75) matches lesen/set6/t4",
+            "Balance: Lesen Teil 4 has no 'X' (no-match) item; Answer key 'c' is underrepresented (0/15, 0%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

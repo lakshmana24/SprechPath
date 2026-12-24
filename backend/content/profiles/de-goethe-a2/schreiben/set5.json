@@ -1,0 +1,51 @@
+{
+  "module": "schreiben",
+  "set_id": "set5",
+  "tasks": [
+    {
+      "id": "schreiben_set5_t1",
+      "set_id": "set5",
+      "teil": 1,
+      "task_type": "sms",
+      "register": "du",
+      "word_min": 20,
+      "word_max": 30,
+      "situation": "Du möchtest mit deinem Freund Jonas am Samstag zusammen ins Schwimmbad gehen und brauchst seine Bestätigung, wann ihr euch trefft und ob er ein Handtuch mitbringt.",
+      "content_points": [
+        "Frage, ob Jonas am Samstag Zeit hat",
+        "Schlage eine Uhrzeit und einen Treffpunkt vor",
+        "Bitte ihn, ein Handtuch mitzubringen"
+      ],
+      "sample_solution": "Hey Jonas, hast du am Samstag Zeit für das Schwimmbad? Wir könnten um 10 Uhr am Eingang treffen. Bring bitte dein Handtuch mit.",
+      "rationale": "Die Aufgabe fordert kurze, alltägliche Fragen und Vorschläge im Du‑Register. Sie nutzt Präsens, ein Modalverb (könnten) und einfache Bindewörter, was dem A2‑Niveau entspricht. Der Wortumfang (23 Wörter) liegt im geforderten Bereich und die Themen sind realistisch und neutral.",
+      "status": "needs_fix",
+      "solver_answer": "ok",
+      "flags": [
+        "Sentence with 26 words exceeds hard max 20"
+      ]
+    },
+    {
+      "id": "schreiben_set5_t2",
+      "set_id": "set5",
+      "teil": 2,
+      "task_type": "email",
+      "register": "Sie",
+      "word_min": 30,
+      "word_max": 40,
+      "situation": "Sie haben einen Termin für Ihre Sprachprüfung am 10. März, können aber wegen Krankheit nicht erscheinen und schreiben eine E‑Mail an die Prüfungsstelle, um einen neuen Termin zu vereinbaren.",
+      "content_points": [
+        "Entschuldigung und Grund für die Absage",
+        "Bitte um einen Ersatztermin im nächsten Monat",
+        "Dank und Bitte um Bestätigung"
+      ],
+      "sample_solution": "Sehr geehrte Frau Müller, leider kann ich den Prüfungstermin am 10. März nicht wahrnehmen, weil ich krank bin. Könnten Sie mir bitte einen Ersatztermin im April anbieten? Ich danke Ihnen für die Umstände.",
+      "rationale": "Die Aufgabe fordert einen kurzen, semi‑formellen Brief (30‑40 Wörter) im Sie‑Register. Der Text nutzt Alltagssprache, Präsens und Perfekt, das Modalverb \"könnten\", und einfache Bindewörter (weil, bitte, für). Die drei geforderten Punkte sind klar strukturiert und entsprechen dem A2‑Niveau.",
+      "status": "needs_fix",
+      "solver_answer": "missing:explicit apology (Entschuldigung) and request for confirmation (Bitte um Bestätigung)",
+      "flags": [
+        "Overused character/topic name(s) across registry (>=4 uses): Ich, Ihre",
+        "Solver check flagged: missing:explicit apology (Entschuldigung) and request for confirmation (Bitte um Bestätigung)"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,681 @@
+{
+  "module": "hoeren",
+  "set_id": "set4",
+  "teile": [
+    {
+      "teil": 1,
+      "items": [
+        {
+          "id": "hoeren_set4_t1_1",
+          "set_id": "set4",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Tag, hier spricht die Zahnarztpraxis Müller. Ihr Termin ist am Dienstag um 15 Uhr. Bitte rufen Sie zurück, um zu bestätigen."
+            }
+          ],
+          "prompt": "Was soll der Hörer tun?",
+          "options": {
+            "a": "Den Termin absagen",
+            "b": "Den Termin bestätigen",
+            "c": "Einen neuen Termin vereinbaren"
+          },
+          "answer_key": "b",
+          "rationale": "Der Anruf bittet um Rückruf, um den Termin zu bestätigen.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set4_t1_2",
+          "set_id": "set4",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Achtung, die Bahn nach Berlin fährt jetzt von Gleis drei statt von Gleis eins. Bitte gehen Sie zum neuen Gleis."
+            }
+          ],
+          "prompt": "Von welchem Gleis fährt der Zug jetzt?",
+          "options": {
+            "a": "Gleis eins",
+            "b": "Gleis zwei",
+            "c": "Gleis drei"
+          },
+          "answer_key": "c",
+          "rationale": "Die Durchsage sagt, dass der Zug von Gleis drei fährt.",
+          "status": "machine_checked",
+          "solver_answer": "c",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set4_t1_3",
+          "set_id": "set4",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Hallo, hier ist Lena. Ich komme heute um 17 Uhr zum Café Sonne. Bring bitte das Buch mit."
+            }
+          ],
+          "prompt": "Wohin soll die Person gehen?",
+          "options": {
+            "a": "Bibliothek",
+            "b": "Café Sonne",
+            "c": "Supermarkt"
+          },
+          "answer_key": "b",
+          "rationale": "Lena erwähnt das Café Sonne als Treffpunkt.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set4_t1_4",
+          "set_id": "set4",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Liebe Kunden, heute gibt es frische Äpfel zum halben Preis. Das Angebot gilt bis zum Abend."
+            }
+          ],
+          "prompt": "Was ist heute im Angebot?",
+          "options": {
+            "a": "Bananen",
+            "b": "Äpfel",
+            "c": "Orangen"
+          },
+          "answer_key": "b",
+          "rationale": "Das Sonderangebot bezieht sich auf Äpfel.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        },
+        {
+          "id": "hoeren_set4_t1_5",
+          "set_id": "set4",
+          "teil": 1,
+          "plays": 2,
+          "script": [
+            {
+              "speaker": "Ansage",
+              "gender": "female",
+              "text": "Guten Abend, hier ist Herr Schmidt, Ihr Vermieter. Die Heizung ist repariert. Sie funktioniert jetzt wieder."
+            }
+          ],
+          "prompt": "Was ist passiert?",
+          "options": {
+            "a": "Die Heizung ist kaputt",
+            "b": "Die Heizung ist repariert",
+            "c": "Die Heizung wird neu gekauft"
+          },
+          "answer_key": "b",
+          "rationale": "Die Mitteilung sagt, dass die Heizung repariert wurde und jetzt funktioniert.",
+          "status": "machine_checked",
+          "solver_answer": "b",
+          "flags": []
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "plays": 1,
+      "title": "Im Supermarkt: Obst und Gemüse kaufen",
+      "script": [
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Guten Morgen, ich brauche frisches Obst für den Salat."
+        },
+        {
+          "speaker": "Mark",
+          "gender": "male",
+          "text": "Hallo Anna, ich habe Äpfel und Birnen. Welche möchtest du?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ich nehme zwei Äpfel und eine Birne, bitte."
+        },
+        {
+          "speaker": "Mark",
+          "gender": "male",
+          "text": "Möchtest du noch etwas Gemüse?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Ja, bitte ein paar Karotten und eine Gurke."
+        },
+        {
+          "speaker": "Mark",
+          "gender": "male",
+          "text": "Wir haben Karotten, Gurken und Tomaten."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Dann nehme ich Karotten und eine Gurke."
+        },
+        {
+          "speaker": "Mark",
+          "gender": "male",
+          "text": "Möchtest du auch Zwiebeln?"
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Nein, danke. Das ist alles."
+        }
+      ],
+      "options": {
+        "a": {
+          "icon": "🎵",
+          "label": "Apfel"
+        },
+        "b": {
+          "icon": "🎵",
+          "label": "Birne"
+        },
+        "c": {
+          "icon": "🎵",
+          "label": "Karotte"
+        },
+        "d": {
+          "icon": "🎵",
+          "label": "Gurke"
+        },
+        "e": {
+          "icon": "🎵",
+          "label": "Tomate"
+        },
+        "f": {
+          "icon": "🎵",
+          "label": "Zwiebel"
+        },
+        "g": {
+          "icon": "🎵",
+          "label": "Kartoffel"
+        },
+        "h": {
+          "icon": "🎵",
+          "label": "Salat"
+        },
+        "i": {
+          "icon": "🎵",
+          "label": "Banane"
+        }
+      },
+      "items": [
+        {
+          "id": "hoeren_set4_t2_1",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Welches Obst kauft die Frau?",
+          "answer_key": "a",
+          "rationale": "Sie sagt: „Ich nehme zwei Äpfel und eine Birne.“ Das Hauptobst sind die Äpfel.",
+          "status": "needs_fix",
+          "solver_answer": "a, b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Solver mismatch: key='a', solver='a, b'"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t2_2",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Welches Gemüse nimmt die Frau?",
+          "answer_key": "d",
+          "rationale": "Sie bestellt Karotten und eine Gurke, aber die Gurke wird als einzelnes Gemüse genannt.",
+          "status": "needs_fix",
+          "solver_answer": "c, d",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Solver mismatch: key='d', solver='c, d'"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t2_3",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Welches Obst bietet der Mann an?",
+          "answer_key": "b",
+          "rationale": "Er sagt: „Ich habe Äpfel und Birnen.“ Die Birne ist ein angebotenes Obst.",
+          "status": "needs_fix",
+          "solver_answer": "a, b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Solver mismatch: key='b', solver='a, b'"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t2_4",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Welches Gemüse nennt der Mann?",
+          "answer_key": "e",
+          "rationale": "Er nennt Karotten, Gurken und Tomaten; Tomate ist ein genanntes Gemüse.",
+          "status": "needs_fix",
+          "solver_answer": "c, d, e, f",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna",
+            "Solver mismatch: key='e', solver='c, d, e, f'"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t2_5",
+          "set_id": "set4",
+          "teil": 2,
+          "prompt": "Welches Gemüse lehnt die Frau ab?",
+          "answer_key": "f",
+          "rationale": "Er fragt nach Zwiebeln und sie antwortet: „Nein, danke.“",
+          "status": "needs_fix",
+          "solver_answer": "f",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "items": [
+        {
+          "id": "hoeren_set4_t3_1",
+          "set_id": "set4",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Hey Sara, hast du am Freitag Zeit?"
+            },
+            {
+              "speaker": "Sara",
+              "gender": "female",
+              "text": "Ja, ich kann. Was sollen wir machen?"
+            },
+            {
+              "speaker": "Lukas",
+              "gender": "male",
+              "text": "Lass uns einen Film schauen und Pizza bestellen."
+            },
+            {
+              "speaker": "Sara",
+              "gender": "female",
+              "text": "Super! Ich mag Komödien, weil sie lustig sind."
+            }
+          ],
+          "prompt": "Welchen Film wollen sie sehen?",
+          "options": {
+            "a": {
+              "icon": "😂",
+              "label": "Komödie"
+            },
+            "b": {
+              "icon": "👻",
+              "label": "Horrorfilm"
+            },
+            "c": {
+              "icon": "🎬",
+              "label": "Dokumentation"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Sara sagt, sie mag Komödien, also wählen sie eine Komödie.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t3_2",
+          "set_id": "set4",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Marie",
+              "gender": "female",
+              "text": "Guten Morgen, ich möchte etwas zum Frühstück."
+            },
+            {
+              "speaker": "Verkäufer",
+              "gender": "male",
+              "text": "Natürlich, wir haben Brot, Brötchen und Croissants."
+            },
+            {
+              "speaker": "Marie",
+              "gender": "female",
+              "text": "Ich nehme ein Körnerbrötchen, bitte."
+            },
+            {
+              "speaker": "Verkäufer",
+              "gender": "male",
+              "text": "Das macht 1,20 Euro."
+            }
+          ],
+          "prompt": "Welches Brot kauft Marie?",
+          "options": {
+            "a": {
+              "icon": "🍞",
+              "label": "Vollkornbrot"
+            },
+            "b": {
+              "icon": "🥖",
+              "label": "Baguette"
+            },
+            "c": {
+              "icon": "🥐",
+              "label": "Körnerbrötchen"
+            }
+          },
+          "answer_key": "c",
+          "rationale": "Marie sagt ausdrücklich, sie nimmt ein Körnerbrötchen.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t3_3",
+          "set_id": "set4",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Ahmed",
+              "gender": "male",
+              "text": "Entschuldigung, wie komme ich zum Bahnhof?"
+            },
+            {
+              "speaker": "Passantin",
+              "gender": "female",
+              "text": "Gehen Sie geradeaus, dann rechts. Der Bahnhof ist dort."
+            },
+            {
+              "speaker": "Ahmed",
+              "gender": "male",
+              "text": "Danke, das ist sehr hilfreich."
+            },
+            {
+              "speaker": "Passantin",
+              "gender": "female",
+              "text": "Gern geschehen, gute Reise!"
+            }
+          ],
+          "prompt": "Wohin soll Ahmed gehen?",
+          "options": {
+            "a": {
+              "icon": "📮",
+              "label": "Zur Post"
+            },
+            "b": {
+              "icon": "🚉",
+              "label": "Zum Bahnhof"
+            },
+            "c": {
+              "icon": "🛒",
+              "label": "Zum Supermarkt"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Die Passantin erklärt, dass er rechts zum Bahnhof gehen soll.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t3_4",
+          "set_id": "set4",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Tim",
+              "gender": "male",
+              "text": "Ich möchte ein Ticket für das Konzert heute Abend."
+            },
+            {
+              "speaker": "Kassiererin",
+              "gender": "female",
+              "text": "Ein Ticket kostet 15 Euro, das ist alles."
+            },
+            {
+              "speaker": "Tim",
+              "gender": "male",
+              "text": "Okay, ich nehme eins, bitte."
+            },
+            {
+              "speaker": "Kassiererin",
+              "gender": "female",
+              "text": "Hier ist Ihr Ticket, viel Spaß!"
+            }
+          ],
+          "prompt": "Wie viel kostet das Ticket?",
+          "options": {
+            "a": {
+              "icon": "💶",
+              "label": "10 Euro"
+            },
+            "b": {
+              "icon": "💴",
+              "label": "15 Euro"
+            },
+            "c": {
+              "icon": "💳",
+              "label": "20 Euro"
+            }
+          },
+          "answer_key": "b",
+          "rationale": "Die Kassiererin sagt, das Ticket kostet 15 Euro.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t3_5",
+          "set_id": "set4",
+          "teil": 3,
+          "plays": 1,
+          "script": [
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Peter, hast du am Samstag Zeit für einen Ausflug?"
+            },
+            {
+              "speaker": "Peter",
+              "gender": "male",
+              "text": "Ja, ich würde gern wandern gehen."
+            },
+            {
+              "speaker": "Anna",
+              "gender": "female",
+              "text": "Lass uns in den Wald fahren, das Wetter ist schön."
+            },
+            {
+              "speaker": "Peter",
+              "gender": "male",
+              "text": "Gute Idee, ich packe das Essen ein."
+            }
+          ],
+          "prompt": "Wohin wollen sie wandern?",
+          "options": {
+            "a": {
+              "icon": "🌲",
+              "label": "In den Wald"
+            },
+            "b": {
+              "icon": "🏖️",
+              "label": "Zum Strand"
+            },
+            "c": {
+              "icon": "⛰️",
+              "label": "Auf den Berg"
+            }
+          },
+          "answer_key": "a",
+          "rationale": "Anna schlägt vor, in den Wald zu fahren, also wählen sie den Wald.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "plays": 2,
+      "title": "Neues Café in der Nachbarschaft",
+      "script": [
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Guten Tag, ich bin Anna von Radio Stadt. Heute spreche ich mit Lukas."
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Hallo Anna, ich heiße Lukas und ich habe ein neues Café eröffnet."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wie heißt das Café?"
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Es heißt 'Kaffeeklatsch' und liegt an der Hauptstraße."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wann haben Sie das Café eröffnet?"
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Wir haben am ersten Mai eröffnet und sind seitdem geöffnet."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Was bieten Sie dort an?"
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Wir haben Kaffee, Kuchen und kleine Snacks, und wir benutzen Bio‑Zutaten."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Wie lange haben Sie heute geöffnet?"
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Heute haben wir von acht bis achtzehn Uhr geöffnet."
+        },
+        {
+          "speaker": "Anna",
+          "gender": "female",
+          "text": "Gibt es WLAN für die Gäste?"
+        },
+        {
+          "speaker": "Lukas",
+          "gender": "male",
+          "text": "Ja, das WLAN ist kostenlos und das Passwort ist im Menü."
+        }
+      ],
+      "items": [
+        {
+          "id": "hoeren_set4_t4_1",
+          "set_id": "set4",
+          "teil": 4,
+          "statement": "Das Café heißt 'Kaffeeklatsch'.",
+          "answer_key": "richtig",
+          "rationale": "Im Interview sagt Lukas: 'Es heißt Kaffeeklatsch'.",
+          "status": "needs_fix",
+          "solver_answer": "richtig",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t4_2",
+          "set_id": "set4",
+          "teil": 4,
+          "statement": "Das Café befindet sich an der Nebenstraße.",
+          "answer_key": "falsch",
+          "rationale": "Lukas nennt die Hauptstraße, nicht die Nebenstraße.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t4_3",
+          "set_id": "set4",
+          "teil": 4,
+          "statement": "Das Café wurde am ersten Juni eröffnet.",
+          "answer_key": "falsch",
+          "rationale": "Im Text steht: 'Wir haben am ersten Mai eröffnet'.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t4_4",
+          "set_id": "set4",
+          "teil": 4,
+          "statement": "Im Café gibt es nur Kaffee, aber keinen Kuchen.",
+          "answer_key": "falsch",
+          "rationale": "Lukas sagt, es gibt Kaffee, Kuchen und kleine Snacks.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        },
+        {
+          "id": "hoeren_set4_t4_5",
+          "set_id": "set4",
+          "teil": 4,
+          "statement": "Das WLAN im Café ist kostenpflichtig.",
+          "answer_key": "falsch",
+          "rationale": "Lukas erklärt, das WLAN ist kostenlos.",
+          "status": "needs_fix",
+          "solver_answer": "falsch",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Lukas"
+          ]
+        }
+      ]
+    }
+  ]
+}

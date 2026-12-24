@@ -1,0 +1,405 @@
+{
+  "module": "lesen",
+  "set_id": "set10",
+  "teile": [
+    {
+      "teil": 1,
+      "title": "Neuer Gemeinschaftsgarten im Stadtteil Linden",
+      "text_type": "newspaper",
+      "body": "Im Stadtteil Linden eröffnet am ersten Samstag im Mai ein neuer Gemeinschaftsgarten. Die Stadtverwaltung hat ein freies Stück Land am Rande des Spielplatzes bereitgestellt. Freiwillige Nachbarn pflanzen Gemüse, Kräuter und Blumen. Jede Familie darf einen kleinen Parzelle übernehmen und selbst pflegen. Die Kosten für Werkzeuge und Saatgut werden von der Gemeinde übernommen. Wer mithelfen will, kann sich am Mittwoch im Bürgerhaus anmelden. Die ersten Treffen finden jeden Montag um 18 Uhr statt. Es gibt auch einen kleinen Kräuterstand, wo die Ernte verkauft wird. Der Garten soll das Nachbarschaftsleben stärken und frische Lebensmittel liefern. Am ersten Tag gibt es ein kleines Fest mit Musik und Kuchen. Viele Kinder kommen, um die Pflanzen zu sehen.",
+      "items": [
+        {
+          "id": "lesen_set10_t1_1",
+          "set_id": "set10",
+          "teil": 1,
+          "prompt": "Wann wird der Gemeinschaftsgarten eröffnet?",
+          "options": {
+            "a": "Erster Samstag im Mai",
+            "b": "Erster Sonntag im Juni",
+            "c": "Erster Montag im April"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text nennt den ersten Samstag im Mai als Eröffnungstermin.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t1_2",
+          "set_id": "set10",
+          "teil": 1,
+          "prompt": "Wer stellt das Land für den Garten bereit?",
+          "options": {
+            "a": "Die Nachbarn",
+            "b": "Die Stadtverwaltung",
+            "c": "Die Schule"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht, dass die Stadtverwaltung das Land bereitgestellt hat.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t1_3",
+          "set_id": "set10",
+          "teil": 1,
+          "prompt": "Was kann jede Familie im Garten tun?",
+          "options": {
+            "a": "Einen kleinen Parzelle übernehmen",
+            "b": "Nur zuschauen",
+            "c": "Tiere halten"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt, jede Familie darf einen kleinen Parzelle übernehmen und pflegen.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t1_4",
+          "set_id": "set10",
+          "teil": 1,
+          "prompt": "Wo können Interessierte sich anmelden?",
+          "options": {
+            "a": "Im Rathaus",
+            "b": "Im Bürgerhaus",
+            "c": "Im Supermarkt"
+          },
+          "answer_key": "b",
+          "rationale": "Die Anmeldung erfolgt am Mittwoch im Bürgerhaus, laut Text.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t1_5",
+          "set_id": "set10",
+          "teil": 1,
+          "prompt": "Was gibt es am ersten Tag des Gartens?",
+          "options": {
+            "a": "Ein Fest mit Musik und Kuchen",
+            "b": "Einen Flohmarkt",
+            "c": "Einen Sportwettbewerb"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text erwähnt ein kleines Fest mit Musik und Kuchen am ersten Tag.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 2,
+      "title": "Bücherclub im Stadtteilzentrum – Hinweis",
+      "text_type": "notice",
+      "body": "Der Bücherclub im Stadtteilzentrum startet ab dem 5. Mai. Wir treffen uns jeden Mittwoch von 18:00 bis 20:00 Uhr im Gemeinschaftsraum. Jeder darf sein Lieblingsbuch mitbringen und kurz vorstellen. Danach diskutieren wir über das Buch. Für Snacks und Getränke ist gesorgt. Die Teilnahme ist kostenlos, aber die Plätze sind begrenzt auf 20 Personen. Bitte melden Sie sich bis zum 3. Mai per E‑Mail an anna.mueller@example.com an. Der Club ist offen für alle Altersgruppen, von Jugendlichen bis zu Senioren. Bei Fragen können Sie uns auch telefonisch unter 01234 567890 erreichen. Wir planen im Sommer ein Themenabende zu Krimis und Romanen.",
+      "items": [
+        {
+          "id": "lesen_set10_t2_1",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Wann findet das Treffen statt?",
+          "options": {
+            "a": "jeden Mittwoch",
+            "b": "jeden Freitag",
+            "c": "jeden Dienstag"
+          },
+          "answer_key": "a",
+          "rationale": "Der Text sagt 'jeden Mittwoch'.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Bei, Buch, Fragen, Getränke",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t2_2",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Wie lange dauert das Treffen?",
+          "options": {
+            "a": "1 Stunde",
+            "b": "2 Stunden",
+            "c": "3 Stunden"
+          },
+          "answer_key": "b",
+          "rationale": "Von 18:00 bis 20:00 Uhr sind es 2 Stunden.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Bei, Buch, Fragen, Getränke",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t2_3",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Wie viele Personen können maximal teilnehmen?",
+          "options": {
+            "a": "10",
+            "b": "15",
+            "c": "20"
+          },
+          "answer_key": "c",
+          "rationale": "Der Text nennt 'maximal 20 Personen'.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Bei, Buch, Fragen, Getränke",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t2_4",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Wie kann man sich anmelden?",
+          "options": {
+            "a": "per Telefon",
+            "b": "per E‑Mail",
+            "c": "persönlich"
+          },
+          "answer_key": "b",
+          "rationale": "Anmeldung erfolgt per E‑Mail im Text.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Bei, Buch, Fragen, Getränke",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t2_5",
+          "set_id": "set10",
+          "teil": 2,
+          "prompt": "Welche Themenabende sind geplant?",
+          "options": {
+            "a": "Krimis und Romane",
+            "b": "Sachbücher",
+            "c": "Gedichte"
+          },
+          "answer_key": "a",
+          "rationale": "Im Sommer sind Themenabende zu Krimis und Romanen geplant.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Bei, Buch, Fragen, Getränke",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 3,
+      "title": "Filmabend am Freitag",
+      "text_type": "email",
+      "body": "Liebe Anna,\nich hoffe, dir geht es gut.\nIch möchte am Freitagabend einen Filmabend bei mir zu Hause organisieren.\nWir könnten den neuen Komödienfilm „Lachen leicht“ anschauen.\nDer Film läuft seit zwei Tagen im Kino, aber wir haben ihn auf DVD.\nIch habe Popcorn und Saft gekauft, du kannst gern etwas zu knabbern mitbringen.\nWir starten um 19:00 Uhr und der Film dauert etwa 90 Minuten.\nWenn du noch Freunde einladen willst, sag mir bitte bis Mittwoch Bescheid.\nIch freue mich auf einen entspannten Abend mit dir!\nFalls du mit dem Fahrrad kommst, kann ich dir einen sicheren Stellplatz reservieren.\nWir können nach dem Film noch ein bisschen plaudern.\nLiebe Grüße,\nLena",
+      "items": [
+        {
+          "id": "lesen_set10_t3_1",
+          "set_id": "set10",
+          "teil": 3,
+          "prompt": "Wann findet der Filmabend statt?",
+          "options": {
+            "a": "Montag",
+            "b": "Freitag",
+            "c": "Sonntag"
+          },
+          "answer_key": "b",
+          "rationale": "Der Text sagt ‚Freitagabend‘.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Bescheid, Ich",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t3_2",
+          "set_id": "set10",
+          "teil": 3,
+          "prompt": "Wo wird der Film gezeigt?",
+          "options": {
+            "a": "im Kino",
+            "b": "auf DVD bei Lena",
+            "c": "im Jugendzentrum"
+          },
+          "answer_key": "b",
+          "rationale": "Lena hat die DVD zu Hause.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Bescheid, Ich",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t3_3",
+          "set_id": "set10",
+          "teil": 3,
+          "prompt": "Was hat Lena bereits gekauft?",
+          "options": {
+            "a": "Pizza",
+            "b": "Popcorn und Saft",
+            "c": "Kuchen"
+          },
+          "answer_key": "b",
+          "rationale": "Im Text steht: ‚Ich habe Popcorn und Saft gekauft‘.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Bescheid, Ich",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t3_4",
+          "set_id": "set10",
+          "teil": 3,
+          "prompt": "Wie lange dauert der Film?",
+          "options": {
+            "a": "60 Minuten",
+            "b": "90 Minuten",
+            "c": "120 Minuten"
+          },
+          "answer_key": "b",
+          "rationale": "Der Film dauert etwa 90 Minuten.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Bescheid, Ich",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        }
+      ]
+    },
+    {
+      "teil": 4,
+      "title": "Lesen Teil 4 – Anzeigen für Alltag Set 10",
+      "ads": [
+        {
+          "label": "a",
+          "title": "Gitarre zu verkaufen",
+          "body": "Ich verkaufe meine akustische Gitarre. Sie ist gut erhalten. Preis 80 Euro. Bei Interesse bitte melden."
+        },
+        {
+          "label": "b",
+          "title": "Kinderbetreuung am Samstag",
+          "body": "Ich biete Kinderbetreuung am Samstag von 9 bis 15 Uhr. Ich habe Erfahrung mit Kindern. Kosten 5 Euro pro Stunde."
+        },
+        {
+          "label": "c",
+          "title": "Sofa und Sessel zu verschenken",
+          "body": "Ich verschenke ein Sofa und einen Sessel. Sie sind noch neu. Abholung in der Musterstraße 12."
+        },
+        {
+          "label": "d",
+          "title": "Mathe-Nachhilfe für Grundschüler",
+          "body": "Ich gebe Mathe-Nachhilfe für Grundschüler. Termine nach Vereinbarung. 15 Euro pro Stunde."
+        },
+        {
+          "label": "e",
+          "title": "Hundespaziergang am Abend",
+          "body": "Ich suche jemanden, der meinen Hund abends ausführt. Der Hund ist freundlich. 10 Euro pro Spaziergang."
+        },
+        {
+          "label": "f",
+          "title": "Hilfe im Garten",
+          "body": "Ich helfe beim Unkraut jäten und Blumen pflanzen. Arbeit samstags. 12 Euro pro Stunde."
+        }
+      ],
+      "items": [
+        {
+          "id": "lesen_set10_t4_1",
+          "set_id": "set10",
+          "teil": 4,
+          "person_name": "Anna",
+          "situation": "Anna sucht eine günstige Gitarre für ihr Hobby.",
+          "answer_key": "a",
+          "rationale": "Die Anzeige a bietet eine gebrauchte Gitarre zum Verkauf an.",
+          "status": "needs_fix",
+          "solver_answer": "a",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ben",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t4_2",
+          "set_id": "set10",
+          "teil": 4,
+          "person_name": "Ben",
+          "situation": "Ben sucht Hilfe für den täglichen Hundespaziergang.",
+          "answer_key": "e",
+          "rationale": "Anzeige e beschreibt einen gesuchten Hundespaziergänger am Abend.",
+          "status": "needs_fix",
+          "solver_answer": "e",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ben",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t4_3",
+          "set_id": "set10",
+          "teil": 4,
+          "person_name": "Clara",
+          "situation": "Clara möchte Mathe-Nachhilfe für ihren Sohn.",
+          "answer_key": "d",
+          "rationale": "Anzeige d bietet Mathe-Nachhilfe für Grundschüler an.",
+          "status": "needs_fix",
+          "solver_answer": "d",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ben",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t4_4",
+          "set_id": "set10",
+          "teil": 4,
+          "person_name": "David",
+          "situation": "David sucht ein gebrauchtes Sofa für seine neue Wohnung.",
+          "answer_key": "c",
+          "rationale": "Anzeige c verschenkt ein Sofa und einen Sessel.",
+          "status": "needs_fix",
+          "solver_answer": "c",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ben",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        },
+        {
+          "id": "lesen_set10_t4_5",
+          "set_id": "set10",
+          "teil": 4,
+          "person_name": "Eva",
+          "situation": "Eva braucht Kinderbetreuung am Samstag, aber kein passendes Angebot.",
+          "answer_key": "X",
+          "rationale": "Keine der Anzeigen bietet Kinderbetreuung am Samstag.",
+          "status": "needs_fix",
+          "solver_answer": "b",
+          "flags": [
+            "Overused character/topic name(s) across registry (>=4 uses): Anna, Ben",
+            "Solver mismatch: key='X', solver='b'",
+            "Balance: Answer key 'b' is overrepresented (8/14, 57%); Answer key 'c' is underrepresented (1/14, 7%)"
+          ]
+        }
+      ]
+    }
+  ]
+}

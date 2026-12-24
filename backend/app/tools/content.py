@@ -186,7 +186,7 @@ def _build_blind_solver_payload(module: ModuleName, teil_obj: Any) -> dict[str, 
                     "id": it.id,
                     "script": [t.model_dump() for t in it.script],
                     "prompt": it.prompt,
-                    "options": {k: v.model_dump() for k, v in teil_obj.options.items()},
+                    "options": {k: v.model_dump() for k, v in it.options.items()},
                 }
                 for it in teil_obj.items
             ],
