@@ -75,7 +75,7 @@ export function DesignShowcase() {
         className="min-h-screen px-4 py-8 sm:px-8"
         style={{ backgroundColor: "var(--rz-bg)", color: "var(--rz-ink)" }}
       >
-        <div className="mx-auto max-w-5xl space-y-8">
+        <div className="mx-auto w-full max-w-[1680px] space-y-8">
           <nav
             aria-label="Design preview bar"
             className="rz-card flex flex-wrap items-center justify-between gap-4 px-5 py-3"

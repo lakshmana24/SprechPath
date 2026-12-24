@@ -117,7 +117,7 @@ export function SimulationsPage({
       {error && <ErrorState message={error} />}
 
       {loading && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {[1, 2, 3].map((k) => (
             <Card key={k} className="space-y-3">
               <Skeleton height={18} width="40%" />
@@ -154,7 +154,7 @@ export function SimulationsPage({
       )}
 
       {!loading && !error && filtered.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {filtered.map((sc) => (
             <Card
               key={sc.id}

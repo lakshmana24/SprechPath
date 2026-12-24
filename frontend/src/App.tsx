@@ -496,12 +496,12 @@ export function App() {
           )}
 
           {authChecked && !user && (
-            <div className="mx-auto max-w-2xl">
-              <div className="rz-card p-5 sm:p-8">
-                <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--rz-ink)" }}>
+            <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center">
+              <div className="rz-card w-full max-w-2xl p-6 sm:p-10">
+                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: "var(--rz-ink)" }}>
                   {headerTitle}
                 </h1>
-                <p className="mt-1 text-xs font-medium" style={{ color: "var(--rz-text-muted)" }}>
+                <p className="mt-1.5 text-sm font-medium" style={{ color: "var(--rz-text-muted)" }}>
                   For exams and everyday · Individual modules · Full Mock · Score Reports
                 </p>
                 <Login onSuccess={(displayName) => void handleLoginSuccess(displayName)} />
@@ -510,21 +510,23 @@ export function App() {
           )}
 
           {showConsentGate && (
-            <div className="mx-auto max-w-3xl">
-              <div className="rz-card p-5 sm:p-8">
+            <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center">
+              <div className="rz-card w-full max-w-4xl p-6 sm:p-8">
                 <Consent displayName={user} onAccept={handleConsentAccepted} />
               </div>
             </div>
           )}
 
           {authChecked && user && !showConsentGate && route.name === "select-exam" && catalogData && (
-            <div className="mx-auto max-w-3xl">
-              <ProfileSelector
-                catalog={catalogData.catalog}
-                profiles={catalogData.profiles}
-                initialProfileId={activeProfileId}
-                onConfirm={handleProfileSelected}
-              />
+            <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center">
+              <div className="w-full max-w-4xl">
+                <ProfileSelector
+                  catalog={catalogData.catalog}
+                  profiles={catalogData.profiles}
+                  initialProfileId={activeProfileId}
+                  onConfirm={handleProfileSelected}
+                />
+              </div>
             </div>
           )}
 

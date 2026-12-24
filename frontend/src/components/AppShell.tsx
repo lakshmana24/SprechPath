@@ -77,7 +77,7 @@ export function AppShell({
           zIndex: "var(--rz-z-sticky)",
         }}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex w-full max-w-[1680px] items-center justify-between gap-3 px-4 py-2.5 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-4">
             <a
               href="/"
@@ -186,7 +186,7 @@ export function AppShell({
       </header>
 
       <main
-        className={`mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-7 ${
+        className={`mx-auto w-full max-w-[1680px] flex-1 px-4 py-5 sm:px-6 sm:py-6 lg:px-8 ${
           user && !distractionFree ? "pb-24 lg:pb-8" : ""
         }`}
       >
@@ -202,7 +202,7 @@ export function AppShell({
           color: "var(--rz-text-muted)",
         }}
       >
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2">
+        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-2">
           <span>
             Practice estimate only, not an official result. Not affiliated with
             Goethe-Institut or telc.

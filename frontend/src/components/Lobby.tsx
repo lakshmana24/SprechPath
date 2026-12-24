@@ -145,7 +145,7 @@ function WrittenModuleCard({
 
       {!loading && !loadError && (
         <div className="mt-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-1">
             <Select
               label="Set"
               value={selectedSetId}
@@ -305,7 +305,7 @@ export function Lobby({
             >
               Welcome back, {displayName}
             </h2>
-            <p className="max-w-xl text-sm" style={{ color: "var(--rz-text-muted)" }}>
+            <p className="max-w-2xl text-sm" style={{ color: "var(--rz-text-muted)" }}>
               For exams and everyday. Sit a full 4-module mock exam or practise
               individual skills at your own pace.
             </p>
@@ -427,7 +427,7 @@ export function Lobby({
       </Card>
 
       {/* Four Skills Grid */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
         <WrittenModuleCard
           module="lesen"
           title="Lesen (Reading · Teile 1–4)"
