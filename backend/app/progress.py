@@ -1,6 +1,6 @@
 """Progress dashboard aggregation, gentle streaks, and mistake-bank retry."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 import json
 from typing import TYPE_CHECKING, Any
 
@@ -455,3 +455,141 @@ def submit_mistake_retry(
         "correct_count": correct_count,
         "results": results,
     }
+
+
+def _ensure_utc(dt: datetime) -> datetime:
+    return dt if dt.tzinfo is not None else dt.replace(tzinfo=timezone.utc)
+
+
+def get_unified_history(
+    db_factory: sessionmaker[Session],
+    settings: Settings,
+    *,
+    display_name: str,
+    profile: "ExamProfile | None" = None,
+    kind: str | None = None,
+    days: int | None = None,
+) -> dict[str, Any]:
+    """Return one unified newest-first history across attempts, sessions, and mocks."""
+    profile_id = profile.id if profile is not None else None
+    cutoff = utc_now() - timedelta(days=days) if days and days > 0 else None
+    kind_filter = (kind or "").strip().lower() or None
+
+    entries: list[dict[str, Any]] = []
+
+    with db_factory() as db:
+        if kind_filter in (None, "all", "lesen", "hoeren", "schreiben"):
+            att_stmt = select(AttemptRow).where(
+                AttemptRow.user_display_name == display_name
+            )
+            if profile_id is not None:
+                att_stmt = att_stmt.where(AttemptRow.profile_id == profile_id)
+            if kind_filter in ("lesen", "hoeren", "schreiben"):
+                att_stmt = att_stmt.where(AttemptRow.module == kind_filter)
+            for att in db.execute(att_stmt).scalars().all():
+                ts = _ensure_utc(att.finished_at or att.started_at)
+                if cutoff is not None and ts < cutoff:
+                    continue
+                entries.append(
+                    {
+                        "id": att.id,
+                        "kind": att.module,
+                        "profile_id": att.profile_id,
+                        "title": f"{att.module.capitalize()} · {att.set_id}",
+                        "mode": att.mode,
+                        "status": att.status,
+                        "started_at": att.started_at.isoformat(),
+                        "finished_at": (
+                            att.finished_at.isoformat() if att.finished_at else None
+                        ),
+                        "score": att.scaled_score,
+                        "max_score": (
+                            profile.module_max_scaled(att.module)
+                            if profile is not None
+                            else 25.0
+                        ),
+                        "passed": None,
+                        "link": f"/{att.module}/{att.id}",
+                    }
+                )
+
+        if kind_filter in (None, "all", "sprechen", "simulation"):
+            sess_rows = db.execute(
+                select(ExamSessionRow, ReportRow.session_id)
+                .outerjoin(ReportRow, ReportRow.session_id == ExamSessionRow.id)
+                .where(ExamSessionRow.display_name == display_name)
+                .where(
+                    ExamSessionRow.profile_id == profile_id
+                    if profile_id is not None
+                    else True
+                )
+            ).all()
+            for sess, report_id in sess_rows:
+                sess_kind = getattr(sess, "kind", "exam")
+                item_kind = "simulation" if sess_kind == "simulation" else "sprechen"
+                if kind_filter in ("sprechen", "simulation") and item_kind != kind_filter:
+                    continue
+                ts = _ensure_utc(sess.ended_at or sess.started_at)
+                if cutoff is not None and ts < cutoff:
+                    continue
+                entries.append(
+                    {
+                        "id": sess.id,
+                        "kind": item_kind,
+                        "profile_id": sess.profile_id,
+                        "title": "Simulation session"
+                        if item_kind == "simulation"
+                        else "Sprechen exam",
+                        "mode": "simulation" if item_kind == "simulation" else "exam",
+                        "status": sess.status,
+                        "started_at": sess.started_at.isoformat(),
+                        "finished_at": (
+                            sess.ended_at.isoformat() if sess.ended_at else None
+                        ),
+                        "score": None,
+                        "max_score": (
+                            float(profile.scoring.oral_max)
+                            if profile is not None and item_kind == "sprechen"
+                            else None
+                        ),
+                        "passed": None,
+                        "link": f"/report/{sess.id}" if report_id is not None else None,
+                    }
+                )
+
+        if kind_filter in (None, "all", "mock"):
+            mock_stmt = select(MockExamRow).where(
+                MockExamRow.user_display_name == display_name
+            )
+            if profile_id is not None:
+                mock_stmt = mock_stmt.where(MockExamRow.profile_id == profile_id)
+            for mock in db.execute(mock_stmt).scalars().all():
+                ts = _ensure_utc(mock.finished_at or mock.started_at)
+                if cutoff is not None and ts < cutoff:
+                    continue
+                entries.append(
+                    {
+                        "id": mock.id,
+                        "kind": "mock",
+                        "profile_id": mock.profile_id,
+                        "title": "Full Mock Exam",
+                        "mode": "mock",
+                        "status": "completed" if mock.finished_at else "in_progress",
+                        "started_at": mock.started_at.isoformat(),
+                        "finished_at": (
+                            mock.finished_at.isoformat() if mock.finished_at else None
+                        ),
+                        "score": mock.total_score,
+                        "max_score": (
+                            float(profile.scoring.total_max)
+                            if profile is not None
+                            else 100.0
+                        ),
+                        "passed": mock.passed,
+                        "link": f"/mock/{mock.id}",
+                    }
+                )
+
+    entries.sort(key=lambda item: item["started_at"], reverse=True)
+    _ = settings
+    return {"items": entries, "count": len(entries)}

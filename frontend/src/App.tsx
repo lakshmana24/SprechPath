@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { AboutPage } from "./components/AboutPage";
+import { AppShell } from "./components/AppShell";
+import { CommunityPage } from "./components/CommunityPage";
 import { Consent } from "./components/Consent";
 import { Dashboard } from "./components/Dashboard";
 import { ExamRoom } from "./components/ExamRoom";
@@ -8,10 +11,18 @@ import { LesenPlayer } from "./components/LesenPlayer";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
 import { MockExamRunner } from "./components/MockExamRunner";
+import { MockExamsPage } from "./components/MockExamsPage";
 import { ProfileSelector } from "./components/ProfileSelector";
 import { Report } from "./components/Report";
 import { SchreibenPlayer } from "./components/SchreibenPlayer";
-import { BrandWordmark, ThemeToggle, TooltipProvider } from "./components/ui";
+import { SimulationsPage } from "./components/SimulationsPage";
+import { TooltipProvider } from "./components/ui";
+import {
+  hashToPath,
+  navigateTo,
+  parseRoute,
+  type AppRoute,
+} from "./lib/router";
 import type {
   AttemptStateResponse,
   CatalogResponse,
@@ -20,19 +31,6 @@ import type {
   SessionReportRecord,
   StoredTurnItem,
 } from "./lib/ws";
-
-type Screen =
-  | "consent"
-  | "profile"
-  | "lobby"
-  | "exam"
-  | "lesen"
-  | "hoeren"
-  | "schreiben"
-  | "mock"
-  | "dashboard"
-  | "report"
-  | "history";
 
 interface HealthResponse {
   status: string;
@@ -46,65 +44,13 @@ interface MeResponse {
 
 const PROFILE_STORAGE_KEY = "rumzhi_profile_id";
 
-function getHashReportId(): string | null {
-  const hash = window.location.hash;
-  if (hash.startsWith("#report=")) {
-    const id = hash.slice("#report=".length).trim();
-    return id || null;
+function getInitialRoute(): AppRoute {
+  const legacyPath = hashToPath(window.location.hash);
+  if (legacyPath) {
+    window.history.replaceState({}, "", legacyPath);
+    return parseRoute(legacyPath);
   }
-  return null;
-}
-
-function getHashMockId(): string | null {
-  const hash = window.location.hash;
-  if (hash.startsWith("#mock=")) {
-    const id = hash.slice("#mock=".length).trim();
-    return id || null;
-  }
-  return null;
-}
-
-function getHashAttemptTarget(): {
-  screen: "lesen" | "hoeren" | "schreiben";
-  attemptId: string;
-} | null {
-  const hash = window.location.hash;
-  if (hash.startsWith("#lesen=")) {
-    const id = hash.slice("#lesen=".length).trim();
-    return id ? { screen: "lesen", attemptId: id } : null;
-  }
-  if (hash.startsWith("#hoeren=")) {
-    const id = hash.slice("#hoeren=".length).trim();
-    return id ? { screen: "hoeren", attemptId: id } : null;
-  }
-  if (hash.startsWith("#schreiben=")) {
-    const id = hash.slice("#schreiben=".length).trim();
-    return id ? { screen: "schreiben", attemptId: id } : null;
-  }
-  return null;
-}
-
-function resolveInitialScreen(): Screen {
-  if (getHashMockId()) {
-    return "mock";
-  }
-  if (getHashReportId()) {
-    return "report";
-  }
-  const hashAttempt = getHashAttemptTarget();
-  if (hashAttempt) {
-    return hashAttempt.screen;
-  }
-  if (window.location.hash === "#dashboard") {
-    return "dashboard";
-  }
-  if (window.location.hash === "#history") {
-    return "history";
-  }
-  if (window.sessionStorage.getItem("rumzhi_consent") !== "accepted") {
-    return "consent";
-  }
-  return window.localStorage.getItem(PROFILE_STORAGE_KEY) ? "lobby" : "profile";
+  return parseRoute(window.location.pathname);
 }
 
 export function App() {
@@ -112,12 +58,16 @@ export function App() {
   const [healthError, setHealthError] = useState<string | null>(null);
   const [user, setUser] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [consentAccepted, setConsentAccepted] = useState<boolean>(
+    () => window.sessionStorage.getItem("rumzhi_consent") === "accepted",
+  );
   const [catalogData, setCatalogData] = useState<CatalogResponse | null>(null);
-  const [selectedProfileId, setSelectedProfileId] = useState<string>(() => {
-    return window.localStorage.getItem(PROFILE_STORAGE_KEY) || "";
-  });
-  const [screen, setScreen] = useState<Screen>(resolveInitialScreen);
+  const [selectedProfileId, setSelectedProfileId] = useState<string>(
+    () => window.localStorage.getItem(PROFILE_STORAGE_KEY) || "",
+  );
+  const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [activeReport, setActiveReport] = useState<{
+    id?: string;
     report: ExamReportData;
     turns?: StoredTurnItem[];
     startedAt?: string;
@@ -129,7 +79,7 @@ export function App() {
   const [activeMock, setActiveMock] = useState<MockExamState | null>(null);
   const [mockLoadError, setMockLoadError] = useState<string | null>(null);
 
-  async function loadCatalog(signal?: AbortSignal): Promise<CatalogResponse | null> {
+  const loadCatalog = useCallback(async (signal?: AbortSignal) => {
     const res = await fetch("/api/catalog", {
       signal,
       credentials: "include",
@@ -146,12 +96,35 @@ export function App() {
       setSelectedProfileId(data.default_profile_id);
     }
     return data;
-  }
+  }, []);
 
+  const syncRoute = useCallback((path: string, replace = false) => {
+    navigateTo(path, replace);
+  }, []);
+
+  useEffect(() => {
+    function handleLocationChange() {
+      const legacy = hashToPath(window.location.hash);
+      if (legacy) {
+        window.history.replaceState({}, "", legacy);
+        setRoute(parseRoute(legacy));
+        return;
+      }
+      setRoute(parseRoute(window.location.pathname));
+    }
+    window.addEventListener("popstate", handleLocationChange);
+    window.addEventListener("hashchange", handleLocationChange);
+    return () => {
+      window.removeEventListener("popstate", handleLocationChange);
+      window.removeEventListener("hashchange", handleLocationChange);
+    };
+  }, []);
+
+  // Load initial health, auth, and catalog.
   useEffect(() => {
     const controller = new AbortController();
 
-    async function loadInitialState() {
+    async function boot() {
       try {
         const [healthRes, meRes] = await Promise.all([
           fetch("/api/health", { signal: controller.signal }),
@@ -162,8 +135,7 @@ export function App() {
         ]);
 
         if (healthRes.ok) {
-          const data = (await healthRes.json()) as HealthResponse;
-          setHealth(data);
+          setHealth((await healthRes.json()) as HealthResponse);
         } else {
           setHealthError(`HTTP ${healthRes.status}`);
         }
@@ -171,72 +143,15 @@ export function App() {
         if (meRes.ok) {
           const me = (await meRes.json()) as MeResponse;
           setUser(me.display_name);
-          const loadedCatalog = await loadCatalog(controller.signal);
-
-          const hashMockId = getHashMockId();
-          const hashAttempt = getHashAttemptTarget();
-          if (hashMockId) {
-            const mockRes = await fetch(`/api/mock/${hashMockId}`, {
-              signal: controller.signal,
-              credentials: "include",
-            });
-            if (mockRes.ok) {
-              const mockData = (await mockRes.json()) as MockExamState;
-              setActiveMock(mockData);
-              setMockLoadError(null);
-              setScreen("mock");
-            } else {
-              setMockLoadError("Could not find that saved mock exam.");
-            }
-          } else if (hashAttempt) {
-            const attRes = await fetch(
-              `/api/attempts/${hashAttempt.attemptId}`,
-              {
-                signal: controller.signal,
-                credentials: "include",
-              },
-            );
-            if (attRes.ok) {
-              const attempt = (await attRes.json()) as AttemptStateResponse;
-              setActiveAttempt(attempt);
-              setAttemptLoadError(null);
-              setScreen(attempt.module);
-            } else {
-              setAttemptLoadError("Could not find that saved session.");
-            }
-          } else {
-            const hashReportId = getHashReportId();
-            if (hashReportId) {
-              const repRes = await fetch(
-                `/api/sessions/${hashReportId}/report`,
-                {
-                  signal: controller.signal,
-                  credentials: "include",
-                },
-              );
-              if (repRes.ok) {
-                const record = (await repRes.json()) as SessionReportRecord;
-                if (record.report) {
-                  setActiveReport({
-                    report: record.report,
-                    turns: record.turns,
-                    startedAt: record.session.started_at,
-                  });
-                } else {
-                  setReportLoadError("No report was saved for that session.");
-                }
-              } else {
-                setReportLoadError("Could not find that saved report.");
-              }
-            } else if (
-              window.sessionStorage.getItem("rumzhi_consent") === "accepted" &&
-              loadedCatalog
-            ) {
-              const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-              if (!stored || !loadedCatalog.profiles[stored]) {
-                setScreen("profile");
-              }
-            }
+          const loaded = await loadCatalog(controller.signal);
+          const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+          if (
+            window.sessionStorage.getItem("rumzhi_consent") === "accepted" &&
+            loaded &&
+            (!stored || !loaded.profiles[stored]) &&
+            parseRoute(window.location.pathname).name === "home"
+          ) {
+            syncRoute("/select-exam", true);
           }
         }
       } catch (err) {
@@ -250,9 +165,104 @@ export function App() {
       }
     }
 
-    void loadInitialState();
+    void boot();
     return () => controller.abort();
-  }, []);
+  }, [loadCatalog, syncRoute]);
+
+  // Fetch deep-linked resource whenever route changes (supports F5 refresh & resume).
+  useEffect(() => {
+    if (!authChecked || !user) {
+      return;
+    }
+    const controller = new AbortController();
+
+    if (route.name === "mock") {
+      if (activeMock?.mock_id === route.id) {
+        return;
+      }
+      setMockLoadError(null);
+      fetch(`/api/mock/${route.id}`, {
+        signal: controller.signal,
+        credentials: "include",
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Could not find that saved mock exam.");
+          return (await res.json()) as MockExamState;
+        })
+        .then((data) => {
+          setActiveMock(data);
+        })
+        .catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setActiveMock(null);
+          setMockLoadError(
+            err instanceof Error ? err.message : "Could not load mock exam.",
+          );
+        });
+    } else if (
+      route.name === "lesen" ||
+      route.name === "hoeren" ||
+      route.name === "schreiben"
+    ) {
+      if (activeAttempt?.attempt_id === route.id) {
+        return;
+      }
+      setAttemptLoadError(null);
+      fetch(`/api/attempts/${route.id}`, {
+        signal: controller.signal,
+        credentials: "include",
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Could not find that saved session.");
+          return (await res.json()) as AttemptStateResponse;
+        })
+        .then((data) => {
+          setActiveAttempt(data);
+        })
+        .catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setActiveAttempt(null);
+          setAttemptLoadError(
+            err instanceof Error ? err.message : "Could not load session.",
+          );
+        });
+    } else if (route.name === "report") {
+      if (activeReport?.id === route.id) {
+        return;
+      }
+      setReportLoadError(null);
+      fetch(`/api/sessions/${route.id}/report`, {
+        signal: controller.signal,
+        credentials: "include",
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error("Could not find that saved report.");
+          return (await res.json()) as SessionReportRecord;
+        })
+        .then((record) => {
+          if (!record.report) {
+            setReportLoadError("No report was saved for that session.");
+            setActiveReport(null);
+            return;
+          }
+          setActiveReport({
+            id: record.session.id,
+            report: record.report,
+            turns: record.turns,
+            startedAt: record.session.started_at,
+          });
+        })
+        .catch((err: unknown) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setActiveReport(null);
+          setReportLoadError(
+            err instanceof Error ? err.message : "Could not load report.",
+          );
+        });
+    }
+
+    return () => controller.abort();
+  }, [authChecked, user, route, activeMock?.mock_id, activeAttempt?.attempt_id, activeReport?.id]);
 
   const activeProfileId =
     selectedProfileId || catalogData?.default_profile_id || "de-goethe-a2";
@@ -260,17 +270,16 @@ export function App() {
 
   async function handleLoginSuccess(displayName: string) {
     setUser(displayName);
-    const loadedCatalog = await loadCatalog();
-    if (window.sessionStorage.getItem("rumzhi_consent") !== "accepted") {
-      setScreen("consent");
+    const loaded = await loadCatalog();
+    if (!consentAccepted) {
       return;
     }
     const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
-    if (stored && loadedCatalog?.profiles[stored]) {
+    if (stored && loaded?.profiles[stored]) {
       setSelectedProfileId(stored);
-      setScreen("lobby");
+      syncRoute("/");
     } else {
-      setScreen("profile");
+      syncRoute("/select-exam");
     }
   }
 
@@ -279,7 +288,6 @@ export function App() {
       method: "POST",
       credentials: "include",
     });
-    window.location.hash = "";
     setUser(null);
     setActiveReport(null);
     setReportLoadError(null);
@@ -287,52 +295,34 @@ export function App() {
     setAttemptLoadError(null);
     setActiveMock(null);
     setMockLoadError(null);
-    setScreen(
-      window.sessionStorage.getItem("rumzhi_consent") === "accepted"
-        ? window.localStorage.getItem(PROFILE_STORAGE_KEY)
-          ? "lobby"
-          : "profile"
-        : "consent",
-    );
+    syncRoute("/", true);
   }
 
   function handleConsentAccepted() {
     window.sessionStorage.setItem("rumzhi_consent", "accepted");
-    window.location.hash = "";
+    setConsentAccepted(true);
     const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
     if (stored && catalogData?.profiles[stored]) {
       setSelectedProfileId(stored);
-      setScreen("lobby");
+      syncRoute("/");
     } else {
-      setScreen("profile");
+      syncRoute("/select-exam");
     }
   }
 
   function handleProfileSelected(profileId: string) {
     window.localStorage.setItem(PROFILE_STORAGE_KEY, profileId);
     setSelectedProfileId(profileId);
-    window.location.hash = "";
-    setScreen("lobby");
+    syncRoute("/");
   }
 
-  function openLobby() {
-    window.location.hash = "";
+  function openHome() {
     setReportLoadError(null);
     setActiveAttempt(null);
     setAttemptLoadError(null);
     setActiveMock(null);
     setMockLoadError(null);
-    setScreen("lobby");
-  }
-
-  function openProfileSelector() {
-    window.location.hash = "";
-    setReportLoadError(null);
-    setActiveAttempt(null);
-    setAttemptLoadError(null);
-    setActiveMock(null);
-    setMockLoadError(null);
-    setScreen("profile");
+    syncRoute("/");
   }
 
   async function handleStartMock() {
@@ -346,9 +336,7 @@ export function App() {
       let detail = "Could not start full mock exam.";
       try {
         const body = (await res.json()) as { detail?: string };
-        if (body.detail) {
-          detail = body.detail;
-        }
+        if (body.detail) detail = body.detail;
       } catch {
         // Ignore parse error on non-JSON response.
       }
@@ -357,30 +345,7 @@ export function App() {
     const mockData = (await res.json()) as MockExamState;
     setActiveMock(mockData);
     setMockLoadError(null);
-    window.location.hash = `mock=${mockData.mock_id}`;
-    setScreen("mock");
-  }
-
-  async function handleOpenMockById(mockId: string) {
-    setMockLoadError(null);
-    const res = await fetch(`/api/mock/${mockId}`, { credentials: "include" });
-    if (res.ok) {
-      const mockData = (await res.json()) as MockExamState;
-      setActiveMock(mockData);
-      window.location.hash = `mock=${mockId}`;
-      setScreen("mock");
-    } else {
-      setMockLoadError("Could not load that mock exam.");
-      setActiveMock(null);
-      setScreen("mock");
-    }
-  }
-
-  function openDashboard() {
-    window.location.hash = "#dashboard";
-    setReportLoadError(null);
-    setMockLoadError(null);
-    setScreen("dashboard");
+    syncRoute(`/mock/${mockData.mock_id}`);
   }
 
   async function handleStartAttempt(
@@ -403,9 +368,7 @@ export function App() {
       let detail = `Could not start ${module} session.`;
       try {
         const body = (await res.json()) as { detail?: string };
-        if (body.detail) {
-          detail = body.detail;
-        }
+        if (body.detail) detail = body.detail;
       } catch {
         // Ignore parse error on non-JSON response.
       }
@@ -414,14 +377,7 @@ export function App() {
     const attempt = (await res.json()) as AttemptStateResponse;
     setActiveAttempt(attempt);
     setAttemptLoadError(null);
-    window.location.hash = `${module}=${attempt.attempt_id}`;
-    setScreen(module);
-  }
-
-  function openHistory() {
-    window.location.hash = "#history";
-    setReportLoadError(null);
-    setScreen("history");
+    syncRoute(`/${module}/${attempt.attempt_id}`);
   }
 
   function handleExamReportReady(
@@ -429,11 +385,12 @@ export function App() {
     sessionId: string | null,
   ) {
     setReportLoadError(null);
-    setActiveReport({ report });
+    setActiveReport({ id: sessionId ?? undefined, report });
     if (sessionId) {
-      window.location.hash = `#report=${sessionId}`;
+      syncRoute(`/report/${sessionId}`);
+    } else {
+      syncRoute("/history");
     }
-    setScreen("report");
   }
 
   function handleOpenStoredReport(record: SessionReportRecord) {
@@ -442,13 +399,27 @@ export function App() {
     }
     setReportLoadError(null);
     setActiveReport({
+      id: record.session.id,
       report: record.report,
       turns: record.turns,
       startedAt: record.session.started_at,
     });
-    window.location.hash = `#report=${record.session.id}`;
-    setScreen("report");
+    syncRoute(`/report/${record.session.id}`);
   }
+
+  const distractionFree =
+    route.name === "sprechen" ||
+    route.name === "mock" ||
+    route.name === "lesen" ||
+    route.name === "hoeren" ||
+    route.name === "schreiben";
+
+  const showConsentGate =
+    authChecked &&
+    user &&
+    !consentAccepted &&
+    route.name !== "about" &&
+    route.name !== "community";
 
   const headerTitle = activeProfile
     ? activeProfile.suite_title
@@ -456,271 +427,220 @@ export function App() {
 
   return (
     <TooltipProvider>
-    <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-center px-3 py-6 sm:px-6 sm:py-8">
-      <section className="rz-enter rz-card p-4 sm:p-8">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <BrandWordmark sizePx={18} />
-              <span
-                className="text-xs font-medium"
-                style={{ color: "var(--rz-text-muted)" }}
-              >
-                For exams and everyday
-              </span>
-            </div>
-            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
-              {headerTitle}
-            </h1>
-            <p className="mt-1 text-xs font-medium text-slate-700">
-              Full Mock Exam · Individual Tests (Lesen · Hören · Schreiben ·
-              Sprechen) · Score Reports · Mistake Bank &amp; Learning
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <ThemeToggle compact />
-            <div
-              className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs"
-              role="status"
-              aria-live="polite"
-            >
-              {!authChecked && <span className="text-slate-600">Checking...</span>}
-              {authChecked && health && (
-                <span className="font-semibold text-emerald-700">
-                  {health.message} ({health.env})
-                </span>
-              )}
-              {authChecked && healthError && (
-                <span className="font-semibold text-rose-700">
-                  Backend unavailable ({healthError})
-                </span>
-              )}
-            </div>
-
-            {authChecked &&
-              user &&
-              activeProfile &&
-              screen !== "exam" &&
-              screen !== "mock" &&
-              screen !== "consent" && (
-                <button
-                  type="button"
-                  onClick={openProfileSelector}
-                  aria-label={`${activeProfile.short_label} (switch exam profile)`}
-                  title="Switch exam profile"
-                  className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                >
-                  {activeProfile.short_label}
-                </button>
-              )}
-
-            {authChecked &&
-              user &&
-              screen !== "exam" &&
-              screen !== "mock" &&
-              screen !== "consent" &&
-              screen !== "profile" && (
-                <>
-                  <button
-                    type="button"
-                    onClick={openDashboard}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                  >
-                    Progress
-                  </button>
-                  <button
-                    type="button"
-                    onClick={openHistory}
-                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                  >
-                    History
-                  </button>
-                </>
-              )}
-
-            {authChecked && user && (
-              <button
-                type="button"
-                onClick={() => void handleLogout()}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
-              >
-                Sign out ({user})
-              </button>
-            )}
-          </div>
-        </div>
-
+      <AppShell
+        route={route}
+        onNavigate={(path) => syncRoute(path)}
+        user={user}
+        profileLabel={activeProfile?.short_label ?? null}
+        healthText={health ? `${health.message} (${health.env})` : null}
+        healthError={healthError}
+        distractionFree={distractionFree || Boolean(showConsentGate)}
+        onSwitchProfile={() => syncRoute("/select-exam")}
+        onLogout={() => void handleLogout()}
+      >
         <div
-          key={!authChecked ? "loading" : !user ? "login" : screen}
+          key={!authChecked ? "loading" : !user ? "login" : showConsentGate ? "consent" : route.name}
           className="rz-enter"
         >
+          {!authChecked && (
+            <div className="rz-card p-6 text-sm" style={{ color: "var(--rz-text-muted)" }}>
+              Checking service status...
+            </div>
+          )}
+
           {authChecked && !user && (
-            <Login onSuccess={(displayName) => void handleLoginSuccess(displayName)} />
+            <div className="mx-auto max-w-2xl">
+              <div className="rz-card p-5 sm:p-8">
+                <h1 className="text-2xl font-bold tracking-tight" style={{ color: "var(--rz-ink)" }}>
+                  {headerTitle}
+                </h1>
+                <p className="mt-1 text-xs font-medium" style={{ color: "var(--rz-text-muted)" }}>
+                  For exams and everyday · Individual modules · Full Mock · Score Reports
+                </p>
+                <Login onSuccess={(displayName) => void handleLoginSuccess(displayName)} />
+              </div>
+            </div>
           )}
 
-          {authChecked && user && screen === "consent" && (
-            <Consent displayName={user} onAccept={handleConsentAccepted} />
+          {showConsentGate && (
+            <div className="mx-auto max-w-3xl">
+              <div className="rz-card p-5 sm:p-8">
+                <Consent displayName={user} onAccept={handleConsentAccepted} />
+              </div>
+            </div>
           )}
 
-          {authChecked && user && screen === "profile" && catalogData && (
-            <ProfileSelector
-              catalog={catalogData.catalog}
-              profiles={catalogData.profiles}
-              initialProfileId={activeProfileId}
-              onConfirm={handleProfileSelected}
-            />
+          {authChecked && user && !showConsentGate && route.name === "select-exam" && catalogData && (
+            <div className="mx-auto max-w-3xl">
+              <ProfileSelector
+                catalog={catalogData.catalog}
+                profiles={catalogData.profiles}
+                initialProfileId={activeProfileId}
+                onConfirm={handleProfileSelected}
+              />
+            </div>
           )}
 
-          {authChecked && user && screen === "profile" && !catalogData && (
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+          {authChecked && user && !showConsentGate && route.name === "select-exam" && !catalogData && (
+            <div className="rz-card p-6 text-sm" style={{ color: "var(--rz-text-muted)" }}>
               Loading exam catalog...
             </div>
           )}
 
-          {authChecked && user && screen === "lobby" && (
+          {authChecked && user && !showConsentGate && route.name === "home" && (
             <Lobby
               displayName={user}
               profileId={activeProfileId}
-              onStartExam={() => {
-                window.location.hash = "";
-                setScreen("exam");
-              }}
+              onStartExam={() => syncRoute("/sprechen")}
               onStartAttempt={handleStartAttempt}
               onStartMock={handleStartMock}
-              onOpenDashboard={openDashboard}
-              onOpenHistory={openHistory}
+              onOpenDashboard={() => syncRoute("/dashboard")}
+              onOpenHistory={() => syncRoute("/history")}
             />
           )}
 
-          {authChecked && user && screen === "mock" && activeMock && (
-            <MockExamRunner
-              key={activeMock.mock_id}
-              initialMock={activeMock}
+          {authChecked && user && !showConsentGate && route.name === "mocks" && (
+            <MockExamsPage
               profileId={activeProfileId}
-              speechRecognitionLang={activeProfile?.locale.speech_recognition_lang}
-              ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
-              onExitLobby={openLobby}
-              onOpenDashboard={openDashboard}
+              profile={activeProfile}
+              onStartMock={handleStartMock}
+              onOpenMock={(id) => syncRoute(`/mock/${id}`)}
             />
           )}
 
-          {authChecked && user && screen === "mock" && !activeMock && (
-            <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+          {authChecked && user && !showConsentGate && route.name === "simulations" && (
+            <SimulationsPage />
+          )}
+
+          {authChecked && user && !showConsentGate && route.name === "community" && (
+            <CommunityPage />
+          )}
+
+          {authChecked && user && !showConsentGate && route.name === "about" && (
+            <AboutPage />
+          )}
+
+          {authChecked && user && !showConsentGate && route.name === "mock" && activeMock && (
+            <div className="rz-card p-4 sm:p-6">
+              <MockExamRunner
+                key={activeMock.mock_id}
+                initialMock={activeMock}
+                profileId={activeProfileId}
+                speechRecognitionLang={activeProfile?.locale.speech_recognition_lang}
+                ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
+                onExitLobby={openHome}
+                onOpenDashboard={() => syncRoute("/dashboard")}
+              />
+            </div>
+          )}
+
+          {authChecked && user && !showConsentGate && route.name === "mock" && !activeMock && (
+            <div className="rz-card space-y-3 p-5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
               <p>{mockLoadError ?? "Loading saved mock exam..."}</p>
-              <button
-                type="button"
-                onClick={openLobby}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                Back to lobby
+              <button type="button" onClick={openHome} className="rz-btn rz-btn-primary rz-btn-sm">
+                Back to home
               </button>
             </div>
           )}
 
-          {authChecked && user && screen === "dashboard" && (
-            <Dashboard
-              profileId={activeProfileId}
-              onBackToLobby={openLobby}
-              onOpenMock={(id) => void handleOpenMockById(id)}
-            />
+          {authChecked && user && !showConsentGate && route.name === "dashboard" && (
+            <div className="rz-card p-4 sm:p-6">
+              <Dashboard
+                profileId={activeProfileId}
+                onBackToLobby={openHome}
+                onOpenMock={(id) => syncRoute(`/mock/${id}`)}
+              />
+            </div>
           )}
 
-          {authChecked && user && screen === "lesen" && activeAttempt && (
-            <LesenPlayer
-              key={activeAttempt.attempt_id}
-              initialAttempt={activeAttempt}
-              onExitLobby={openLobby}
-            />
+          {authChecked && user && !showConsentGate && route.name === "lesen" && activeAttempt && (
+            <div className="rz-card p-4 sm:p-6">
+              <LesenPlayer
+                key={activeAttempt.attempt_id}
+                initialAttempt={activeAttempt}
+                onExitLobby={openHome}
+              />
+            </div>
           )}
 
-          {authChecked && user && screen === "hoeren" && activeAttempt && (
-            <HoerenPlayer
-              key={activeAttempt.attempt_id}
-              initialAttempt={activeAttempt}
-              onExitLobby={openLobby}
-            />
+          {authChecked && user && !showConsentGate && route.name === "hoeren" && activeAttempt && (
+            <div className="rz-card p-4 sm:p-6">
+              <HoerenPlayer
+                key={activeAttempt.attempt_id}
+                initialAttempt={activeAttempt}
+                onExitLobby={openHome}
+              />
+            </div>
           )}
 
-          {authChecked && user && screen === "schreiben" && activeAttempt && (
-            <SchreibenPlayer
-              key={activeAttempt.attempt_id}
-              initialAttempt={activeAttempt}
-              onExitLobby={openLobby}
-            />
+          {authChecked && user && !showConsentGate && route.name === "schreiben" && activeAttempt && (
+            <div className="rz-card p-4 sm:p-6">
+              <SchreibenPlayer
+                key={activeAttempt.attempt_id}
+                initialAttempt={activeAttempt}
+                onExitLobby={openHome}
+              />
+            </div>
           )}
 
           {authChecked &&
             user &&
-            (screen === "lesen" ||
-              screen === "hoeren" ||
-              screen === "schreiben") &&
+            !showConsentGate &&
+            (route.name === "lesen" ||
+              route.name === "hoeren" ||
+              route.name === "schreiben") &&
             !activeAttempt && (
-              <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+              <div className="rz-card space-y-3 p-5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
                 <p>{attemptLoadError ?? "Loading saved session..."}</p>
-                <button
-                  type="button"
-                  onClick={openLobby}
-                  className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-                >
-                  Back to lobby
+                <button type="button" onClick={openHome} className="rz-btn rz-btn-primary rz-btn-sm">
+                  Back to home
                 </button>
               </div>
             )}
 
-          {authChecked && user && screen === "exam" && (
-            <ExamRoom
-              profileId={activeProfileId}
-              speechRecognitionLang={activeProfile?.locale.speech_recognition_lang}
-              ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
-              onExitLobby={openLobby}
-              onReportReady={handleExamReportReady}
-            />
+          {authChecked && user && !showConsentGate && route.name === "sprechen" && (
+            <div className="rz-card p-4 sm:p-6">
+              <ExamRoom
+                profileId={activeProfileId}
+                speechRecognitionLang={activeProfile?.locale.speech_recognition_lang}
+                ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
+                onExitLobby={openHome}
+                onReportReady={handleExamReportReady}
+              />
+            </div>
           )}
 
-          {authChecked && user && screen === "history" && (
+          {authChecked && user && !showConsentGate && route.name === "history" && (
             <History
               profileId={activeProfileId}
-              onBackToLobby={openLobby}
+              onBackToLobby={openHome}
+              onNavigate={(path) => syncRoute(path)}
               onOpenReport={handleOpenStoredReport}
             />
           )}
 
-          {authChecked && user && screen === "report" && activeReport && (
-            <Report
-              report={activeReport.report}
-              turns={activeReport.turns}
-              startedAt={activeReport.startedAt}
-              onBackToLobby={openLobby}
-              onOpenHistory={openHistory}
-            />
+          {authChecked && user && !showConsentGate && route.name === "report" && activeReport && (
+            <div className="rz-card p-4 sm:p-6">
+              <Report
+                report={activeReport.report}
+                turns={activeReport.turns}
+                startedAt={activeReport.startedAt}
+                onBackToLobby={openHome}
+                onOpenHistory={() => syncRoute("/history")}
+              />
+            </div>
           )}
 
-          {authChecked && user && screen === "report" && !activeReport && (
-            <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+          {authChecked && user && !showConsentGate && route.name === "report" && !activeReport && (
+            <div className="rz-card space-y-3 p-5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
               <p>{reportLoadError ?? "Loading saved feedback report..."}</p>
-              <button
-                type="button"
-                onClick={openLobby}
-                className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
-              >
-                Back to lobby
+              <button type="button" onClick={openHome} className="rz-btn rz-btn-primary rz-btn-sm">
+                Back to home
               </button>
             </div>
           )}
         </div>
-        <footer
-          className="mt-6 border-t pt-4 text-xs"
-          style={{
-            borderColor: "var(--rz-border)",
-            color: "var(--rz-text-muted)",
-          }}
-        >
-          Practice estimate only, not an official result. Not affiliated with
-          Goethe-Institut or telc.
-        </footer>
-      </section>
-    </main>
+      </AppShell>
     </TooltipProvider>
   );
 }

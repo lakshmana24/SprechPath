@@ -87,6 +87,7 @@ from app.mock_exam import (
 from app.progress import (
     get_mistake_retry_set,
     get_progress_dashboard,
+    get_unified_history,
     submit_mistake_retry,
 )
 from app.providers import (
@@ -1198,6 +1199,29 @@ def create_app(
             display_name=user.display_name,
             answers=body.answers,
             reviewed_ids=body.reviewed_ids,
+        )
+
+    @application.get("/api/history")
+    async def get_unified_history_route(
+        request: Request,
+        profile: str | None = None,
+        kind: str | None = None,
+        days: int | None = None,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return unified history across attempts, speaking sessions, mocks, and simulations."""
+        current_cfg: Settings = request.app.state.settings
+        db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile(profile)
+        safe_days = max(1, min(days, 3650)) if days is not None else None
+        return await asyncio.to_thread(
+            get_unified_history,
+            db_factory,
+            current_cfg,
+            display_name=user.display_name,
+            profile=active_profile,
+            kind=kind,
+            days=safe_days,
         )
 
     @application.get("/api/sessions")

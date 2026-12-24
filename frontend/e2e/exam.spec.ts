@@ -277,7 +277,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(
       page.getByRole("heading", { name: /4-Module Practice Simulation/i }),
     ).toBeVisible();
-    await expect(page).toHaveURL(/#mock=/);
+    await expect(page).toHaveURL(/\/mock\//);
 
     // Answer first Lesen question, wait for autosave, then refresh page (F5).
     const firstRadio = page.getByRole("radio").first();
@@ -391,7 +391,8 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     // index.css reduces .rz-enter animation-duration to 0.01ms under prefers-reduced-motion.
     expect(animDuration === "0s" || parseFloat(animDuration) <= 0.02).toBe(true);
 
-    await page.getByRole("button", { name: "Progress", exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
+    await page.getByRole("link", { name: "Dashboard" }).click();
     await expect(
       page.getByRole("heading", { name: /Your Goethe A2 Practice Overview/i }),
     ).toBeVisible();
@@ -399,6 +400,66 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(overflowDashboard).toBe(false);
+  });
+
+  test("M24 app shell navigates all pages, redirects legacy hashes, and passes Axe", async ({
+    page,
+  }) => {
+    await signInAndAcceptConsent(page, "NavUser");
+
+    const nav = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(nav).toBeVisible();
+
+    // Header must not contain 18+ notice.
+    await expect(page.locator("header")).not.toContainText(/18\+/);
+
+    // Mock Exams page
+    await nav.getByRole("link", { name: "Mock Exams" }).click();
+    await expect(page).toHaveURL(/\/mocks$/);
+    await expect(page.getByRole("heading", { name: "Full Mock Exams" })).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "MockExamsPage");
+
+    // Simulations page (empty state until M26)
+    await nav.getByRole("link", { name: "Simulations" }).click();
+    await expect(page).toHaveURL(/\/simulations$/);
+    await expect(
+      page.getByRole("heading", { name: "Everyday Speaking Simulations" }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "SimulationsPage");
+
+    // Unified History page with type & date filters
+    await nav.getByRole("link", { name: "History" }).click();
+    await expect(page).toHaveURL(/\/history$/);
+    await expect(page.getByRole("heading", { name: "Unified History" })).toBeVisible();
+    await expect(page.getByLabel("Type")).toBeVisible();
+    await expect(page.getByLabel("Date range")).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "UnifiedHistoryPage");
+
+    // Community placeholder page (Soon badge, no form)
+    await nav.getByRole("link", { name: /Community/i }).click();
+    await expect(page).toHaveURL(/\/community$/);
+    await expect(page.getByRole("heading", { name: "Community" })).toBeVisible();
+    await expect(page.locator("input, form")).toHaveCount(0);
+    await expectNoSeriousA11yViolations(page, "CommunityPage");
+
+    // About page (tagline, 18+ notice, privacy summary, OSS list)
+    await nav.getByRole("link", { name: "About" }).click();
+    await expect(page).toHaveURL(/\/about$/);
+    await expect(page.getByText(/For exams and everyday/i).first()).toBeVisible();
+    await expect(page.getByText(/Adults \(18\+\) only/i)).toBeVisible();
+    await expect(page.getByText(/Privacy summary/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "AboutPage");
+
+    // Legacy hash redirects
+    await page.goto("/#dashboard");
+    await expect(page).toHaveURL(/\/dashboard$/);
+    await expect(
+      page.getByRole("heading", { name: /Your Goethe A2 Practice Overview/i }),
+    ).toBeVisible();
+
+    await page.goto("/#history");
+    await expect(page).toHaveURL(/\/history$/);
+    await expect(page.getByRole("heading", { name: "Unified History" })).toBeVisible();
   });
 
   test("M23 design system route loads self-hosted fonts and passes Axe in light and dark themes", async ({
