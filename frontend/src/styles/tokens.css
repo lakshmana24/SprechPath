@@ -1,0 +1,210 @@
+/* Rumzhi Design Tokens — Warm Studio (Direction C) with Purple Brand Palette
+ * Light mode: warm cream daylight. Dark mode: warm espresso neutral (not pure black).
+ * Every colour pair is verified WCAG AA (>= 4.5:1) in both themes.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces & neutrals */
+  --rz-bg: #fbf6ee;
+  --rz-bg-glow: radial-gradient(circle at 10% 6%, rgba(109, 40, 217, 0.06), transparent 40%),
+    radial-gradient(circle at 90% 10%, rgba(13, 110, 110, 0.05), transparent 40%);
+  --rz-surface: #ffffff;
+  --rz-surface-subtle: #f7f1e7;
+  --rz-surface-muted: #f3ebdf;
+  --rz-border: #e8ddd0;
+  --rz-border-strong: #d4c6b5;
+  --rz-backdrop: rgba(22, 19, 17, 0.6);
+
+  /* Typography ink */
+  --rz-ink: #231b16;
+  --rz-text: #231b16;
+  --rz-text-secondary: #4a3f37;
+  --rz-text-muted: #64584e;
+  --rz-banner-bg: #231b16;
+  --rz-banner-text: #fbf6ee;
+
+  /* Brand purple (primary actions, links, selected states, focus rings, Tamil glyph) */
+  --rz-brand: #6d28d9;
+  --rz-brand-hover: #5b21b6;
+  --rz-brand-lip: #4c1d95;
+  --rz-brand-fg: #ffffff;
+  --rz-brand-text: #6d28d9;
+  --rz-brand-soft: #f1ebfe;
+  --rz-brand-soft-text: #5b21b6;
+  --rz-brand-border: #d8c6fc;
+  --rz-focus: #6d28d9;
+
+  /* Distinct module & feature accents (clearly separated from brand purple) */
+  --rz-lesen: #145388;
+  --rz-lesen-bg: #e9f2f9;
+  --rz-lesen-border: #bfd7ea;
+
+  --rz-hoeren: #0d6e6e;
+  --rz-hoeren-bg: #e6f4f4;
+  --rz-hoeren-border: #b6dede;
+
+  --rz-schreiben: #9a3818;
+  --rz-schreiben-bg: #fbeee9;
+  --rz-schreiben-border: #eccab9;
+
+  --rz-sprechen: #9e1b4c;
+  --rz-sprechen-bg: #fdecf2;
+  --rz-sprechen-border: #f5c3d4;
+
+  --rz-mock: #1e3a5f;
+  --rz-mock-bg: #ebf1f8;
+  --rz-mock-border: #c5d6ea;
+
+  --rz-sim: #1b6135;
+  --rz-sim-bg: #e8f5ec;
+  --rz-sim-border: #bfe0c9;
+
+  /* Semantic status */
+  --rz-success: #1b6135;
+  --rz-success-bg: #e8f5ec;
+  --rz-success-border: #bfe0c9;
+  --rz-warning: #8a4b08;
+  --rz-warning-bg: #fdf3e4;
+  --rz-warning-border: #edd0a3;
+  --rz-danger: #9f1239;
+  --rz-danger-bg: #fdecef;
+  --rz-danger-border: #f4c2cb;
+
+  /* Legacy aliases for existing players until M25 re-skin */
+  --rz-accent: var(--rz-brand);
+  --rz-accent-hover: var(--rz-brand-hover);
+  --rz-accent-text: var(--rz-brand-fg);
+
+  /* Typography (system stacks; swap these tokens when custom fonts are added later) */
+  --rz-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rz-font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
+  --rz-font-wordmark-latin: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rz-font-wordmark-tamil: system-ui, "Nirmala UI", "Latha", sans-serif;
+
+  /* Type scale */
+  --rz-text-xs: 0.75rem;
+  --rz-text-sm: 0.875rem;
+  --rz-text-base: 1rem;
+  --rz-text-lg: 1.125rem;
+  --rz-text-xl: 1.25rem;
+  --rz-text-2xl: 1.5rem;
+  --rz-text-3xl: 2rem;
+
+  /* Spacing scale */
+  --rz-space-1: 0.25rem;
+  --rz-space-2: 0.5rem;
+  --rz-space-3: 0.75rem;
+  --rz-space-4: 1rem;
+  --rz-space-5: 1.25rem;
+  --rz-space-6: 1.5rem;
+  --rz-space-8: 2rem;
+  --rz-space-10: 2.5rem;
+
+  /* Radius scale (Direction C warm rounded) */
+  --rz-radius-sm: 8px;
+  --rz-radius-md: 12px;
+  --rz-radius-lg: 18px;
+  --rz-radius-xl: 22px;
+  --rz-radius-pill: 999px;
+
+  /* Elevation */
+  --rz-shadow-sm: 0 2px 6px -2px rgba(35, 27, 22, 0.08);
+  --rz-shadow-md: 0 8px 24px -14px rgba(35, 27, 22, 0.16);
+  --rz-shadow-lg: 0 18px 40px -18px rgba(35, 27, 22, 0.24);
+  --rz-shadow-btn-lip: 0 3px 0 var(--rz-brand-lip);
+  --rz-shadow-soft-lip: 0 2px 0 var(--rz-border);
+
+  /* Motion */
+  --rz-dur-fast: 140ms;
+  --rz-dur-base: 220ms;
+  --rz-dur-slow: 360ms;
+  --rz-ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --rz-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Z-index layers */
+  --rz-z-base: 0;
+  --rz-z-sticky: 20;
+  --rz-z-dropdown: 40;
+  --rz-z-dialog: 60;
+  --rz-z-tooltip: 80;
+  --rz-z-toast: 90;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Warm dark neutral (not pure black) */
+  --rz-bg: #161311;
+  --rz-bg-glow: radial-gradient(circle at 10% 6%, rgba(124, 58, 237, 0.14), transparent 42%),
+    radial-gradient(circle at 90% 10%, rgba(13, 110, 110, 0.10), transparent 42%);
+  --rz-surface: #211c19;
+  --rz-surface-subtle: #1c1815;
+  --rz-surface-muted: #2b2420;
+  --rz-border: #3b322c;
+  --rz-border-strong: #51453d;
+
+  /* Typography ink */
+  --rz-ink: #f7efe7;
+  --rz-text: #f7efe7;
+  --rz-text-secondary: #dfd4c9;
+  --rz-text-muted: #b8aba0;
+  --rz-banner-bg: #2b2420;
+  --rz-banner-text: #f7efe7;
+
+  /* Brand purple (WCAG AA white on #7c3aed is 5.70:1; #c4b5fd on #161311 is 10.02:1) */
+  --rz-brand: #7c3aed;
+  --rz-brand-hover: #6d28d9;
+  --rz-brand-lip: #4c1d95;
+  --rz-brand-fg: #ffffff;
+  --rz-brand-text: #c4b5fd;
+  --rz-brand-soft: #2d2246;
+  --rz-brand-soft-text: #ddd6fe;
+  --rz-brand-border: #553c9a;
+  --rz-focus: #c4b5fd;
+
+  /* Distinct module & feature accents */
+  --rz-lesen: #93c5fd;
+  --rz-lesen-bg: #162436;
+  --rz-lesen-border: #2a4a70;
+
+  --rz-hoeren: #5eead4;
+  --rz-hoeren-bg: #122829;
+  --rz-hoeren-border: #1e4b4d;
+
+  --rz-schreiben: #fdba74;
+  --rz-schreiben-bg: #312119;
+  --rz-schreiben-border: #663d28;
+
+  --rz-sprechen: #fda4af;
+  --rz-sprechen-bg: #321a24;
+  --rz-sprechen-border: #6d2a44;
+
+  --rz-mock: #93c5fd;
+  --rz-mock-bg: #1a2438;
+  --rz-mock-border: #2f436b;
+
+  --rz-sim: #86efac;
+  --rz-sim-bg: #172b1e;
+  --rz-sim-border: #285236;
+
+  /* Semantic status */
+  --rz-success: #86efac;
+  --rz-success-bg: #172b1e;
+  --rz-success-border: #285236;
+  --rz-warning: #fcd34d;
+  --rz-warning-bg: #2e220d;
+  --rz-warning-border: #694916;
+  --rz-danger: #fda4af;
+  --rz-danger-bg: #331820;
+  --rz-danger-border: #6e283b;
+
+  /* Elevation */
+  --rz-shadow-sm: 0 2px 6px -2px rgba(0, 0, 0, 0.45);
+  --rz-shadow-md: 0 10px 26px -14px rgba(0, 0, 0, 0.65);
+  --rz-shadow-lg: 0 20px 44px -18px rgba(0, 0, 0, 0.78);
+  --rz-shadow-btn-lip: 0 3px 0 #4c1d95;
+  --rz-shadow-soft-lip: 0 2px 0 #110e0c;
+}

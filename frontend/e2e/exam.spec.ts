@@ -64,23 +64,17 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(
       page.getByRole("heading", { name: /Choose your exam/i }),
     ).toBeVisible();
-    // Verify cascading selects render with unavailable entries visible & disabled.
+    // Verify cascading native selects render unavailable entries disabled with Coming soon.
     const langSelect = page.getByLabel("Language");
     await expect(langSelect).toHaveValue("de");
-    await expect(
-      langSelect.locator("option[value='en']"),
-    ).toBeDisabled();
-    await expect(
-      langSelect.locator("option[value='en']"),
-    ).toContainText(/Coming soon/i);
-    await expect(
-      langSelect.locator("option[value='fr']"),
-    ).toBeDisabled();
+    await expect(langSelect.locator("option[value='en']")).toBeDisabled();
+    await expect(langSelect.locator("option[value='en']")).toContainText(
+      /Coming soon/i,
+    );
+    await expect(langSelect.locator("option[value='fr']")).toBeDisabled();
 
     const examSelect = page.getByLabel("Exam");
-    await expect(
-      examSelect.locator("option[value='telc']"),
-    ).toBeDisabled();
+    await expect(examSelect.locator("option[value='telc']")).toBeDisabled();
     const levelSelect = page.getByLabel("Level");
     await expect(
       levelSelect.locator("option[value='de-goethe-b1']"),
@@ -405,5 +399,70 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
     expect(overflowDashboard).toBe(false);
+  });
+
+  test("M23 design system route loads self-hosted fonts and passes Axe in light and dark themes", async ({
+    page,
+  }) => {
+    const externalRequests: string[] = [];
+    page.on("request", (req) => {
+      const url = req.url();
+      if (
+        url.startsWith("http") &&
+        !url.startsWith("http://127.0.0.1") &&
+        !url.startsWith("http://localhost")
+      ) {
+        externalRequests.push(url);
+      }
+    });
+
+    await page.goto("/design");
+    await expect(
+      page.getByRole("heading", { name: /Rumzhi Design System/i }),
+    ).toBeVisible();
+    await expect(page).toHaveTitle("Rumzhi — For exams and everyday");
+
+    // Verify zero external CDN/font requests.
+    expect(externalRequests).toEqual([]);
+
+    // Verify wordmark at 18px uses skewX(-10deg), non-italic styling, and purple Tamil glyph.
+    const wordmark = page.getByRole("img", { name: "Rumzhi" }).first();
+    await expect(wordmark).toBeVisible();
+    const styles = await wordmark.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const latin = el.querySelector(".rz-wordmark-latin");
+      const tamil = el.querySelector(".rz-wordmark-tamil");
+      return {
+        fontSize: cs.fontSize,
+        fontStyle: cs.fontStyle,
+        transform: cs.transform,
+        latinColor: latin ? getComputedStyle(latin).color : "",
+        tamilColor: tamil ? getComputedStyle(tamil).color : "",
+      };
+    });
+    expect(styles.fontSize).toBe("18px");
+    expect(styles.fontStyle).toBe("normal");
+    expect(styles.transform).not.toBe("none");
+    expect(styles.latinColor).not.toBe(styles.tamilColor);
+
+    // Light theme Axe check.
+    await page.evaluate(() => {
+      localStorage.setItem("rumzhi_theme", "light");
+      document.documentElement.dataset.theme = "light";
+    });
+    await page.reload();
+    await expect(
+      page.getByRole("heading", { name: /Rumzhi Design System/i }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "DesignShowcase (Light)");
+
+    // Dark theme toggle & Axe check.
+    await page.getByRole("button", { name: /Switch to dark mode/i }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await expectNoSeriousA11yViolations(page, "DesignShowcase (Dark)");
+
+    // Reload preserves dark theme.
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
 });

@@ -5,10 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="Rumzhi practice suite for Goethe-Zertifikat A2 German preparation. Practice estimates only."
+      content="Rumzhi — For exams and everyday. Practice estimates only, not official results."
     />
+    <meta property="og:title" content="Rumzhi — For exams and everyday" />
+    <meta property="og:image" content="/og-image.svg" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>Rumzhi — Practice for Goethe-Zertifikat A2</title>
+    <title>Rumzhi — For exams and everyday</title>
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem("rumzhi_theme");
+          var prefersDark =
+            window.matchMedia &&
+            window.matchMedia("(prefers-color-scheme: dark)").matches;
+          var theme =
+            stored === "light" || stored === "dark"
+              ? stored
+              : prefersDark
+                ? "dark"
+                : "light";
+          document.documentElement.dataset.theme = theme;
+        } catch (e) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
   </head>
   <body class="antialiased">
     <div id="root"></div>

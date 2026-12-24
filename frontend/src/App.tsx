@@ -11,7 +11,7 @@ import { MockExamRunner } from "./components/MockExamRunner";
 import { ProfileSelector } from "./components/ProfileSelector";
 import { Report } from "./components/Report";
 import { SchreibenPlayer } from "./components/SchreibenPlayer";
-import { BrandWordmark } from "./components/ui/BrandWordmark";
+import { BrandWordmark, ThemeToggle, TooltipProvider } from "./components/ui";
 import type {
   AttemptStateResponse,
   CatalogResponse,
@@ -453,31 +453,33 @@ export function App() {
   const headerTitle = activeProfile
     ? activeProfile.suite_title
     : "Goethe-Zertifikat A2 Practice Suite";
-  const headerNotice = activeProfile
-    ? activeProfile.non_affiliation_notice
-    : "Practice estimate only, not an official result.";
 
   return (
+    <TooltipProvider>
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-center px-3 py-6 sm:px-6 sm:py-8">
-      <section className="rz-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
+      <section className="rz-enter rz-card p-4 sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <div className="text-slate-900">
-              <BrandWordmark className="h-7 w-auto" />
+            <div className="flex flex-wrap items-center gap-3">
+              <BrandWordmark sizePx={18} />
+              <span
+                className="text-xs font-medium"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
+                For exams and everyday
+              </span>
             </div>
-            <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
+            <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
               {headerTitle}
             </h1>
             <p className="mt-1 text-xs font-medium text-slate-700">
               Full Mock Exam · Individual Tests (Lesen · Hören · Schreiben ·
               Sprechen) · Score Reports · Mistake Bank &amp; Learning
             </p>
-            <p className="mt-0.5 text-xs text-slate-500">
-              {headerNotice} Adults (18+) only.
-            </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <ThemeToggle compact />
             <div
               className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs"
               role="status"
@@ -707,8 +709,19 @@ export function App() {
             </div>
           )}
         </div>
+        <footer
+          className="mt-6 border-t pt-4 text-xs"
+          style={{
+            borderColor: "var(--rz-border)",
+            color: "var(--rz-text-muted)",
+          }}
+        >
+          Practice estimate only, not an official result. Not affiliated with
+          Goethe-Institut or telc.
+        </footer>
       </section>
     </main>
+    </TooltipProvider>
   );
 }
 

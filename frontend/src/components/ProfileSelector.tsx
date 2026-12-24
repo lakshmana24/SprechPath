@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import type { CatalogFile, PublicExamProfile } from "../lib/ws";
+import { Badge, Button, Select } from "./ui";
 
 interface ProfileSelectorProps {
   catalog: CatalogFile;
@@ -89,127 +90,109 @@ export function ProfileSelector({
     setSelectedProfileId(nextLevel?.profile_id ?? "");
   }
 
-  function handleLevelChange(nextProfileId: string) {
-    setSelectedProfileId(nextProfileId);
-  }
-
   return (
     <section
       aria-labelledby="profile-selector-heading"
-      className="rz-enter mt-6 space-y-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6"
+      className="rz-enter mt-6 space-y-5 rounded-xl border p-4 sm:p-6"
+      style={{
+        backgroundColor: "var(--rz-surface-subtle)",
+        borderColor: "var(--rz-border)",
+      }}
     >
       <div>
         <h2
           id="profile-selector-heading"
-          className="text-lg font-semibold text-slate-900"
+          className="text-lg font-semibold"
+          style={{ color: "var(--rz-ink)" }}
         >
           {title}
         </h2>
-        <p className="mt-1 text-sm text-slate-700">
+        <p className="mt-1 text-sm" style={{ color: "var(--rz-text-muted)" }}>
           Select your target language, exam, and level. Additional exams are
           listed below as coming soon.
         </p>
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <label className="block text-xs font-semibold text-slate-800">
-          Language
-          <select
-            value={selectedLang?.code ?? ""}
-            onChange={(e) => handleLanguageChange(e.target.value)}
-            className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
-          >
-            {catalog.languages.map((lang) => {
-              const langAvailable = lang.exams.some((ex) =>
-                ex.levels.some((lv) => lv.available),
-              );
-              return (
-                <option
-                  key={lang.code}
-                  value={lang.code}
-                  disabled={!langAvailable}
-                >
-                  {lang.name}
-                  {!langAvailable ? " (Coming soon)" : ""}
-                </option>
-              );
-            })}
-          </select>
-        </label>
+        <Select
+          label="Language"
+          value={selectedLang?.code ?? ""}
+          onValueChange={handleLanguageChange}
+          options={catalog.languages.map((lang) => {
+            const avail = lang.exams.some((ex) =>
+              ex.levels.some((lv) => lv.available),
+            );
+            return {
+              value: lang.code,
+              label: lang.name,
+              disabled: !avail,
+              badge: avail ? undefined : "Coming soon",
+            };
+          })}
+        />
 
-        <label className="block text-xs font-semibold text-slate-800">
-          Exam
-          <select
-            value={selectedExam?.code ?? ""}
-            onChange={(e) => handleExamChange(e.target.value)}
-            className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
-          >
-            {exams.map((exam) => {
-              const examAvailable = exam.levels.some((lv) => lv.available);
-              return (
-                <option
-                  key={exam.code}
-                  value={exam.code}
-                  disabled={!examAvailable}
-                >
-                  {exam.name}
-                  {!examAvailable ? " (Coming soon)" : ""}
-                </option>
-              );
-            })}
-          </select>
-        </label>
+        <Select
+          label="Exam"
+          value={selectedExam?.code ?? ""}
+          onValueChange={handleExamChange}
+          options={exams.map((exam) => {
+            const avail = exam.levels.some((lv) => lv.available);
+            return {
+              value: exam.code,
+              label: exam.name,
+              disabled: !avail,
+              badge: avail ? undefined : "Coming soon",
+            };
+          })}
+        />
 
-        <label className="block text-xs font-semibold text-slate-800">
-          Level
-          <select
-            value={selectedLevel?.profile_id ?? ""}
-            onChange={(e) => handleLevelChange(e.target.value)}
-            className="mt-1.5 block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:border-slate-500 focus:outline-none focus:ring-2 focus:ring-slate-400"
-          >
-            {levels.map((level) => (
-              <option
-                key={level.profile_id}
-                value={level.profile_id}
-                disabled={!level.available}
-              >
-                {level.name}
-                {!level.available ? " (Coming soon)" : ""}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          label="Level"
+          value={selectedLevel?.profile_id ?? ""}
+          onValueChange={setSelectedProfileId}
+          options={levels.map((level) => ({
+            value: level.profile_id,
+            label: level.name,
+            disabled: !level.available,
+            badge: level.available ? undefined : "Coming soon",
+          }))}
+        />
       </div>
 
-      <div className="rounded-lg border border-slate-200 bg-white p-4">
+      <div
+        className="rounded-xl border p-4"
+        style={{
+          backgroundColor: "var(--rz-surface)",
+          borderColor: "var(--rz-border)",
+        }}
+      >
         {isSelectionAvailable && activeMeta ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold text-slate-900">
+              <p className="text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
+                {activeMeta.display_name}
+              </p>
+              <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                 {activeMeta.short_label}
               </p>
-              <p className="mt-0.5 text-xs text-slate-600">
-                {activeMeta.non_affiliation_notice}
-              </p>
             </div>
-            <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
-              Available
-            </span>
+            <Badge tone="success">Available</Badge>
           </div>
         ) : (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-sm text-slate-700">
+            <p className="text-sm" style={{ color: "var(--rz-text-muted)" }}>
               This exam profile is not available yet.
             </p>
-            <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
-              Coming soon
-            </span>
+            <Badge tone="warning">Coming soon</Badge>
           </div>
         )}
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+        <p
+          className="text-xs font-semibold uppercase tracking-wide"
+          style={{ color: "var(--rz-text-muted)" }}
+        >
           Catalog overview
         </p>
         <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -218,24 +201,25 @@ export function ProfileSelector({
               exam.levels.map((level) => (
                 <li
                   key={level.profile_id}
-                  className={`flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs ${
-                    level.available
-                      ? "border-emerald-200 bg-emerald-50/50 text-slate-900"
-                      : "border-slate-200 bg-white text-slate-500"
-                  }`}
+                  className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs"
+                  style={{
+                    backgroundColor: level.available
+                      ? "var(--rz-success-bg)"
+                      : "var(--rz-surface)",
+                    borderColor: level.available
+                      ? "var(--rz-success-border)"
+                      : "var(--rz-border)",
+                    color: level.available
+                      ? "var(--rz-ink)"
+                      : "var(--rz-text-muted)",
+                  }}
                 >
                   <span>
                     {lang.name} · {exam.name} · {level.name}
                   </span>
-                  <span
-                    className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-                      level.available
-                        ? "bg-emerald-100 text-emerald-900"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
+                  <Badge tone={level.available ? "success" : "neutral"}>
                     {level.available ? "Ready" : "Coming soon"}
-                  </span>
+                  </Badge>
                 </li>
               )),
             ),
@@ -244,18 +228,17 @@ export function ProfileSelector({
       </div>
 
       <div className="flex justify-end">
-        <button
-          type="button"
+        <Button
+          variant="primary"
           disabled={!isSelectionAvailable || !selectedLevel}
           onClick={() => {
             if (selectedLevel && isSelectionAvailable) {
               onConfirm(selectedLevel.profile_id);
             }
           }}
-          className="rz-choice-btn min-h-[44px] rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {submitLabel}
-        </button>
+        </Button>
       </div>
     </section>
   );
