@@ -1,0 +1,675 @@
+{
+  "profile_id": "de-goethe-a2",
+  "entries": [
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set1/t1",
+      "title": "Neugestaltung des Stadtparks",
+      "situation": "Der kleine Stadtpark wird neu gestaltet. Die Stadtverwaltung hat im Mai mit den Arbeiten begonnen. Bäume werden gefällt und neue Bänke werden aufgestellt. Die Bürgerinnen und Bürger können im Sommer ein Fest im Park besuchen. Dort gibt es ein Grillbuffet und Musik von lokalen Bands. Familien dürfen ihre Picknickdecken mitbringen. Kinder können auf dem neuen Spielplatz spielen. Die Kosten für das P",
+      "names": [
+        "Arbeiten",
+        "Bands",
+        "Bastelaktionen",
+        "Bauarbeiten",
+        "Bänke",
+        "Bäume",
+        "Bürger",
+        "Bürgerinnen",
+        "Dort",
+        "Ende"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set1/t2",
+      "title": "Neue Öffnungszeiten und Regeln",
+      "situation": "Liebe Besucherinnen und Besucher, die Bibliothek hat ab dem 1. Mai neue Öffnungszeiten. Wir öffnen Montag bis Freitag von 9:00 bis 18:00 Uhr und Samstag von 10:00 bis 14:00 Uhr. Die Bibliothek ist sonntags geschlossen. Bitte bringen Sie Ihren Bibliotheksausweis mit, wenn Sie Bücher ausleihen möchten. Jeder darf maximal drei Bücher gleichzeitig ausleihen und muss sie innerhalb von vier Wochen zurüc",
+      "names": [
+        "Besuch",
+        "Besucher",
+        "Besucherinnen",
+        "Bibliothek",
+        "Bibliotheksausweis",
+        "Buch",
+        "Bücher",
+        "Gebühr",
+        "Ihren",
+        "Jeder"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set1/t3",
+      "title": "Freundliche Einladung",
+      "situation": "Liebe Anna,\n\nich hoffe, dir geht es gut. Letzte Woche habe ich das neue Café an der Ecke ausprobiert. Es war sehr gemütlich und das Frühstück war lecker. Ich habe einen Cappuccino und ein Croissant bestellt. Der Service war freundlich, aber das WLAN war langsam. Morgen habe ich frei und möchte gern mit dir ins Kino gehen. Der Film startet um 19 Uhr. Hast du Lust? Wenn ja, sag mir bitte, ob du mit ",
+      "names": [
+        "Anna",
+        "Auto",
+        "Bus",
+        "Cappuccino",
+        "Croissant",
+        "Ecke",
+        "Film",
+        "Fluss",
+        "Frühstück",
+        "Hast"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set1/t4",
+      "title": "Lesen Teil 4 – Kleinanzeigen Zuordnen",
+      "situation": "Anna sucht ein Zimmer in einer WG, weil sie in die Stadt zieht. Lukas braucht abends jemanden, der auf seine kleine Schwester aufpasst. Mia möchte ein gebrauchtes Fahrrad kaufen, weil ihr altes kaputt ist. Jonas hat einen Hund und braucht tägliche Spaziergänge. Sara sucht jemanden, der ihr beim Umzug hilft, aber keine Anzeige passt.",
+      "names": [
+        "Anna",
+        "Jonas",
+        "Lukas",
+        "Mia",
+        "Sara"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set2/t1",
+      "title": "Neuer Gemeinschaftsgarten eröffnet",
+      "situation": "Der neue Gemeinschaftsgarten öffnet am Samstag. Viele Nachbarn freuen sich. Der Garten liegt hinter der alten Schule. Er hat Beete für Gemüse und Blumen. Freiwillige haben die Beete bereits vorbereitet. Am Eröffnungstag gibt es ein kleines Fest. Es gibt Kuchen, Saft und Musik. Kinder können auf dem Spielplatz spielen. Wer mithelfen will, kann sich am Infostand anmelden. Die Gartenleitung sucht Men",
+      "names": [
+        "Beete",
+        "Besucher",
+        "Blumen",
+        "Eröffnung",
+        "Eröffnungstag",
+        "Fest",
+        "Fragen",
+        "Freiwillige",
+        "Führungen",
+        "Garten"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set2/t2",
+      "title": "Hinweis zur Bibliotheksnutzung",
+      "situation": "Liebe Besucherinnen und Besucher, die Bibliothek ist von Montag bis Freitag von 9 bis 18 Uhr geöffnet. Am Samstag haben wir von 10 bis 14 Uhr geöffnet. Sie können Bücher, Zeitschriften und Hörbücher ausleihen. Bitte bringen Sie Ihren Bibliotheksausweis mit. Ein Buch kann maximal drei Wochen ausgeliehen werden, danach können Sie es um zwei Wochen verlängern. Wenn Sie ein Buch verlieren, müssen Sie ",
+      "names": [
+        "Begleitung",
+        "Besucher",
+        "Besucherinnen",
+        "Bibliothek",
+        "Bibliotheksausweis",
+        "Buch",
+        "Bücher",
+        "Gebäude",
+        "Gebühr",
+        "Hörbücher"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set2/t3",
+      "title": "Einladung zum Wochenende",
+      "situation": "Liebe Lisa, ich hoffe, dir geht es gut. Letztes Wochenende habe ich das neue Rezept für Spaghetti Bolognese ausprobiert und es war super lecker. Am Samstag möchte ich dich zum Essen einladen. Wir können um 18 Uhr bei mir zu Hause beginnen. Ich kaufe die Zutaten am Freitag und koche dann frisch. Wenn du möchtest, kannst du einen Salat mitbringen. Danach könnten wir zusammen einen Film schauen. Hast",
+      "names": [
+        "Anna",
+        "Bolognese",
+        "Danach",
+        "Essen",
+        "Film",
+        "Hast",
+        "Hause",
+        "Ich",
+        "Kaffee",
+        "Letztes"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set2/t4",
+      "title": "Lesen Teil 4 – Gesuche und Angebote",
+      "situation": "Anna sucht ein günstiges Fahrrad für die Uni. Markus will eine kleine Wohnung im Stadtzentrum mieten. Lea braucht jemanden, der ihren Hund am Samstag betreut. Thomas sucht Nachhilfe in Mathematik für die Grundschule. Sofia sucht einen Deutschkurs am Abend.",
+      "names": [
+        "Anna",
+        "Lea",
+        "Markus",
+        "Sofia",
+        "Thomas"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set3/t1",
+      "title": "Kleiner Flohmarkt im Stadtpark",
+      "situation": "Am Samstag findet im Stadtpark ein kleiner Flohmarkt statt. Viele Familien kommen, weil sie günstige Dinge suchen. Es gibt alte Bücher, Spielzeug und selbstgemachte Marmelade. Der Eintritt ist frei, aber Besucher sollen einen kleinen Betrag spenden. Das Wetter ist sonnig und warm, deshalb freuen sich die Besucher. Kinder spielen auf dem Spielplatz, während die Eltern stöbern. Ein lokaler Chor sing",
+      "names": [
+        "Behältern",
+        "Besucher",
+        "Betrag",
+        "Brötchen",
+        "Bäckerei",
+        "Bücher",
+        "Chor",
+        "Dinge",
+        "Eintritt",
+        "Eltern"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set3/t2",
+      "title": "Neuer Kurs im Café",
+      "situation": "Liebe Gäste, wir haben eine gute Nachricht. Ab Montag bieten wir einen Deutschkurs an. Der Kurs ist für Anfänger. Sie lernen neue Wörter und Grammatik. Die Kurse finden immer dienstags und donnerstags statt. Die Zeit ist von 18:00 bis 19:30 Uhr. Der Kurs kostet 50 Euro pro Monat. Bitte bringen Sie ein Buch mit. Sie können sich jetzt anmelden. Rufen Sie uns an oder kommen Sie vorbei. Wir freuen uns",
+      "names": [
+        "Anfänger",
+        "Angebot",
+        "Buch",
+        "Deutschkurs",
+        "Euro",
+        "Grammatik",
+        "Gäste",
+        "Kurse",
+        "Monat",
+        "Nachricht"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set3/t3",
+      "title": "E-Mail an eine Kollegin",
+      "situation": "Liebe Anna, ich hoffe, dir geht es gut. Letztes Wochenende habe ich das neue Café in der Stadt ausprobiert. Es war sehr gemütlich und das Essen war lecker. Ich habe einen großen Cappuccino und ein Croissant bestellt. Der Service war freundlich, aber das WLAN war langsam. Am Montag haben wir ein Meeting im Büro, und ich muss die Präsentation bis Freitag fertig machen. Könntest du mir bitte die Unte",
+      "names": [
+        "Anna",
+        "Büro",
+        "Cappuccino",
+        "Croissant",
+        "Essen",
+        "Grafiken",
+        "Ich",
+        "Könntest",
+        "Letztes",
+        "Lukas"
+      ]
+    },
+    {
+      "kind": "lesen",
+      "ref_id": "lesen/set3/t4",
+      "title": "Lesen Teil 4 – Zuordnen von Anzeigen",
+      "situation": "Anna sucht eine günstige Möglichkeit, ihre Wäsche zu reinigen. Ben will am Wochenende seine Kinder betreuen lassen. Clara möchte ihr neues Haustier täglich ausführen lassen. David braucht ein Auto für einen Tagesausflug in die Stadt. Eva sucht eine warme Winterjacke für ihre Reise.",
+      "names": [
+        "Anna",
+        "Ben",
+        "Clara",
+        "David",
+        "Eva"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set1/t1",
+      "title": "Wann hat die Bibliothek neue Öffnungszeiten?",
+      "situation": "Guten Tag, hier spricht die Bibliothek. Die Öffnungszeiten ändern sich am Montag. Hallo, hier ist die Post. Ihr Paket kommt morgen früh. Guten Abend, das Fitnessstudio schließt heute um 20 Uhr wegen Wartung. Hallo, das Café an der Ecke hat heute Sonderangebot: ein Kaffee für einen Euro. Guten Morgen, die Schule informiert: Der Ausflug findet am Freitag statt.",
+      "names": []
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set1/t2",
+      "title": "Wochenendplanung",
+      "situation": "Hallo Anna, hast du am Samstag Zeit? Ja, ich habe Zeit. Was möchtest du machen? Ich fahre mit dem Fahrrad zum Park. Das klingt gut. Wir können uns um zehn Uhr treffen. Super, danach gehen wir ins Kino. Ich muss noch arbeiten, aber ich komme. Nach dem Film machen wir ein Picknick. Ja, das ist eine schöne Idee.",
+      "names": [
+        "Anna",
+        "Tom"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set1/t3",
+      "title": "Was will die Frau kaufen?",
+      "situation": "Guten Morgen! Was möchten Sie? Ich möchte ein Stück Kuchen, bitte. Entschuldigung, wo ist die nächste U‑Bahn‑Station? Gehen Sie geradeaus und dann links. Möchtest du heute Abend ins Kino gehen? Ja, aber ich habe keine Zeit am Freitag. Kann ich bitte einen Kaffee zum Mitnehmen haben? Natürlich, das macht drei Euro. Ich habe meine Schlüssel verloren. Hast du im Park nachgesehen?",
+      "names": []
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set1/t4",
+      "title": "Neues veganes Gebäck im Stadtzentrum",
+      "situation": "Willkommen beim Stadtradio. Heute spricht Mark von seiner Bäckerei über veganes Gebäck. Wir haben seit Montag vegane Croissants und Muffins. Viele Kunden probieren sie und finden den Geschmack gut. Ich arbeite seit fünf Jahren hier und wir verkaufen auch herzhafte Brezeln.",
+      "names": [
+        "Anna",
+        "Mark"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set2/t1",
+      "title": "Wann ist der Termin?",
+      "situation": "Guten Tag, hier ist die Zahnarztpraxis Müller. Ihr Termin ist morgen um zehn Uhr. Bitte kommen Sie pünktlich. Achtung, der Zug nach Berlin fährt jetzt von Gleis drei statt von Gleis zwei. Hallo, hier ist die Stadtbibliothek. Sie haben das Buch 'Deutsch für Anfänger' nicht zurückgebracht. Bitte bringen Sie es morgen zurück. Liebe Kunden, heute gibt es 20 Prozent Rabatt auf frisches Obst und Gemüse.",
+      "names": []
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set2/t2",
+      "title": "Ein Tag im Büro",
+      "situation": "Hallo Markus. Was machst du heute? Ich schreibe eine E-Mail an den Chef. Und dann? Hast du Zeit für einen Kaffee? Ja, ich trinke gern Kaffee. Aber zuerst rufe ich meine Mutter an. Gute Idee. Ich lerne heute Vokabeln für die Prüfung. Viel Erfolg! Ich gehe danach ins Fitnessstudio. Schön. Ich kaufe dann ein neues Buch. Was ist dein Hobby? Ich spiele gern Gitarre. Ich koche gern. Und du? Was isst du ",
+      "names": [
+        "Anna",
+        "Markus"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set2/t3",
+      "title": "Was bestellen die beiden?",
+      "situation": "Ich möchte einen Kaffee, bitte. Ich nehme auch einen Kaffee. Wir gehen heute ins Freibad. Ja, ich nehme mein Badetuch mit. Ich lese ein spannendes Buch. Welches Buch ist das? Ich brauche ein Ticket für den Zug. Einfach am Schalter kaufen. Ich koche heute Pasta. Kann ich dir helfen?",
+      "names": [
+        "Anna",
+        "Felix",
+        "Jonas",
+        "Laura",
+        "Lisa",
+        "Mark",
+        "Mia",
+        "Peter",
+        "Sophie",
+        "Tom"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set2/t4",
+      "title": "Neue Bäckerei in der Stadt",
+      "situation": "Willkommen beim Radio. Heute sprechen wir mit dem Bäcker Thomas. Guten Tag. Wir haben letzten Monat eine kleine Bäckerei eröffnet. Was bieten Sie jeden Morgen an? Frisches Brot, Brötchen und ein Stück Apfelkuchen. Wie lange dauert das Backen von Brot? Es dauert etwa drei Stunden, weil der Teig gehen muss. Kommen Sie gern zu uns, wenn wir ein neues Rezept testen? Ja, ich möchte immer neue Ideen aus",
+      "names": [
+        "Thomas"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set3/t1",
+      "title": "An welchem Tag öffnet die Bibliothek wieder?",
+      "situation": "Die Bibliothek ist heute wegen Reinigung geschlossen. Sie öffnet wieder am Montag. Hallo, hier ist Anna. Ich rufe wegen des Termins am Mittwoch zurück. Ich kann leider nicht kommen. Der Zug nach Berlin fährt in fünf Minuten von Gleis drei ab. Guten Tag, hier ist Herr Müller. Ihr Paket wurde heute zugestellt. Bitte holen Sie es ab. Bitte beachten Sie, dass die Kasse drei wegen einer Störung geschlo",
+      "names": []
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set3/t2",
+      "title": "Im Park",
+      "situation": "Hallo Anna, hast du heute Zeit im Park? Ja, ich möchte ein Buch lesen und spazieren gehen. Ich habe ein Picknick vorbereitet, willst du mitkommen? Gerne, ich bringe Saft und ein paar Kekse mit. Wir können um drei Uhr am Eingang treffen. Super, bis später!",
+      "names": [
+        "Anna",
+        "Thomas"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set3/t3",
+      "title": "Was bestellt Anna?",
+      "situation": "Ich möchte einen Kaffee, bitte. Möchten Sie Milch dazu? Ja, bitte. Wir treffen uns heute um 15 Uhr im Park. Ich komme mit meinem Hund, weil er Bewegung braucht. Super, bis dann. Der Zug hat Verspätung von zehn Minuten. Oh, das ist ärgerlich, aber wir können noch pünktlich sein. Ja, wir laufen schnell. Ich koche heute Spaghetti. Möchtest du, dass ich den Salat mache? Ja, das ist eine gute Idee. Am ",
+      "names": [
+        "Anna",
+        "Claudia",
+        "Erik",
+        "Jana",
+        "Lukas",
+        "Maria",
+        "Mark",
+        "Peter",
+        "Sarah",
+        "Tom"
+      ]
+    },
+    {
+      "kind": "hoeren",
+      "ref_id": "hoeren/set3/t4",
+      "title": "Neue Bäckerei im Stadtzentrum",
+      "situation": "Guten Tag, hier ist Thomas von Radio Stadt. Heute spreche ich mit Anna, die eine neue Bäckerei eröffnet. Hallo, ich bin Anna. Wir haben letzte Woche unsere Bäckerei 'Süß & Lecker' eröffnet. Wie viele Sorten Brot gibt es jetzt? Wir haben fünf Brotsorten und drei Kuchen. Warum haben Sie die Bäckerei im Stadtzentrum eröffnet? Weil viele Menschen dort arbeiten und wir ihnen frische Backwaren bieten. W",
+      "names": [
+        "Anna",
+        "Thomas"
+      ]
+    },
+    {
+      "kind": "schreiben",
+      "ref_id": "schreiben/set1/t1",
+      "title": "SMS Teil 1: Du hast am Wochenende ein Fußballspiel mit Freunden geplant,",
+      "situation": "Du hast am Wochenende ein Fußballspiel mit Freunden geplant, aber das Wetter ist stark regnerisch. Schreibe deinem Freund eine kurze SMS, um das Spiel zu verschieben und einen neuen Termin vorzuschlagen.",
+      "names": [
+        "Anna",
+        "Ben",
+        "Freunden",
+        "Fußballspiel",
+        "Geht",
+        "Regen",
+        "Schreib",
+        "Schreibe",
+        "Spiel",
+        "Wetter"
+      ]
+    },
+    {
+      "kind": "schreiben",
+      "ref_id": "schreiben/set1/t2",
+      "title": "EMAIL Teil 2: Sie haben sich für einen Weiterbildungskurs angemeldet und b",
+      "situation": "Sie haben sich für einen Weiterbildungskurs angemeldet und benötigen die Kursunterlagen vorher per E‑Mail.",
+      "names": [
+        "Anna",
+        "Grüßen",
+        "Ich",
+        "Ihnen",
+        "Ihre",
+        "Kursunterlagen",
+        "Mail",
+        "Mit",
+        "Müller",
+        "Rückmeldung"
+      ]
+    },
+    {
+      "kind": "schreiben",
+      "ref_id": "schreiben/set2/t1",
+      "title": "SMS Teil 1: Du möchtest deine Freundin zu deinem Geburtstag einladen und",
+      "situation": "Du möchtest deine Freundin zu deinem Geburtstag einladen und ihr kurz per SMS die wichtigsten Infos geben.",
+      "names": [
+        "Bring",
+        "Freue",
+        "Freundin",
+        "Geburtstag",
+        "Hast",
+        "Hey",
+        "Infos",
+        "Lena"
+      ]
+    },
+    {
+      "kind": "schreiben",
+      "ref_id": "schreiben/set2/t2",
+      "title": "EMAIL Teil 2: Sie erhalten eine Einladung zu einer Produktpräsentation und",
+      "situation": "Sie erhalten eine Einladung zu einer Produktpräsentation und möchten wegen einer Terminüberschneidung um einen neuen Termin bitten.",
+      "names": [
+        "Anna",
+        "Dank",
+        "Einladung",
+        "Grüßen",
+        "Ich",
+        "Ihre",
+        "Könnten",
+        "Mit",
+        "Müller",
+        "Produktpräsentation"
+      ]
+    },
+    {
+      "kind": "schreiben",
+      "ref_id": "schreiben/set3/t1",
+      "title": "SMS Teil 1: Deine Freundin Lisa lädt dich zu ihrer Geburtstagsfeier am S",
+      "situation": "Deine Freundin Lisa lädt dich zu ihrer Geburtstagsfeier am Samstag ein. Antworte ihr per SMS, ob du kommst und frage nach dem Kuchen.",
+      "names": [
+        "Antworte",
+        "Bringst",
+        "Deine",
+        "Einladung",
+        "Freue",
+        "Freundin",
+        "Geburtstagsfeier",
+        "Hey",
+        "Ich",
+        "Kuchen"
+      ]
+    },
+    {
+      "kind": "schreiben",
+      "ref_id": "schreiben/set3/t2",
+      "title": "EMAIL Teil 2: Sie erhalten eine Einladung zu einer Produktpräsentation am ",
+      "situation": "Sie erhalten eine Einladung zu einer Produktpräsentation am 12. Mai und müssen höflich absagen.",
+      "names": [
+        "Anna",
+        "Arzttermin",
+        "Dank",
+        "Einladung",
+        "Erfolg",
+        "Grüßen",
+        "Ich",
+        "Ihnen",
+        "Ihre",
+        "Mit"
+      ]
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_alltag",
+      "title": "Alltag und Familie",
+      "situation": "Geburtstag Heimatstadt Beruf Hobby Wohnung Geschwister Frühstück Wochenende",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_freizeit",
+      "title": "Freizeit und Sport",
+      "situation": "Lieblingssport Musik Kino Abendessen Lesen Freunde Park Fernsehen",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_reisen",
+      "title": "Reisen und Verkehr",
+      "situation": "Urlaub Zug Hotel Wetter Fahrrad Meer Koffer Ausflug",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_einkaufen",
+      "title": "Einkaufen und Geld",
+      "situation": "Supermarkt Kleidung Lieblingsessen Markt Bäckerei Geschenk Preis Kochen",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_sprachen",
+      "title": "Lernen und Arbeit",
+      "situation": "Deutschkurs Hausaufgaben Computer Pause Kollegen Büro Uhrzeit Buch",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_gesundheit",
+      "title": "Gesundheit und Alltag",
+      "situation": "Schlafen Spaziergang Obst Arzt Kaffee Wasser Morgen Entspannung",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_wohnen",
+      "title": "Zuhause und Nachbarschaft",
+      "situation": "Küche Balkon Nachbarn Haustier Zimmer Garten Einkaufszentrum Bus",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_feste",
+      "title": "Feste und Einladungen",
+      "situation": "Party Kuchen Musik Foto Restaurant Einladung Blumen Tanzen",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_medien",
+      "title": "Medien und Kontakt",
+      "situation": "Handy Nachricht Zeitung Internet Telefon Film E-Mail Radio",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_stadt",
+      "title": "In der Stadt",
+      "situation": "Café Museum Bahnhof Straße Bibliothek Schwimmbad Ticket Zentrum",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_jahreszeiten",
+      "title": "Wetter und Jahreszeiten",
+      "situation": "Sommer Regen Winter Kleidung Frühling Sonne Schnee Herbst",
+      "names": []
+    },
+    {
+      "kind": "card_t1",
+      "ref_id": "card_t1/t1_tagesablauf",
+      "title": "Mein Tag",
+      "situation": "Aufstehen Mittagessen Feierabend Einkauf Arbeitsweg Abend Kochen Termin",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_wochenende",
+      "title": "Was machen Sie am Wochenende?",
+      "situation": "Wann? Mit wem? Wo? Warum?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_deutschlernen",
+      "title": "Wie lernen Sie Deutsch?",
+      "situation": "Kurse? Wie oft? Was ist schwer? Was macht Spaß?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_essen",
+      "title": "Was essen und trinken Sie gern?",
+      "situation": "Lieblingsessen? Kochen? Restaurant? Frühstück?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_wohnen",
+      "title": "Wie wohnen Sie?",
+      "situation": "Wohnung oder Haus? Wo? Mit wem? Was gefällt Ihnen?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_arbeit_alltag",
+      "title": "Wie sieht Ihr normaler Tag aus?",
+      "situation": "Morgens? Arbeit oder Studium? Mittagspause? Abends?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_reisen",
+      "title": "Wohin fahren Sie gern in Urlaub?",
+      "situation": "Wohin? Wie reisen Sie? Mit wem? Was machen Sie dort?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_sport_gesundheit",
+      "title": "Was tun Sie für Ihre Gesundheit?",
+      "situation": "Sport? Essen? Schlafen? Wie oft?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_einkaufen",
+      "title": "Wo und was kaufen Sie gern ein?",
+      "situation": "Supermarkt oder Markt? Kleidung? Wann? Mit wem?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_freunde",
+      "title": "Was machen Sie gern mit Freunden?",
+      "situation": "Wo treffen? Aktivitäten? Wie oft? Wann zuletzt?",
+      "names": []
+    },
+    {
+      "kind": "card_t2",
+      "ref_id": "card_t2/t2_handy_medien",
+      "title": "Wofür benutzen Sie Ihr Handy oder den Computer?",
+      "situation": "Nachrichten? Lernen? Wie lange pro Tag? Musik oder Filme?",
+      "names": []
+    },
+    {
+      "kind": "card_t3",
+      "ref_id": "card_t3/t3_geschenk",
+      "title": "Ein Geburtstagsgeschenk kaufen",
+      "situation": "Ihr gemeinsamer Freund Lukas hat am Samstag Geburtstag. Sie möchten zusammen ein Geschenk in der Stadt kaufen. Finden Sie einen gemeinsamen Termin.",
+      "names": [
+        "Finden",
+        "Geburtstag",
+        "Geschenk",
+        "Ihr",
+        "Lukas",
+        "Sie"
+      ]
+    },
+    {
+      "kind": "card_t3",
+      "ref_id": "card_t3/t3_abendessen",
+      "title": "Zusammen kochen",
+      "situation": "Sie möchten gemeinsam ein internationales Abendessen für Ihre Kursgruppe kochen und vorher einkaufen. Wann haben beide Zeit?",
+      "names": [
+        "Abendessen",
+        "Ihre",
+        "Kursgruppe",
+        "Sie",
+        "Wann"
+      ]
+    },
+    {
+      "kind": "card_t3",
+      "ref_id": "card_t3/t3_ausflug",
+      "title": "Einen Ausflug planen",
+      "situation": "Sie wollen zusammen am Wochenende einen kleinen Ausflug an den See machen. Vergleichen Sie Ihre Termine und planen Sie die Uhrzeit.",
+      "names": [
+        "Ausflug",
+        "Ihre",
+        "See",
+        "Sie",
+        "Termine",
+        "Uhrzeit",
+        "Vergleichen",
+        "Wochenende"
+      ]
+    },
+    {
+      "kind": "card_t3",
+      "ref_id": "card_t3/t3_lernen",
+      "title": "Für die Prüfung lernen",
+      "situation": "Nächste Woche ist die Deutschprüfung. Sie möchten sich zweimal oder einmal länger in der Bibliothek zum Üben treffen. Finden Sie einen Termin.",
+      "names": [
+        "Bibliothek",
+        "Deutschprüfung",
+        "Finden",
+        "Nächste",
+        "Sie",
+        "Üben"
+      ]
+    },
+    {
+      "kind": "card_t3",
+      "ref_id": "card_t3/t3_kino",
+      "title": "Ins Kino gehen",
+      "situation": "Im Kino läuft ein neuer deutscher Film. Sie möchten zusammen gehen und vorher kurz einen Kaffee trinken. Wann passt es beiden?",
+      "names": [
+        "Film",
+        "Kaffee",
+        "Kino",
+        "Sie",
+        "Wann"
+      ]
+    },
+    {
+      "kind": "card_t3",
+      "ref_id": "card_t3/t3_wohnung",
+      "title": "Beim Umzug helfen",
+      "situation": "Ihre Freundin Mia zieht in eine neue Wohnung um und braucht Hilfe beim Tragen von Kisten. Sie wollen zusammen helfen. Finden Sie einen Termin.",
+      "names": [
+        "Finden",
+        "Freundin",
+        "Hilfe",
+        "Ihre",
+        "Kisten",
+        "Mia",
+        "Sie",
+        "Tragen"
+      ]
+    }
+  ]
+}

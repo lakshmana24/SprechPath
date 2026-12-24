@@ -115,6 +115,13 @@ class Settings(BaseSettings):
     content_max_tokens: int = 2048
     content_temperature: float = 0.5
     solver_temperature: float = 0.0
+    content_daily_request_budget: int = 300
+    content_target_sets_lesen: int = 10
+    content_target_sets_hoeren: int = 10
+    content_target_sets_schreiben: int = 10
+    content_target_teil1_sets: int = 30
+    content_target_teil2_topics: int = 25
+    content_target_teil3_scenarios: int = 15
     a2_max_avg_sentence_words: float = 14.0
     a2_max_sentence_words: int = 20
     a2_banned_patterns: Annotated[list[str], NoDecode] = Field(

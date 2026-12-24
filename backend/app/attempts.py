@@ -25,7 +25,7 @@ from app.content_bank import (
     load_module_set,
     to_public_payload,
 )
-from app.db import AttemptRow, MistakeRow, utc_now
+from app.db import AttemptRow, MistakeRow, get_user_set_last_used, utc_now
 from app.providers.base import LLMProvider
 from app.schreiben import evaluate_schreiben_task
 from app.voices import VoiceSpec, assign_hoeren_voices, hoeren_clip_id_for_teil, scan_voice_pool
@@ -235,6 +235,24 @@ def _disclaimer_for(profile: "ExamProfile | None" = None) -> str:
     )
 
 
+def choose_next_set_id(
+    available_sets: list[dict[str, Any]],
+    last_used: dict[str, Any],
+    *,
+    rng: random.Random | None = None,
+) -> str:
+    """Pick a complete set preferring unseen sets first, then least recently used."""
+    complete_sets = [s for s in available_sets if s.get("complete")]
+    pool = complete_sets or available_sets
+    chooser = rng or random.Random()
+    unseen = [s for s in pool if s["set_id"] not in last_used]
+    if unseen:
+        return str(chooser.choice(unseen)["set_id"])
+    oldest_ts = min(last_used[s["set_id"]] for s in pool)
+    lru_pool = [s for s in pool if last_used[s["set_id"]] == oldest_ts]
+    return str(chooser.choice(lru_pool)["set_id"])
+
+
 def start_attempt(
     db_factory: sessionmaker[Session],
     settings: Settings,
@@ -253,9 +271,13 @@ def start_attempt(
         available = list_modules_summary(settings, profile=profile).get(module, [])
         if not available:
             raise FileNotFoundError(f"No available sets for module '{module}'.")
-        complete_sets = [s for s in available if s["complete"]]
-        pool = complete_sets or available
-        chosen_set_id = str(random.choice(pool)["set_id"])
+        last_used = get_user_set_last_used(
+            db_factory,
+            display_name=display_name,
+            module=module,
+            profile_id=profile_id,
+        )
+        chosen_set_id = choose_next_set_id(available, last_used)
 
     loaded = load_module_set(module, chosen_set_id, settings, profile=profile)
     attempt_id = str(uuid4())

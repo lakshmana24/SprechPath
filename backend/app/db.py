@@ -85,6 +85,7 @@ class ExamSessionRow(Base):
     status: Mapped[str] = mapped_column(String(32), nullable=False)
     voice_seed: Mapped[int | None] = mapped_column(Integer, nullable=True)
     voice_assignment_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+    card_assignment_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 class TurnRow(Base):
@@ -239,6 +240,7 @@ def create_exam_session(
     profile_id: str = "de-goethe-a2",
     voice_seed: int | None = None,
     voice_assignment_json: str | None = None,
+    card_assignment_json: str | None = None,
 ) -> str:
     """Insert a new in-progress exam session row and return its ID."""
     session_id = str(uuid4())
@@ -252,10 +254,87 @@ def create_exam_session(
             status="in_progress",
             voice_seed=voice_seed,
             voice_assignment_json=voice_assignment_json,
+            card_assignment_json=card_assignment_json,
         )
         db.add(row)
         db.commit()
     return session_id
+
+
+def get_user_set_last_used(
+    session_factory: sessionmaker[Session],
+    *,
+    display_name: str,
+    module: str,
+    profile_id: str | None = None,
+) -> dict[str, datetime]:
+    """Return mapping of set_id -> latest completion timestamp for submitted attempts."""
+    with session_factory() as db:
+        stmt = select(AttemptRow.set_id, AttemptRow.finished_at, AttemptRow.started_at).where(
+            AttemptRow.user_display_name == display_name,
+            AttemptRow.module == module,
+            AttemptRow.status == "submitted",
+        )
+        if profile_id is not None:
+            stmt = stmt.where(AttemptRow.profile_id == profile_id)
+        rows = db.execute(stmt).all()
+
+    last_used: dict[str, datetime] = {}
+    for set_id, finished_at, started_at in rows:
+        ts = finished_at or started_at
+        if ts is None:
+            continue
+        prev = last_used.get(set_id)
+        if prev is None or ts > prev:
+            last_used[set_id] = ts
+    return last_used
+
+
+def get_user_card_last_used(
+    session_factory: sessionmaker[Session],
+    *,
+    display_name: str,
+    profile_id: str | None = None,
+) -> dict[str, dict[str, datetime]]:
+    """Return mapping of part ('teil1'|'teil2'|'teil3') -> card_id -> latest used timestamp."""
+    import json as _json
+
+    with session_factory() as db:
+        stmt = select(
+            ExamSessionRow.card_assignment_json,
+            ExamSessionRow.ended_at,
+            ExamSessionRow.started_at,
+        ).where(
+            ExamSessionRow.display_name == display_name,
+            ExamSessionRow.status == "completed",
+            ExamSessionRow.card_assignment_json.is_not(None),
+        )
+        if profile_id is not None:
+            stmt = stmt.where(ExamSessionRow.profile_id == profile_id)
+        rows = db.execute(stmt).all()
+
+    history: dict[str, dict[str, datetime]] = {
+        "teil1": {},
+        "teil2": {},
+        "teil3": {},
+    }
+    for raw_json, ended_at, started_at in rows:
+        if not raw_json:
+            continue
+        try:
+            data = _json.loads(raw_json)
+        except ValueError:
+            continue
+        ts = ended_at or started_at
+        if ts is None or not isinstance(data, dict):
+            continue
+        for key in ("teil1", "teil2", "teil3"):
+            cid = data.get(key)
+            if isinstance(cid, str) and cid:
+                prev = history[key].get(cid)
+                if prev is None or ts > prev:
+                    history[key][cid] = ts
+    return history
 
 
 def record_turn(

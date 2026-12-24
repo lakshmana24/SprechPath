@@ -54,6 +54,7 @@ from app.db import (
     create_exam_session,
     create_session_factory,
     get_session_report_for_user,
+    get_user_card_last_used,
     get_user_overview,
     init_db,
     list_user_sessions,
@@ -1309,11 +1310,22 @@ def create_app(
                     ]
                     await tts.preload_voices(preload_ids)
 
+                card_history = await asyncio.to_thread(
+                    get_user_card_last_used,
+                    db_factory,
+                    display_name=user.display_name,
+                    profile_id=active_profile.id,
+                )
+                chosen_cards = pick_session_cards(
+                    card_bank,
+                    last_used=card_history,
+                    allow_unapproved=cfg.allow_unapproved_content,
+                )
                 session = ExamSession(
                     display_name=user.display_name,
                     settings=cfg,
                     llm=llm,
-                    cards=pick_session_cards(card_bank),
+                    cards=chosen_cards,
                     voice_assignment=voice_assignment,
                     profile=active_profile,
                 )
@@ -1463,6 +1475,13 @@ def create_app(
                                     voice_assignment.to_json()
                                     if voice_assignment
                                     else None
+                                ),
+                                card_assignment_json=json.dumps(
+                                    {
+                                        "teil1": session.cards.teil1.id,
+                                        "teil2": session.cards.teil2.id,
+                                        "teil3": session.cards.teil3.id,
+                                    }
                                 ),
                             )
                             if mock_id:

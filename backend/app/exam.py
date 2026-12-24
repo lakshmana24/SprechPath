@@ -5,6 +5,7 @@ import logging
 import random
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal
@@ -34,6 +35,9 @@ def strip_leading_role_tag(text: str) -> str:
     return _LEADING_ROLE_TAG_RE.sub("", text.strip()).strip()
 
 
+CardStatus = Literal["draft", "machine_checked", "needs_fix", "approved", "rejected"]
+
+
 class Teil1Set(BaseModel):
     """One Teil 1 topic set with 4 keyword cards per candidate."""
 
@@ -41,6 +45,8 @@ class Teil1Set(BaseModel):
     theme: str = Field(min_length=1)
     user_cards: list[str] = Field(min_length=4, max_length=4)
     partner_cards: list[str] = Field(min_length=4, max_length=4)
+    status: CardStatus | None = None
+    flags: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate_non_empty_cards(self) -> "Teil1Set":
@@ -55,6 +61,8 @@ class Teil2Topic(BaseModel):
     id: str = Field(min_length=1)
     prompt: str = Field(min_length=1)
     keywords: list[str] = Field(min_length=3, max_length=4)
+    status: CardStatus | None = None
+    flags: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate_keywords(self) -> "Teil2Topic":
@@ -79,6 +87,8 @@ class Teil3Scenario(BaseModel):
     situation: str = Field(min_length=1)
     user_schedule: list[ScheduleSlot] = Field(min_length=3)
     partner_schedule: list[ScheduleSlot] = Field(min_length=3)
+    status: CardStatus | None = None
+    flags: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def _validate_schedule_overlap(self) -> "Teil3Scenario":
@@ -139,15 +149,47 @@ def load_card_bank(path_setting: str | Path) -> CardBank:
     return CardBank.model_validate(raw)
 
 
+def _pick_unseen_or_lru(
+    candidates: list[Any],
+    last_used: dict[str, datetime],
+    chooser: random.Random,
+) -> Any:
+    """Prefer items never completed by the user, then least recently used (random ties)."""
+    unseen = [item for item in candidates if item.id not in last_used]
+    if unseen:
+        return chooser.choice(unseen)
+    oldest_ts = min(last_used[item.id] for item in candidates)
+    lru_pool = [item for item in candidates if last_used[item.id] == oldest_ts]
+    return chooser.choice(lru_pool)
+
+
+def _is_card_servable(card: Any, *, allow_unapproved: bool) -> bool:
+    """Legacy cards with status=None stay servable; newly generated cards require approval."""
+    if allow_unapproved:
+        return True
+    status = getattr(card, "status", None)
+    return status is None or status == "approved"
+
+
 def pick_session_cards(
-    bank: CardBank, rng: random.Random | None = None
+    bank: CardBank,
+    rng: random.Random | None = None,
+    *,
+    last_used: dict[str, dict[str, datetime]] | None = None,
+    allow_unapproved: bool = False,
 ) -> SessionCards:
-    """Pick one random Teil 1 set, Teil 2 topic, and Teil 3 scenario."""
+    """Pick one Teil 1 set, Teil 2 topic, and Teil 3 scenario preferring unseen then LRU."""
     chooser = rng or random.Random()
+    history = last_used or {}
+
+    t1_pool = [c for c in bank.teil1_sets if _is_card_servable(c, allow_unapproved=allow_unapproved)] or list(bank.teil1_sets)
+    t2_pool = [c for c in bank.teil2_topics if _is_card_servable(c, allow_unapproved=allow_unapproved)] or list(bank.teil2_topics)
+    t3_pool = [c for c in bank.teil3_scenarios if _is_card_servable(c, allow_unapproved=allow_unapproved)] or list(bank.teil3_scenarios)
+
     return SessionCards(
-        teil1=chooser.choice(bank.teil1_sets),
-        teil2=chooser.choice(bank.teil2_topics),
-        teil3=chooser.choice(bank.teil3_scenarios),
+        teil1=_pick_unseen_or_lru(t1_pool, history.get("teil1", {}), chooser),
+        teil2=_pick_unseen_or_lru(t2_pool, history.get("teil2", {}), chooser),
+        teil3=_pick_unseen_or_lru(t3_pool, history.get("teil3", {}), chooser),
     )
 
 
