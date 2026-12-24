@@ -75,6 +75,12 @@ class ExamSessionRow(Base):
     profile_id: Mapped[str] = mapped_column(
         String(64), index=True, nullable=False, default="de-goethe-a2"
     )
+    kind: Mapped[str] = mapped_column(
+        String(16), index=True, nullable=False, default="exam"
+    )
+    scenario_id: Mapped[str | None] = mapped_column(
+        String(64), index=True, nullable=True
+    )
     display_name: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
@@ -238,16 +244,20 @@ def create_exam_session(
     *,
     display_name: str,
     profile_id: str = "de-goethe-a2",
+    kind: str = "exam",
+    scenario_id: str | None = None,
     voice_seed: int | None = None,
     voice_assignment_json: str | None = None,
     card_assignment_json: str | None = None,
 ) -> str:
-    """Insert a new in-progress exam session row and return its ID."""
+    """Insert a new in-progress exam or simulation session row and return its ID."""
     session_id = str(uuid4())
     with session_factory() as db:
         row = ExamSessionRow(
             id=session_id,
             profile_id=profile_id,
+            kind=kind,
+            scenario_id=scenario_id,
             display_name=display_name,
             started_at=utc_now(),
             ended_at=None,
@@ -410,7 +420,10 @@ def list_user_sessions(
         stmt = (
             select(ExamSessionRow, ReportRow.session_id)
             .outerjoin(ReportRow, ReportRow.session_id == ExamSessionRow.id)
-            .where(ExamSessionRow.display_name == display_name)
+            .where(
+                ExamSessionRow.display_name == display_name,
+                ExamSessionRow.kind == "exam",
+            )
         )
         if profile_id is not None:
             stmt = stmt.where(ExamSessionRow.profile_id == profile_id)
@@ -420,6 +433,8 @@ def list_user_sessions(
             {
                 "id": sess.id,
                 "profile_id": sess.profile_id,
+                "kind": sess.kind,
+                "scenario_id": sess.scenario_id,
                 "display_name": sess.display_name,
                 "started_at": sess.started_at.isoformat(),
                 "ended_at": sess.ended_at.isoformat() if sess.ended_at else None,
@@ -452,6 +467,8 @@ def get_session_report_for_user(
             "session": {
                 "id": session_row.id,
                 "profile_id": session_row.profile_id,
+                "kind": session_row.kind,
+                "scenario_id": session_row.scenario_id,
                 "display_name": session_row.display_name,
                 "started_at": session_row.started_at.isoformat(),
                 "ended_at": (
@@ -484,10 +501,20 @@ def get_user_overview(
         speaking_stmt = select(ExamSessionRow.id).where(
             ExamSessionRow.display_name == display_name,
             ExamSessionRow.status == "completed",
+            ExamSessionRow.kind == "exam",
         )
         if profile_id is not None:
             speaking_stmt = speaking_stmt.where(ExamSessionRow.profile_id == profile_id)
         speaking_completed = db.execute(speaking_stmt).scalars().all()
+
+        sim_stmt = select(ExamSessionRow.id).where(
+            ExamSessionRow.display_name == display_name,
+            ExamSessionRow.status == "completed",
+            ExamSessionRow.kind == "simulation",
+        )
+        if profile_id is not None:
+            sim_stmt = sim_stmt.where(ExamSessionRow.profile_id == profile_id)
+        simulations_completed = db.execute(sim_stmt).scalars().all()
 
         attempt_stmt = select(AttemptRow).where(
             AttemptRow.user_display_name == display_name,
@@ -521,6 +548,7 @@ def get_user_overview(
         "hoeren": 0,
         "schreiben": 0,
         "sprechen": len(speaking_completed),
+        "simulations": len(simulations_completed),
     }
     for row in attempts:
         counts[row.module] = counts.get(row.module, 0) + 1

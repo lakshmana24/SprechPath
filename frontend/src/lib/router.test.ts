@@ -6,6 +6,10 @@ describe("router", () => {
     expect(parseRoute("/")).toEqual({ name: "home" });
     expect(parseRoute("/mocks")).toEqual({ name: "mocks" });
     expect(parseRoute("/simulations/")).toEqual({ name: "simulations" });
+    expect(parseRoute("/simulations/restaurant_order")).toEqual({
+      name: "simulation",
+      id: "restaurant_order",
+    });
     expect(parseRoute("/dashboard")).toEqual({ name: "dashboard" });
     expect(parseRoute("/history")).toEqual({ name: "history" });
     expect(parseRoute("/community")).toEqual({ name: "community" });

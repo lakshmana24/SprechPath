@@ -1,0 +1,33 @@
+{
+  "id": "restaurant_order",
+  "title": "Ordering in a Restaurant",
+  "category": "Daily life",
+  "setting": "Du sitzt in einem kleinen Restaurant in der Stadt. Der Kellner oder die Kellnerin kommt an deinen Tisch.",
+  "persona": {
+    "role": "Kellner / Kellnerin",
+    "register": "Sie",
+    "names_female": ["Sabine", "Katja", "Laura"],
+    "names_male": ["Stefan", "Marco", "Timo"],
+    "names_neutral": ["Alex", "Kim"]
+  },
+  "learner_role": "Gast im Restaurant",
+  "goals": [
+    {"id": "greet", "label": "Ask for the menu or greet politely", "hint_keywords": ["hallo", "guten", "karte", "speisekarte"]},
+    {"id": "order", "label": "Order a meal and a drink", "hint_keywords": ["ich nehme", "ich möchte", "suppe", "salat", "pizza", "wasser", "saft", "bier", "tee"]},
+    {"id": "question", "label": "Ask one question about the food or price", "hint_keywords": ["kostet", "fleisch", "vegetarisch", "scharf", "gibt es"]},
+    {"id": "pay", "label": "Ask for the bill and say how you pay", "hint_keywords": ["zahlen", "rechnung", "bar", "karte"]}
+  ],
+  "opening_line": "Guten Tag! Willkommen in unserem Restaurant. Was möchten Sie gern trinken?",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Guten Tag, ich möchte bitte die Speisekarte.",
+    "Ich nehme eine Gemüsesuppe und ein Wasser, bitte.",
+    "Ist das Gericht vegetarisch?",
+    "Wie viel kostet das?",
+    "Entschuldigung, ich möchte bitte zahlen.",
+    "Kann ich mit Karte zahlen?"
+  ],
+  "estimated_minutes": 5,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

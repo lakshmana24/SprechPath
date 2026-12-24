@@ -119,12 +119,14 @@ export interface StoredTurnItem {
 export interface SessionReportRecord {
   session: {
     id: string;
+    kind?: "exam" | "simulation";
+    scenario_id?: string | null;
     display_name: string;
     started_at: string;
     ended_at: string | null;
     status: string;
   };
-  report: ExamReportData | null;
+  report: ExamReportData | SimulationReportData | null;
   turns: StoredTurnItem[];
 }
 
@@ -605,6 +607,14 @@ export interface ProgressDashboardData {
     schreiben: ProgressSkillEntry[];
     sprechen: ProgressSkillEntry[];
   };
+  simulations?: {
+    completed_count: number;
+    recent: {
+      session_id: string;
+      scenario_id: string | null;
+      date: string;
+    }[];
+  };
   recent_mocks: {
     mock_id: string;
     started_at: string;
@@ -732,4 +742,195 @@ export interface CatalogResponse {
   default_profile_id: string;
   catalog: CatalogFile;
   profiles: Record<string, PublicExamProfile>;
+}
+
+export type SimCategory =
+  | "Housing"
+  | "University"
+  | "Daily life"
+  | "Health"
+  | "Travel"
+  | "Work";
+
+export interface SimulationGoalBrief {
+  id: string;
+  label: string;
+}
+
+export interface SimulationGoalState extends SimulationGoalBrief {
+  achieved: boolean;
+  evidence: string;
+}
+
+export interface SimulationScenario {
+  id: string;
+  title: string;
+  category: SimCategory;
+  setting: string;
+  persona_role: string;
+  register: "du" | "Sie";
+  learner_role: string;
+  goals: SimulationGoalBrief[];
+  max_learner_turns: number;
+  hint_phrases: string[];
+  hints_enabled: boolean;
+  estimated_minutes: number;
+  difficulty: "A2" | "A2+" | "B1";
+  status: string;
+}
+
+export interface SimulationReportData {
+  kind: "simulation";
+  scenario_id: string;
+  scenario_title: string;
+  disclaimer: string;
+  goals: SimulationGoalState[];
+  mistakes: MistakeItem[];
+  useful_phrases: string[];
+  summary: string;
+  pronunciation: PronunciationDisplay;
+  talk_share: TalkShareSummary;
+  generated_by_model: string;
+}
+
+export function isSimulationReport(
+  report: ExamReportData | SimulationReportData | null | undefined,
+): report is SimulationReportData {
+  return Boolean(report && "kind" in report && report.kind === "simulation");
+}
+
+export type SimulationServerMessage =
+  | {
+    type: "state";
+    phase: "READY" | "ACTIVE" | "FINISHED";
+    learner_turns: number;
+    max_turns: number;
+    goals: SimulationGoalState[];
+    talk_share?: TalkShareSummary;
+    voice_info?: SessionVoiceInfo;
+  }
+  | { type: "user_final"; text: string }
+  | {
+    type: "bot";
+    role: "partner";
+    text: string;
+    speak: boolean;
+    audio_url?: string | null;
+  }
+  | { type: "sim_report"; session_id: string | null; data: SimulationReportData }
+  | { type: "error"; code: string; message: string };
+
+export class SimulationSocket {
+  private ws: WebSocket | null = null;
+  private disposed = false;
+
+  connect(
+    scenarioId: string,
+    handlers: {
+      onOpen?: () => void;
+      onMessage: (message: SimulationServerMessage) => void;
+      onClose?: (event: CloseEvent) => void;
+      onError?: () => void;
+    },
+    options?: { profileId?: string | null },
+  ): void {
+    this.disposed = false;
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const params = new URLSearchParams();
+    if (options?.profileId) {
+      params.set("profile", options.profileId);
+    }
+    const qs = params.toString();
+    const url = `${protocol}//${window.location.host}/ws/simulation/${encodeURIComponent(scenarioId)}${qs ? `?${qs}` : ""}`;
+    const socket = new WebSocket(url);
+    this.ws = socket;
+
+    socket.onopen = () => {
+      if (this.disposed || this.ws !== socket) {
+        socket.close(1000, "client closed");
+        return;
+      }
+      handlers.onOpen?.();
+    };
+    socket.onmessage = (event) => {
+      if (this.disposed || this.ws !== socket || typeof event.data !== "string") {
+        return;
+      }
+      try {
+        const parsed = JSON.parse(event.data) as SimulationServerMessage;
+        handlers.onMessage(parsed);
+      } catch {
+        handlers.onMessage({
+          type: "error",
+          code: "parse_error",
+          message: "Received an unreadable response from the server.",
+        });
+      }
+    };
+    socket.onerror = () => {
+      if (this.disposed || this.ws !== socket) {
+        return;
+      }
+      handlers.onError?.();
+    };
+    socket.onclose = (event) => {
+      if (this.disposed || this.ws !== socket) {
+        return;
+      }
+      handlers.onClose?.(event);
+    };
+  }
+
+  sendStart(): void {
+    this.sendJson({ type: "start" });
+  }
+
+  sendUserText(text: string): void {
+    this.sendJson({ type: "user_text", text });
+  }
+
+  sendAudio(wavBuffer: ArrayBuffer): void {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(wavBuffer);
+    }
+  }
+
+  sendInterim(text: string): void {
+    this.sendJson({ type: "interim", text });
+  }
+
+  sendRepeat(): void {
+    this.sendJson({ type: "repeat" });
+  }
+
+  sendEnd(): void {
+    this.sendJson({ type: "end" });
+  }
+
+  close(): void {
+    this.disposed = true;
+    const socket = this.ws;
+    this.ws = null;
+    if (!socket) {
+      return;
+    }
+    socket.onmessage = null;
+    socket.onerror = null;
+    socket.onclose = null;
+    if (socket.readyState === WebSocket.OPEN) {
+      socket.onopen = null;
+      socket.close(1000, "client closed");
+    } else if (socket.readyState === WebSocket.CONNECTING) {
+      socket.onopen = () => {
+        socket.onopen = null;
+        socket.close(1000, "client closed");
+      };
+    }
+  }
+
+  private sendJson(payload: Record<string, unknown>): void {
+    if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+      this.ws.send(JSON.stringify(payload));
+    }
+  }
 }

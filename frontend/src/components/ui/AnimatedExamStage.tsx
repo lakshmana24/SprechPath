@@ -4,6 +4,8 @@ interface AnimatedExamStageProps {
   voiceInfo: SessionVoiceInfo | null;
   activeRole: "examiner" | "partner" | null;
   botState: "listening" | "thinking" | "speaking" | "idle";
+  mode?: "exam" | "simulation";
+  personaRoleLabel?: string;
 }
 
 function CharacterPortrait({
@@ -133,17 +135,20 @@ function CharacterCard({
   fallbackName,
   isSpeaking,
   botState,
+  roleLabelOverride,
 }: {
   role: "examiner" | "partner";
   info: SessionVoiceRoleInfo | null;
   fallbackName: string;
   isSpeaking: boolean;
   botState: "listening" | "thinking" | "speaking" | "idle";
+  roleLabelOverride?: string;
 }) {
   const gender = info?.gender ?? "unknown";
   const name = info?.name ?? fallbackName;
   const roleLabel =
-    role === "examiner" ? "Examiner · Prüfer/in" : "Partner · Kandidat/in";
+    roleLabelOverride ??
+    (role === "examiner" ? "Examiner · Prüfer/in" : "Partner · Kandidat/in");
   const genderTag =
     gender === "female"
       ? "Female voice"
@@ -210,8 +215,29 @@ export function AnimatedExamStage({
   voiceInfo,
   activeRole,
   botState,
+  mode = "exam",
+  personaRoleLabel,
 }: AnimatedExamStageProps) {
   const isSpeakingNow = botState === "speaking";
+
+  if (mode === "simulation") {
+    return (
+      <section
+        aria-label="Speaking Simulation Persona Stage"
+        aria-live="polite"
+        className="rz-enter"
+      >
+        <CharacterCard
+          role="partner"
+          info={voiceInfo?.partner ?? null}
+          fallbackName={personaRoleLabel ?? "Conversation Partner"}
+          roleLabelOverride={personaRoleLabel ?? "Roleplay Partner"}
+          isSpeaking={isSpeakingNow && activeRole === "partner"}
+          botState={botState}
+        />
+      </section>
+    );
+  }
 
   return (
     <section

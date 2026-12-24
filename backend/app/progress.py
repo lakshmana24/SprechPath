@@ -81,11 +81,25 @@ def get_progress_dashboard(
             .where(
                 ExamSessionRow.display_name == display_name,
                 ExamSessionRow.status == "completed",
+                ExamSessionRow.kind == "exam",
             )
         )
         if profile_id is not None:
             speaking_stmt = speaking_stmt.where(ExamSessionRow.profile_id == profile_id)
         speaking_rows = db.execute(speaking_stmt.order_by(ExamSessionRow.started_at)).all()
+
+        sim_stmt = (
+            select(ExamSessionRow)
+            .where(
+                ExamSessionRow.display_name == display_name,
+                ExamSessionRow.status == "completed",
+                ExamSessionRow.kind == "simulation",
+            )
+            .order_by(desc(ExamSessionRow.started_at))
+        )
+        if profile_id is not None:
+            sim_stmt = sim_stmt.where(ExamSessionRow.profile_id == profile_id)
+        sim_rows = db.execute(sim_stmt).scalars().all()
 
         mocks_stmt = select(MockExamRow).where(
             MockExamRow.user_display_name == display_name,
@@ -180,8 +194,24 @@ def get_progress_dashboard(
     for mk in mistakes:
         counts_by_module[mk.module] = counts_by_module.get(mk.module, 0) + 1
 
+    for srow in sim_rows:
+        active_dates.append(srow.started_at.date())
+
+    recent_simulations = [
+        {
+            "session_id": srow.id,
+            "scenario_id": srow.scenario_id,
+            "date": (srow.ended_at or srow.started_at).isoformat(),
+        }
+        for srow in sim_rows[:10]
+    ]
+
     return {
         "skills": skills,
+        "simulations": {
+            "completed_count": len(sim_rows),
+            "recent": recent_simulations,
+        },
         "recent_mocks": recent_mocks,
         "streak": _compute_gentle_streak(active_dates),
         "mistakes": {
@@ -532,14 +562,19 @@ def get_unified_history(
                 ts = _ensure_utc(sess.ended_at or sess.started_at)
                 if cutoff is not None and ts < cutoff:
                     continue
+                sim_title = (
+                    f"Simulation · {sess.scenario_id}"
+                    if item_kind == "simulation" and sess.scenario_id
+                    else "Simulation session"
+                    if item_kind == "simulation"
+                    else "Sprechen exam"
+                )
                 entries.append(
                     {
                         "id": sess.id,
                         "kind": item_kind,
                         "profile_id": sess.profile_id,
-                        "title": "Simulation session"
-                        if item_kind == "simulation"
-                        else "Sprechen exam",
+                        "title": sim_title,
                         "mode": "simulation" if item_kind == "simulation" else "exam",
                         "status": sess.status,
                         "started_at": sess.started_at.isoformat(),

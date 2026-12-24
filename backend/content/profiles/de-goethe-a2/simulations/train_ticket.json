@@ -1,0 +1,33 @@
+{
+  "id": "train_ticket",
+  "title": "Buying a Train Ticket",
+  "category": "Travel",
+  "setting": "Du stehst am Fahrkartenschalter im Bahnhof und brauchst ein Zugticket für das Wochenende.",
+  "persona": {
+    "role": "Mitarbeiter / Mitarbeiterin am Schalter",
+    "register": "Sie",
+    "names_female": ["Monika", "Andrea"],
+    "names_male": ["Martin", "Frank"],
+    "names_neutral": ["Pat"]
+  },
+  "learner_role": "Reisende / Reisender",
+  "goals": [
+    {"id": "dest", "label": "Say where and when you want to travel", "hint_keywords": ["nach", "hamburg", "berlin", "münchen", "köln", "samstag", "sonntag", "freitag", "morgen"]},
+    {"id": "type", "label": "Choose single or return ticket", "hint_keywords": ["einfach", "hin und zurück", "rückfahrt", "klasse", "zweite"]},
+    {"id": "platform", "label": "Ask about departure time, changes, or platform", "hint_keywords": ["gleis", "wann", "fährt", "umsteigen", "abfahrt", "direkt"]},
+    {"id": "buy", "label": "Ask the price and complete the booking", "hint_keywords": ["kostet", "preis", "ticket", "fahrkarte", "karte", "danke"]}
+  ],
+  "opening_line": "Guten Tag! Wohin möchten Sie reisen?",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Guten Tag, ich brauche ein Ticket nach Hamburg.",
+    "Ich möchte am Samstagmorgen fahren.",
+    "Hin und zurück, zweite Klasse, bitte.",
+    "Muss ich umsteigen?",
+    "Von welchem Gleis fährt der Zug ab?",
+    "Wie viel kostet die Fahrkarte?"
+  ],
+  "estimated_minutes": 5,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

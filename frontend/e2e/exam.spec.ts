@@ -526,4 +526,71 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   });
+
+  test("M26 simulations browse, filter, briefing, hint, live turn, ungraded report, and history", async ({
+    page,
+  }) => {
+    await signInAndAcceptConsent(page, "SimTester");
+
+    // Navigate to Simulations catalog
+    const nav = page.getByRole("navigation", { name: "Primary navigation" });
+    await nav.getByRole("link", { name: "Simulations" }).click();
+    await expect(page).toHaveURL(/\/simulations$/);
+    await expect(
+      page.getByRole("heading", { name: "Everyday Speaking Simulations" }),
+    ).toBeVisible();
+
+    // Filter by category and start the Restaurant scenario
+    await page.getByRole("button", { name: "Daily life" }).click();
+    await expect(
+      page.getByRole("heading", { name: "Ordering in a Restaurant" }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "SimulationsCatalog");
+
+    await page
+      .locator("div.rz-card")
+      .filter({ hasText: "Ordering in a Restaurant" })
+      .getByRole("button", { name: "Start scenario" })
+      .click();
+    await expect(page).toHaveURL(/\/simulations\/restaurant_order$/);
+    await expect(
+      page.getByRole("heading", { name: "Ordering in a Restaurant" }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "SimulationBriefing");
+
+    // Begin live conversation
+    await page.getByRole("button", { name: "Begin conversation" }).click();
+    await expect(page.getByText(/Willkommen in unserem Restaurant/i)).toBeVisible();
+
+    // Reveal a local hint phrase via "Help me"
+    await page.getByRole("button", { name: "Help me" }).click();
+    await expect(page.getByText(/Speisekarte/i).first()).toBeVisible();
+
+    // Send a typed learner turn
+    await page
+      .getByPlaceholder("Type your reply in German...")
+      .fill("Guten Tag! Ich möchte bitte eine Suppe.");
+    await page.getByRole("button", { name: "Send" }).click();
+    await expect(page.getByText("Guten Tag! Ich möchte bitte eine Suppe.")).toBeVisible();
+    await expect(page.getByText("Done").first()).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "SimulationRoomLive");
+
+    // End conversation via confirmation Dialog
+    await page.getByRole("button", { name: "End conversation" }).click();
+    await expect(
+      page.getByRole("heading", { name: "End this conversation?" }),
+    ).toBeVisible();
+    await page.getByRole("button", { name: "End and see summary" }).click();
+
+    // Verify ungraded report (no score, pronunciation not assessed)
+    await expect(page.getByText(/No score · Ungraded practice/i)).toBeVisible();
+    await expect(page.getByText(/Not assessed in this version/i).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Useful Phrases for Next Time" })).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "SimulationReport");
+
+    // Verify simulation appears in Unified History
+    await page.getByRole("button", { name: "View History" }).click();
+    await expect(page).toHaveURL(/\/history$/);
+    await expect(page.getByText(/Simulation · restaurant_order/i).first()).toBeVisible();
+  });
 });

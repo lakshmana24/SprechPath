@@ -1,0 +1,32 @@
+{
+  "id": "part_time_job_interview",
+  "title": "Part-Time Job Interview",
+  "category": "Work",
+  "setting": "Du hast ein kurzes Vorstellungsgespräch für einen Teilzeitjob in einem Café oder Buchladen.",
+  "persona": {
+    "role": "Filialleiter / Filialleiterin",
+    "register": "Sie",
+    "names_female": ["Frau Lange", "Frau Peters"],
+    "names_male": ["Herr Lange", "Herr Peters"],
+    "names_neutral": ["Lange"]
+  },
+  "learner_role": "Bewerber / Bewerberin",
+  "goals": [
+    {"id": "intro", "label": "Introduce yourself briefly and mention experience", "hint_keywords": ["ich heiße", "arbeite", "gearbeitet", "erfahrung", "studiere", "gerne", "menschen"]},
+    {"id": "hours", "label": "Say which days and hours you can work", "hint_keywords": ["stunden", "woche", "montag", "dienstag", "freitag", "samstag", "nachmittag", "vormittag", "zeit"]},
+    {"id": "ask", "label": "Ask one question about salary, tasks, or start date", "hint_keywords": ["lohn", "gehalt", "stunde", "verdient", "wann", "anfangen", "aufgaben"]}
+  ],
+  "opening_line": "Guten Tag! Danke, dass Sie gekommen sind. Erzählen Sie doch bitte kurz etwas über sich.",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Guten Tag! Ich studiere hier und suche einen Teilzeitjob.",
+    "Ich habe schon einmal in einem Geschäft gearbeitet.",
+    "Ich kann am Dienstag, Donnerstag und Samstag arbeiten.",
+    "Wie viele Stunden pro Woche sind das?",
+    "Wie viel verdient man pro Stunde?",
+    "Wann kann ich anfangen?"
+  ],
+  "estimated_minutes": 6,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

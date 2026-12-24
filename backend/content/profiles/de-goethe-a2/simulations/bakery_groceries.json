@@ -1,0 +1,32 @@
+{
+  "id": "bakery_groceries",
+  "title": "Buying Bread and Groceries",
+  "category": "Daily life",
+  "setting": "Du bist morgens in einer Bäckerei und möchtest Brot und etwas für das Frühstück kaufen.",
+  "persona": {
+    "role": "Verkäufer / Verkäuferin",
+    "register": "Sie",
+    "names_female": ["Petra", "Birgit"],
+    "names_male": ["Uwe", "Thomas"],
+    "names_neutral": ["Chris"]
+  },
+  "learner_role": "Kunde / Kundin",
+  "goals": [
+    {"id": "items", "label": "Order bread, rolls, or pastries", "hint_keywords": ["brot", "brötchen", "kuchen", "croissant", "möchte", "hätte gern", "nehme"]},
+    {"id": "quantity", "label": "Specify how many or ask for slicing", "hint_keywords": ["zwei", "drei", "vier", "fünf", "sechs", "schneiden", "stück", "halbes"]},
+    {"id": "pay", "label": "Ask for the total price and pay", "hint_keywords": ["kostet", "zusammen", "zahlen", "euro", "bar", "karte", "tüte"]}
+  ],
+  "opening_line": "Guten Morgen! Was darf es für Sie sein?",
+  "max_learner_turns": 12,
+  "hint_phrases": [
+    "Guten Morgen, ich hätte gern ein Vollkornbrot.",
+    "Können Sie das Brot bitte schneiden?",
+    "Und dazu vier Brötchen, bitte.",
+    "Haben Sie auch Käse oder Milch?",
+    "Brauche ich eine Tüte? Ja, bitte.",
+    "Was kostet alles zusammen?"
+  ],
+  "estimated_minutes": 4,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

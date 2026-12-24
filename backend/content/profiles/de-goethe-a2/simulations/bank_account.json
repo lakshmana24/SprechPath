@@ -1,0 +1,33 @@
+{
+  "id": "bank_account",
+  "title": "Opening a Bank Account",
+  "category": "Daily life",
+  "setting": "Du hast einen Termin in einer Bankfiliale und möchtest ein Girokonto eröffnen.",
+  "persona": {
+    "role": "Bankberater / Bankberaterin",
+    "register": "Sie",
+    "names_female": ["Frau Becker", "Frau Neumann"],
+    "names_male": ["Herr Becker", "Herr Neumann"],
+    "names_neutral": ["Becker"]
+  },
+  "learner_role": "Neukunde / Neukundin",
+  "goals": [
+    {"id": "open", "label": "State that you want to open a bank account", "hint_keywords": ["konto", "girokonto", "eröffnen", "brauche", "möchte"]},
+    {"id": "fees", "label": "Ask about monthly fees or card costs", "hint_keywords": ["kosten", "kostet", "gebühr", "monat", "karte", "kostenlos"]},
+    {"id": "docs", "label": "Ask what documents you need to bring", "hint_keywords": ["dokumente", "pass", "anmeldung", "brauche", "student", "ausweis"]},
+    {"id": "online", "label": "Ask about online banking or when the card arrives", "hint_keywords": ["online", "banking", "app", "wann", "kommt", "pin", "post"]}
+  ],
+  "opening_line": "Guten Tag und willkommen bei unserer Bank! Wie kann ich Ihnen heute helfen?",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Guten Tag, ich möchte gern ein Girokonto eröffnen.",
+    "Kostet das Konto etwas pro Monat?",
+    "Welche Dokumente brauche ich dafür?",
+    "Gibt es auch Online-Banking mit einer App?",
+    "Wann bekomme ich meine Bankkarte?",
+    "Vielen Dank für die Informationen!"
+  ],
+  "estimated_minutes": 5,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

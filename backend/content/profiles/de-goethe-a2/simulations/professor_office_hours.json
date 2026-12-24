@@ -1,0 +1,32 @@
+{
+  "id": "professor_office_hours",
+  "title": "Professor Office Hours",
+  "category": "University",
+  "setting": "Du gehst in die Sprechstunde an der Universität, weil du eine Frage zur Hausarbeit hast.",
+  "persona": {
+    "role": "Professor / Professorin",
+    "register": "Sie",
+    "names_female": ["Frau Dr. Meyer", "Frau Dr. Lindner"],
+    "names_male": ["Herr Dr. Meyer", "Herr Dr. Lindner"],
+    "names_neutral": ["Dr. Meyer"]
+  },
+  "learner_role": "Student / Studentin",
+  "goals": [
+    {"id": "topic", "label": "Explain which task or paper you are asking about", "hint_keywords": ["hausarbeit", "aufgabe", "seminar", "referat", "prüfung"]},
+    {"id": "question", "label": "Ask a clear question about length, sources, or deadline", "hint_keywords": ["seiten", "abgeben", "termin", "wann", "wie viele", "verstanden"]},
+    {"id": "confirm", "label": "Confirm the answer and thank the professor", "hint_keywords": ["danke", "verstanden", "alles klar", "schreibe", "vielen dank"]}
+  ],
+  "opening_line": "Guten Tag, kommen Sie bitte herein! Nehmen Sie Platz. Wie kann ich Ihnen helfen?",
+  "max_learner_turns": 12,
+  "hint_phrases": [
+    "Guten Tag, ich habe eine Frage zur Hausarbeit.",
+    "Ich verstehe die zweite Aufgabe noch nicht ganz.",
+    "Wie viele Seiten soll der Text haben?",
+    "Bis wann müssen wir die Arbeit abgeben?",
+    "Darf ich Ihnen eine E-Mail schreiben, wenn ich noch Fragen habe?",
+    "Vielen Dank für Ihre Hilfe!"
+  ],
+  "estimated_minutes": 5,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

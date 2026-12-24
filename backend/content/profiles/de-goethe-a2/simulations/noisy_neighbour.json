@@ -1,0 +1,32 @@
+{
+  "id": "noisy_neighbour",
+  "title": "Neighbour & Noise Problem",
+  "category": "Housing",
+  "setting": "Es ist spät am Abend und die Musik aus der Nachbarwohnung ist sehr laut. Du klopfst an die Tür.",
+  "persona": {
+    "role": "Nachbar / Nachbarin",
+    "register": "Sie",
+    "names_female": ["Frau Schulz", "Frau Hoffmann"],
+    "names_male": ["Herr Schulz", "Herr Hoffmann"],
+    "names_neutral": ["Schulz"]
+  },
+  "learner_role": "Nachbar / Nachbarin von nebenan",
+  "goals": [
+    {"id": "polite", "label": "Greet politely and explain the problem", "hint_keywords": ["entschuldigung", "musik", "laut", "abend", "stören"]},
+    {"id": "reason", "label": "Explain why you need quiet", "hint_keywords": ["schlafen", "arbeiten", "morgen", "früh", "prüfung", "aufstehen"]},
+    {"id": "agree", "label": "Agree on a polite solution", "hint_keywords": ["leiser", "bitte", "danke", "uhr", "ok", "einverstanden"]}
+  ],
+  "opening_line": "Oh, hallo! Entschuldigen Sie, gibt es ein Problem?",
+  "max_learner_turns": 12,
+  "hint_phrases": [
+    "Guten Abend, Entschuldigung für die Störung.",
+    "Die Musik ist heute leider sehr laut.",
+    "Ich muss morgen früh aufstehen und arbeiten.",
+    "Können Sie die Musik bitte etwas leiser machen?",
+    "Ab 22 Uhr möchte ich gern schlafen.",
+    "Vielen Dank für Ihr Verständnis!"
+  ],
+  "estimated_minutes": 4,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

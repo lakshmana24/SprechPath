@@ -1,0 +1,32 @@
+{
+  "id": "flatmate_house_rules",
+  "title": "House Rules with a New Flatmate",
+  "category": "Housing",
+  "setting": "Du bist gerade in eine WG eingezogen. Ihr sitzt in der Küche und besprecht die gemeinsamen Regeln.",
+  "persona": {
+    "role": "Neue/r Mitbewohner/in",
+    "register": "du",
+    "names_female": ["Clara", "Nina", "Julia"],
+    "names_male": ["Ben", "Leon", "Max"],
+    "names_neutral": ["Robin", "Toni"]
+  },
+  "learner_role": "Mitbewohner / Mitbewohnerin",
+  "goals": [
+    {"id": "cleaning", "label": "Talk about cleaning kitchen and bathroom", "hint_keywords": ["putzen", "küche", "bad", "sauber", "plan", "müll"]},
+    {"id": "quiet", "label": "Mention quiet hours or guests", "hint_keywords": ["ruhe", "laut", "musik", "besuch", "freunde", "gäste", "schlafen"]},
+    {"id": "shopping", "label": "Agree on shared shopping or costs", "hint_keywords": ["einkaufen", "zusammen", "kaufen", "geld", "kaffee", "milch", "teilen"]}
+  ],
+  "opening_line": "Schön, dass du hier wohnst! Wollen wir kurz über die Regeln in unserer WG sprechen?",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Ja, das finde ich sehr gut!",
+    "Wie machen wir das mit dem Putzen?",
+    "Ich kann am Wochenende die Küche sauber machen.",
+    "Bitte sag Bescheid, wenn du Freunde einlädst.",
+    "Kaufen wir Milch und Brot zusammen ein?",
+    "Super, dann passt alles für uns beide."
+  ],
+  "estimated_minutes": 5,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

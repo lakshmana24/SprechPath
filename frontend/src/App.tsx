@@ -44,19 +44,29 @@ const SchreibenPlayer = lazy(() =>
 const SimulationsPage = lazy(() =>
   import("./components/SimulationsPage").then((m) => ({ default: m.SimulationsPage })),
 );
+const SimulationRoom = lazy(() =>
+  import("./components/SimulationRoom").then((m) => ({ default: m.SimulationRoom })),
+);
+const SimulationReportView = lazy(() =>
+  import("./components/SimulationRoom").then((m) => ({
+    default: m.SimulationReportView,
+  })),
+);
 import {
   hashToPath,
   navigateTo,
   parseRoute,
   type AppRoute,
 } from "./lib/router";
-import type {
-  AttemptStateResponse,
-  CatalogResponse,
-  ExamReportData,
-  MockExamState,
-  SessionReportRecord,
-  StoredTurnItem,
+import {
+  isSimulationReport,
+  type AttemptStateResponse,
+  type CatalogResponse,
+  type ExamReportData,
+  type MockExamState,
+  type SessionReportRecord,
+  type SimulationReportData,
+  type StoredTurnItem,
 } from "./lib/ws";
 
 interface HealthResponse {
@@ -95,7 +105,7 @@ export function App() {
   const [route, setRoute] = useState<AppRoute>(getInitialRoute);
   const [activeReport, setActiveReport] = useState<{
     id?: string;
-    report: ExamReportData;
+    report: ExamReportData | SimulationReportData;
     turns?: StoredTurnItem[];
     startedAt?: string;
   } | null>(null);
@@ -436,6 +446,7 @@ export function App() {
 
   const distractionFree =
     route.name === "sprechen" ||
+    route.name === "simulation" ||
     route.name === "mock" ||
     route.name === "lesen" ||
     route.name === "hoeren" ||
@@ -547,7 +558,24 @@ export function App() {
           )}
 
           {authChecked && user && !showConsentGate && route.name === "simulations" && (
-            <SimulationsPage />
+            <SimulationsPage
+              profileId={activeProfileId}
+              onStartScenario={(scenarioId) =>
+                syncRoute(`/simulations/${encodeURIComponent(scenarioId)}`)
+              }
+            />
+          )}
+
+          {authChecked && user && !showConsentGate && route.name === "simulation" && (
+            <SimulationRoom
+              key={route.id}
+              scenarioId={route.id}
+              profileId={activeProfileId}
+              speechRecognitionLang={activeProfile?.locale.speech_recognition_lang}
+              ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
+              onExit={() => syncRoute("/simulations")}
+              onOpenHistory={() => syncRoute("/history")}
+            />
           )}
 
           {authChecked && user && !showConsentGate && route.name === "community" && (
@@ -660,13 +688,23 @@ export function App() {
 
           {authChecked && user && !showConsentGate && route.name === "report" && activeReport && (
             <div className="rz-card p-4 sm:p-6">
-              <Report
-                report={activeReport.report}
-                turns={activeReport.turns}
-                startedAt={activeReport.startedAt}
-                onBackToLobby={openHome}
-                onOpenHistory={() => syncRoute("/history")}
-              />
+              {isSimulationReport(activeReport.report) ? (
+                <SimulationReportView
+                  report={activeReport.report}
+                  turns={activeReport.turns}
+                  startedAt={activeReport.startedAt}
+                  onBack={() => syncRoute("/simulations")}
+                  onOpenHistory={() => syncRoute("/history")}
+                />
+              ) : (
+                <Report
+                  report={activeReport.report}
+                  turns={activeReport.turns}
+                  startedAt={activeReport.startedAt}
+                  onBackToLobby={openHome}
+                  onOpenHistory={() => syncRoute("/history")}
+                />
+              )}
             </div>
           )}
 

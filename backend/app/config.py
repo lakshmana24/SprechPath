@@ -167,6 +167,10 @@ class Settings(BaseSettings):
     sprechen_score_formula: str = "default"
     fake_providers: bool = False
 
+    # Phase 3 — Simulations (M26)
+    sim_max_learner_turns: int = 14
+    sim_hints_enabled: bool = True
+
     @field_validator(
         "invite_codes",
         "llm_models",

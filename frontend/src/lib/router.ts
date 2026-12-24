@@ -4,6 +4,7 @@ export type AppRoute =
   | { name: "mocks" }
   | { name: "mock"; id: string }
   | { name: "simulations" }
+  | { name: "simulation"; id: string }
   | { name: "dashboard" }
   | { name: "history" }
   | { name: "community" }
@@ -67,6 +68,7 @@ export function parseRoute(pathname: string): AppRoute {
     if (prefix === "hoeren") return { name: "hoeren", id };
     if (prefix === "schreiben") return { name: "schreiben", id };
     if (prefix === "report") return { name: "report", id };
+    if (prefix === "simulations") return { name: "simulation", id };
   }
   return { name: "home" };
 }
@@ -83,6 +85,8 @@ export function routeToPath(route: AppRoute): string {
       return `/mock/${encodeURIComponent(route.id)}`;
     case "simulations":
       return "/simulations";
+    case "simulation":
+      return `/simulations/${encodeURIComponent(route.id)}`;
     case "dashboard":
       return "/dashboard";
     case "history":

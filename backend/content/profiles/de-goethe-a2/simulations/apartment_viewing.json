@@ -1,0 +1,33 @@
+{
+  "id": "apartment_viewing",
+  "title": "Viewing a Flat",
+  "category": "Housing",
+  "setting": "Du besichtigst eine kleine Zwei-Zimmer-Wohnung. Der Vermieter oder die Vermieterin zeigt dir die Räume.",
+  "persona": {
+    "role": "Vermieter / Vermieterin",
+    "register": "Sie",
+    "names_female": ["Frau Keller", "Frau Braun"],
+    "names_male": ["Herr Keller", "Herr Braun"],
+    "names_neutral": ["Keller"]
+  },
+  "learner_role": "Wohnungssuchende/r",
+  "goals": [
+    {"id": "rent", "label": "Ask about the monthly rent and extra costs", "hint_keywords": ["miete", "kostet", "nebenkosten", "kalt", "warm"]},
+    {"id": "date", "label": "Ask when you can move in", "hint_keywords": ["wann", "einziehen", "frei", "ab"]},
+    {"id": "details", "label": "Ask about heating, balcony, or public transport", "hint_keywords": ["balkon", "heizung", "bus", "bahn", "supermarkt", "küche"]},
+    {"id": "next", "label": "Say whether you are interested and ask about next steps", "hint_keywords": ["interesse", "gefällt", "unterlagen", "dokumente", "melden"]}
+  ],
+  "opening_line": "Guten Tag! Schön, dass Sie da sind. Hier ist das Wohnzimmer. Haben Sie Fragen zur Wohnung?",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Wie hoch ist die Miete mit Nebenkosten?",
+    "Ab wann ist die Wohnung frei?",
+    "Ist eine Küche schon in der Wohnung?",
+    "Gibt es einen Bus oder eine U-Bahn in der Nähe?",
+    "Die Wohnung gefällt mir sehr gut.",
+    "Welche Dokumente brauchen Sie von mir?"
+  ],
+  "estimated_minutes": 6,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}

@@ -203,7 +203,7 @@ export function Dashboard({ profileId, onBackToLobby, onOpenMock }: DashboardPro
       {data && (
         <>
           {/* Gentle streak strip */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
               <p className="text-xs font-semibold uppercase text-slate-500">
                 Gentle Practice Rhythm
@@ -228,6 +228,17 @@ export function Dashboard({ profileId, onBackToLobby, onOpenMock }: DashboardPro
                 {data.streak.last_practice_date
                   ? `Last practice: ${data.streak.last_practice_date}`
                   : "Start a skill set whenever you are ready."}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">
+                Simulations
+              </p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {data.simulations?.completed_count ?? 0}
+              </p>
+              <p className="mt-0.5 text-xs text-slate-600">
+                Ungraded real-life speaking conversations
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

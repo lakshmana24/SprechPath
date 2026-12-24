@@ -105,6 +105,13 @@ from app.providers.base import (
 )
 from app.providers.tts_piper import PiperTTSProvider
 from app.report import generate_report
+from app.simulations import (
+    SimulationSession,
+    assign_persona_voice,
+    generate_simulation_report,
+    load_simulation_scenario,
+    load_simulation_scenarios,
+)
 from app.voices import (
     SpeakingVoiceAssignment,
     assign_speaking_voices,
@@ -1265,6 +1272,457 @@ def create_app(
             json.loads(raw_report) if isinstance(raw_report, str) else None
         )
         return record
+
+    @application.get("/api/simulations")
+    async def list_simulations_route(
+        request: Request,
+        profile: str | None = None,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """List available real-life speaking simulation scenarios (prompt-free)."""
+        _ = user
+        current_cfg: Settings = request.app.state.settings
+        active_profile = _resolve_profile(profile)
+        scenarios = await asyncio.to_thread(
+            load_simulation_scenarios, active_profile, current_cfg
+        )
+        return {
+            "profile_id": active_profile.id,
+            "allow_unapproved": current_cfg.allow_unapproved_content,
+            "hints_enabled": current_cfg.sim_hints_enabled,
+            "scenarios": [
+                sc.to_public_dict(hints_enabled=current_cfg.sim_hints_enabled)
+                for sc in scenarios
+            ],
+        }
+
+    @application.get("/api/simulations/{scenario_id}")
+    async def get_simulation_route(
+        scenario_id: str,
+        request: Request,
+        profile: str | None = None,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return safe briefing metadata for one speaking simulation scenario."""
+        _ = user
+        current_cfg: Settings = request.app.state.settings
+        active_profile = _resolve_profile(profile)
+        try:
+            scenario = await asyncio.to_thread(
+                load_simulation_scenario, scenario_id, active_profile, current_cfg
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+            ) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+            ) from exc
+        except PermissionError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN, detail=str(exc)
+            ) from exc
+        return scenario.to_public_dict(hints_enabled=current_cfg.sim_hints_enabled)
+
+    @application.websocket("/ws/simulation/{scenario_id}")
+    async def simulation_websocket(websocket: WebSocket, scenario_id: str) -> None:
+        """Run an authenticated, seat-capped real-life speaking simulation over WS."""
+        await websocket.accept()
+        user = get_websocket_user(websocket)
+        if user is None:
+            await _send_ws_error(websocket, "unauthorized", "Authentication required.")
+            await websocket.close(code=1008)
+            return
+
+        current_cfg: Settings = websocket.app.state.settings
+        limiter: SessionLimiter = websocket.app.state.limiter
+        llm: LLMProvider = websocket.app.state.llm_provider
+        stt: STTProvider = websocket.app.state.stt_provider
+        tts: TTSProvider = websocket.app.state.tts_provider
+        safety: SafetyProvider = websocket.app.state.safety_provider
+        voice_pool = websocket.app.state.voice_pool
+        db_factory = websocket.app.state.db_session_factory
+        req_profile_id = (websocket.query_params.get("profile") or "").strip() or None
+        try:
+            active_profile = _resolve_profile(req_profile_id)
+        except HTTPException as exc:
+            await _send_ws_error(websocket, "invalid_profile", str(exc.detail))
+            await websocket.close(code=1008)
+            return
+
+        try:
+            scenario = await asyncio.to_thread(
+                load_simulation_scenario, scenario_id, active_profile, current_cfg
+            )
+        except ValueError as exc:
+            await _send_ws_error(websocket, "invalid_scenario", str(exc))
+            await websocket.close(code=1008)
+            return
+        except FileNotFoundError as exc:
+            await _send_ws_error(websocket, "not_found", str(exc))
+            await websocket.close(code=1008)
+            return
+        except PermissionError as exc:
+            await _send_ws_error(websocket, "forbidden", str(exc))
+            await websocket.close(code=1008)
+            return
+
+        db_session_id: str | None = None
+        transcript_turns: list[tuple[str, str, str]] = []
+        pending_interim = [""]
+        sim_session: SimulationSession | None = None
+        report_sent = False
+
+        async def _send_sim_state(step: Any, *, include_voice: bool = False) -> None:
+            payload_out: dict[str, Any] = {
+                "type": "state",
+                "phase": step.phase,
+                "learner_turns": step.learner_turns,
+                "max_turns": step.max_turns,
+                "goals": step.goals,
+                "talk_share": step.talk_share,
+            }
+            if include_voice and sim_session is not None:
+                payload_out["voice_info"] = _build_voice_info(
+                    sim_session.voice_assignment, tts
+                )
+            await websocket.send_json(payload_out)
+
+        async def _finish_and_send_report() -> None:
+            nonlocal report_sent
+            if report_sent or sim_session is None:
+                return
+            report_sent = True
+            report = await generate_simulation_report(
+                session=sim_session,
+                turns=transcript_turns,
+                llm=llm,
+                settings=current_cfg,
+            )
+            if db_session_id is not None:
+                await asyncio.to_thread(
+                    save_report_and_finish_session,
+                    db_factory,
+                    session_id=db_session_id,
+                    report_json=report.model_dump_json(),
+                    status="completed",
+                )
+            await websocket.send_json(
+                {
+                    "type": "sim_report",
+                    "session_id": db_session_id,
+                    "data": report.model_dump(),
+                }
+            )
+
+        async def _handle_sim_user_text(raw_user_text: str) -> None:
+            assert sim_session is not None
+            clean_text = raw_user_text.strip()
+            if not clean_text:
+                return
+            if len(clean_text) > current_cfg.ws_max_text_chars:
+                await _send_ws_error(
+                    websocket,
+                    "payload_too_large",
+                    f"Message exceeds {current_cfg.ws_max_text_chars} characters.",
+                )
+                return
+            if current_cfg.safety_check_enabled:
+                try:
+                    check = await safety.check(clean_text)
+                except ProviderError:
+                    check = None
+                if check is not None and not check.safe:
+                    await _send_ws_error(
+                        websocket,
+                        "unsafe_input",
+                        "Bitte bleiben Sie freundlich im Gespräch.",
+                    )
+                    return
+            if db_session_id is not None and pending_interim[0]:
+                await asyncio.to_thread(
+                    record_turn,
+                    db_factory,
+                    session_id=db_session_id,
+                    part="SIM",
+                    speaker="user",
+                    text=pending_interim[0],
+                    source="interim",
+                )
+                pending_interim[0] = ""
+            transcript_turns.append(("SIM", "user", clean_text))
+            if db_session_id is not None:
+                await asyncio.to_thread(
+                    record_turn,
+                    db_factory,
+                    session_id=db_session_id,
+                    part="SIM",
+                    speaker="user",
+                    text=clean_text,
+                    source="stt",
+                )
+            await websocket.send_json({"type": "user_final", "text": clean_text})
+            step = await sim_session.handle_user_turn(clean_text)
+            await _send_sim_state(step)
+            if step.bot_text:
+                speak_flag, audio_url = await _synthesize_bot_reply(
+                    tts,
+                    step.bot_text,
+                    "partner",
+                    True,
+                    sim_session.voice_assignment,
+                    logger,
+                )
+                transcript_turns.append(("SIM", "partner", step.bot_text))
+                if db_session_id is not None:
+                    await asyncio.to_thread(
+                        record_turn,
+                        db_factory,
+                        session_id=db_session_id,
+                        part="SIM",
+                        speaker="partner",
+                        text=step.bot_text,
+                        source="bot",
+                    )
+                await websocket.send_json(
+                    {
+                        "type": "bot",
+                        "role": "partner",
+                        "text": step.bot_text,
+                        "speak": speak_flag,
+                        "audio_url": audio_url,
+                    }
+                )
+            if step.phase == "FINISHED":
+                await _finish_and_send_report()
+
+        try:
+            async with limiter.hold():
+                if (
+                    isinstance(tts, PiperTTSProvider)
+                    and not tts.available
+                    and tts.unavailable_reason is None
+                ):
+                    await tts.start()
+                piper_active = isinstance(tts, PiperTTSProvider) and tts.available
+                active_pool = (
+                    tts.voice_pool if isinstance(tts, PiperTTSProvider) else voice_pool
+                )
+                voice_assignment = assign_persona_voice(
+                    scenario, active_pool, piper_available=piper_active
+                )
+                if (
+                    isinstance(tts, PiperTTSProvider)
+                    and tts.available
+                    and voice_assignment.partner.voice_id
+                ):
+                    await tts.preload_voices([voice_assignment.partner.voice_id])
+
+                sim_session = SimulationSession(
+                    display_name=user.display_name,
+                    scenario=scenario,
+                    settings=current_cfg,
+                    llm=llm,
+                    voice_assignment=voice_assignment,
+                    profile=active_profile,
+                )
+                await websocket.send_json(
+                    {
+                        "type": "state",
+                        "phase": "READY",
+                        "learner_turns": 0,
+                        "max_turns": sim_session.max_turns,
+                        "goals": sim_session._goals_snapshot(),
+                        "talk_share": sim_session._talk_summary(),
+                        "voice_info": _build_voice_info(voice_assignment, tts),
+                    }
+                )
+
+                while True:
+                    message = await websocket.receive()
+                    if message["type"] == "websocket.disconnect":
+                        break
+
+                    if message.get("bytes") is not None:
+                        raw_bytes = message["bytes"]
+                        if len(raw_bytes) > current_cfg.ws_max_audio_bytes:
+                            await _send_ws_error(
+                                websocket,
+                                "payload_too_large",
+                                "Audio utterance exceeds maximum allowed size.",
+                            )
+                            continue
+                        if len(raw_bytes) < current_cfg.ws_min_audio_bytes:
+                            await _send_ws_error(
+                                websocket,
+                                "audio_too_short",
+                                "Audio clip was too short; please speak a little longer.",
+                            )
+                            continue
+                        if not (
+                            len(raw_bytes) >= 12
+                            and raw_bytes[:4] == b"RIFF"
+                            and raw_bytes[8:12] == b"WAVE"
+                        ):
+                            await _send_ws_error(
+                                websocket,
+                                "invalid_audio",
+                                "Audio must be encoded as WAV.",
+                            )
+                            continue
+                        try:
+                            transcript = (
+                                await stt.transcribe(
+                                    raw_bytes,
+                                    language=active_profile.locale.stt_language,
+                                )
+                            ).strip()
+                        except (ProviderError, NotImplementedError):
+                            await _send_ws_error(
+                                websocket,
+                                "stt_error",
+                                "Could not transcribe your speech right now; please try again.",
+                            )
+                            continue
+                        if not transcript:
+                            await _send_ws_error(
+                                websocket,
+                                "empty_transcript",
+                                "No speech detected; please try speaking again.",
+                            )
+                            continue
+                        await _handle_sim_user_text(transcript)
+                        continue
+
+                    raw_text = message.get("text")
+                    if raw_text is None:
+                        continue
+                    try:
+                        payload = json.loads(raw_text)
+                    except json.JSONDecodeError:
+                        await _send_ws_error(
+                            websocket, "invalid_frame", "Malformed JSON message."
+                        )
+                        continue
+                    if not isinstance(payload, dict) or not isinstance(
+                        payload.get("type"), str
+                    ):
+                        await _send_ws_error(
+                            websocket,
+                            "invalid_frame",
+                            "WebSocket message must be a JSON object with string 'type'.",
+                        )
+                        continue
+
+                    msg_type = payload["type"]
+                    if msg_type == "start":
+                        if db_session_id is None:
+                            db_session_id = await asyncio.to_thread(
+                                create_exam_session,
+                                db_factory,
+                                display_name=user.display_name,
+                                profile_id=active_profile.id,
+                                kind="simulation",
+                                scenario_id=scenario.id,
+                                voice_seed=voice_assignment.seed,
+                                voice_assignment_json=voice_assignment.to_json(),
+                            )
+                        step = sim_session.start()
+                        await _send_sim_state(step, include_voice=True)
+                        if step.bot_text:
+                            speak_flag, audio_url = await _synthesize_bot_reply(
+                                tts,
+                                step.bot_text,
+                                "partner",
+                                True,
+                                sim_session.voice_assignment,
+                                logger,
+                            )
+                            transcript_turns.append(("SIM", "partner", step.bot_text))
+                            if db_session_id is not None:
+                                await asyncio.to_thread(
+                                    record_turn,
+                                    db_factory,
+                                    session_id=db_session_id,
+                                    part="SIM",
+                                    speaker="partner",
+                                    text=step.bot_text,
+                                    source="bot",
+                                )
+                            await websocket.send_json(
+                                {
+                                    "type": "bot",
+                                    "role": "partner",
+                                    "text": step.bot_text,
+                                    "speak": speak_flag,
+                                    "audio_url": audio_url,
+                                }
+                            )
+                    elif msg_type == "interim":
+                        interim_text = payload.get("text", "")
+                        if isinstance(interim_text, str) and interim_text.strip():
+                            pending_interim[0] = interim_text.strip()[
+                                : current_cfg.ws_max_text_chars
+                            ]
+                    elif msg_type == "user_text":
+                        text_val = payload.get("text", "")
+                        if not isinstance(text_val, str) or not text_val.strip():
+                            await _send_ws_error(
+                                websocket,
+                                "invalid_frame",
+                                "Message text cannot be empty.",
+                            )
+                            continue
+                        await _handle_sim_user_text(text_val)
+                    elif msg_type == "repeat":
+                        if not sim_session.last_bot_text:
+                            await _send_ws_error(
+                                websocket,
+                                "nothing_to_repeat",
+                                "There is no previous line to repeat yet.",
+                            )
+                        else:
+                            speak_flag, audio_url = await _synthesize_bot_reply(
+                                tts,
+                                sim_session.last_bot_text,
+                                "partner",
+                                True,
+                                sim_session.voice_assignment,
+                                logger,
+                            )
+                            await websocket.send_json(
+                                {
+                                    "type": "bot",
+                                    "role": "partner",
+                                    "text": sim_session.last_bot_text,
+                                    "speak": speak_flag,
+                                    "audio_url": audio_url,
+                                }
+                            )
+                    elif msg_type == "end":
+                        step = sim_session.end()
+                        await _send_sim_state(step)
+                        await _finish_and_send_report()
+                    else:
+                        await _send_ws_error(
+                            websocket,
+                            "unknown_type",
+                            f"Unsupported message type: {msg_type}",
+                        )
+        except SessionLimitError as exc:
+            await _send_ws_error(websocket, "session_cap_reached", str(exc))
+            await websocket.close(code=1013)
+        except WebSocketDisconnect:
+            pass
+        finally:
+            if db_session_id is not None and not report_sent:
+                await asyncio.to_thread(
+                    mark_session_ended,
+                    db_factory,
+                    session_id=db_session_id,
+                    status="abandoned",
+                )
 
     @application.websocket("/ws/exam")
     async def exam_websocket(websocket: WebSocket) -> None:

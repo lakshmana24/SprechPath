@@ -63,6 +63,41 @@ class FakeLLMProvider:
         _ = (max_tokens, temperature, raise_on_failure)
         combined = "\n".join(m.content for m in messages)
 
+        if json_mode and "useful_phrases" in combined:
+            payload = {
+                "goals": [
+                    {
+                        "id": "g1",
+                        "label": "Greet and state your request",
+                        "achieved": True,
+                        "evidence": "Guten Tag! Ich möchte gern...",
+                    }
+                ],
+                "mistakes": [
+                    {
+                        "mistake": "ich möchte ein Tisch",
+                        "correction": "ich möchte einen Tisch",
+                        "note": "Akkusativ maskulin: einen Tisch.",
+                    }
+                ],
+                "useful_phrases": [
+                    "Guten Tag, ich hätte gern ...",
+                    "Können Sie das bitte wiederholen?",
+                    "Was kostet das zusammen?",
+                    "Haben Sie noch einen Termin frei?",
+                    "Vielen Dank für Ihre Hilfe!",
+                ],
+                "summary": (
+                    "You kept the conversation clear and polite at A2 level. "
+                    "Practise the useful phrases below for even more confidence."
+                ),
+            }
+            return LLMResponse(
+                text=json.dumps(payload, ensure_ascii=False),
+                model="fake/a2-llm",
+                total_tokens=110,
+            )
+
         if json_mode and "phrases_to_practise" in combined:
             payload = {
                 "task_fulfilment": {
@@ -140,7 +175,9 @@ class FakeLLMProvider:
                 total_tokens=120,
             )
 
-        if "Examiner" in combined or "Prüfer" in combined:
+        if "Alltagssituation:" in combined:
+            reply = "Gern! Wie kann ich Ihnen heute genau helfen?"
+        elif "Examiner" in combined or "Prüfer" in combined:
             reply = "Danke schön. Bitte machen Sie jetzt weiter."
         else:
             reply = "Das klingt gut! Ich habe am Freitag Zeit."

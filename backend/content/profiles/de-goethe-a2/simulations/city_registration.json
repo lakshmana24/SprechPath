@@ -1,0 +1,32 @@
+{
+  "id": "city_registration",
+  "title": "Registering Your Address",
+  "category": "Daily life",
+  "setting": "Du bist im Bürgeramt, um deine neue Adresse in der Stadt anzumelden.",
+  "persona": {
+    "role": "Sachbearbeiter / Sachbearbeiterin",
+    "register": "Sie",
+    "names_female": ["Frau Richter", "Frau Krüger"],
+    "names_male": ["Herr Richter", "Herr Krüger"],
+    "names_neutral": ["Richter"]
+  },
+  "learner_role": "Bürger / Bürgerin",
+  "goals": [
+    {"id": "purpose", "label": "Say why you are at the office", "hint_keywords": ["anmelden", "adresse", "wohnung", "umgezogen", "termin"]},
+    {"id": "details", "label": "Give your new street, city, or move-in date", "hint_keywords": ["straße", "nummer", "eingezogen", "seit", "plz", "wohne"]},
+    {"id": "docs", "label": "Mention passport or landlord confirmation", "hint_keywords": ["pass", "ausweis", "formular", "vermieter", "bestätigung", "hier"]}
+  ],
+  "opening_line": "Guten Tag! Nehmen Sie bitte Platz. Sie haben einen Termin — was kann ich für Sie tun?",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Guten Tag, ich möchte meine Adresse anmelden.",
+    "Ich bin letzte Woche in die Stadt gezogen.",
+    "Hier ist mein Reisepass und das Formular vom Vermieter.",
+    "Meine neue Adresse ist Bahnhofstraße 12.",
+    "Muss ich hier unterschreiben?",
+    "Bekomme ich eine Bestätigung?"
+  ],
+  "estimated_minutes": 5,
+  "difficulty": "A2",
+  "status": "machine_checked"
+}
