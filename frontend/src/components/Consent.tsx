@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { Button } from "./ui";
 
 interface ConsentProps {
   displayName: string;
@@ -19,27 +20,37 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
   return (
     <section
       aria-labelledby="consent-heading"
-      className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-6"
+      className="space-y-4 rounded-xl border p-5 sm:p-6"
+      style={{
+        backgroundColor: "var(--rz-surface-subtle)",
+        borderColor: "var(--rz-border)",
+      }}
     >
-      <h2 id="consent-heading" className="text-lg font-semibold text-slate-900">
+      <h2
+        id="consent-heading"
+        className="text-lg font-bold"
+        style={{ color: "var(--rz-ink)" }}
+      >
         Privacy &amp; Exam Notice
       </h2>
-      <p className="mt-2 text-sm text-slate-700">
+      <p className="text-sm" style={{ color: "var(--rz-text-secondary)" }}>
         Welcome, <span className="font-semibold">{displayName}</span>. Before
-        starting a Full A2 Mock Exam or practising Lesen, Hören, Schreiben, or
-        Sprechen individually, please review how Rumzhi handles your data:
+        starting a mock exam or individual skill session, please review how
+        Rumzhi handles your data:
       </p>
 
-      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
+      <ul
+        className="list-disc space-y-2 pl-5 text-sm"
+        style={{ color: "var(--rz-text-secondary)" }}
+      >
         <li>
           <strong>Adults (18+) only:</strong> This practice suite is intended for
           adult learners.
         </li>
         <li>
-          <strong>No raw audio stored:</strong> Rumzhi never saves user
-          audio recordings; written answers, mistake-bank items, transcripts,
-          and practice reports are kept so you can track progress and learn from
-          mistakes.
+          <strong>No raw audio stored:</strong> Rumzhi never saves user audio
+          recordings; written answers, mistake-bank items, transcripts, and
+          practice reports are kept so you can track progress.
         </li>
         <li>
           <strong>Speech processing:</strong> In voice mode, the live on-screen
@@ -48,43 +59,53 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
           audio utterances are sent to Groq for transcription.
         </li>
         <li>
-          <strong>Practice estimate only:</strong> All feedback is a practice
-          estimate, not an official exam result, and Rumzhi is not
-          affiliated with the Goethe-Institut or telc.
+          <strong>Practice estimate only:</strong> Scores and feedback are
+          unofficial estimates. Pronunciation is not assessed in this version.
+          Rumzhi is not affiliated with the Goethe-Institut or telc.
         </li>
       </ul>
 
-      <form onSubmit={handleSubmit} className="mt-5 space-y-3">
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-slate-800">
+      <form onSubmit={handleSubmit} className="space-y-3 pt-2">
+        <label
+          className="flex cursor-pointer items-start gap-2.5 text-sm"
+          style={{ color: "var(--rz-ink)" }}
+        >
           <input
             type="checkbox"
             checked={confirmedAdult}
             onChange={(e) => setConfirmedAdult(e.target.checked)}
-            className="h-4 w-4 shrink-0 rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-500"
+            className="mt-0.5 h-4 w-4 rounded"
+            style={{ accentColor: "var(--rz-brand)" }}
           />
           <span>I confirm that I am 18 years of age or older.</span>
         </label>
 
-        <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 text-sm text-slate-800">
+        <label
+          className="flex cursor-pointer items-start gap-2.5 text-sm"
+          style={{ color: "var(--rz-ink)" }}
+        >
           <input
             type="checkbox"
             checked={confirmedNotice}
             onChange={(e) => setConfirmedNotice(e.target.checked)}
-            className="h-4 w-4 shrink-0 rounded border-slate-300 text-slate-900 focus:ring-2 focus:ring-slate-500"
+            className="mt-0.5 h-4 w-4 rounded"
+            style={{ accentColor: "var(--rz-brand)" }}
           />
           <span>
-            I understand the privacy notice for browser speech preview and Groq
-            transcription.
+            I understand the privacy notice and that this is a practice estimate,
+            not an official exam result.
           </span>
         </label>
 
-        <button
-          type="submit"
-          disabled={!confirmedAdult || !confirmedNotice}
-          className="mt-2 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          Continue to exam lobby
-        </button>
+        <div className="pt-2">
+          <Button
+            type="submit"
+            variant="primary"
+            disabled={!confirmedAdult || !confirmedNotice}
+          >
+            Continue to exam lobby
+          </Button>
+        </div>
       </form>
     </section>
   );

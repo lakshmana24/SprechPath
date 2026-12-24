@@ -216,6 +216,7 @@ export function MockExamRunner({
         <HoerenPlayer
           key={mockState.active_attempt.attempt_id}
           initialAttempt={mockState.active_attempt}
+          ttsVoiceLang={ttsVoiceLang}
           onExitLobby={onExitLobby}
           onMockSubmitted={() => void refreshMock()}
         />

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ModuleSetSummary, ModulesResponse } from "../lib/ws";
+import { Badge, Button, Card, ErrorState, Select, Skeleton, Tooltip, type BadgeTone } from "./ui";
 
 interface OverviewResponse {
   completed_counts: {
@@ -19,6 +20,7 @@ interface OverviewResponse {
 interface LobbyProps {
   displayName: string;
   profileId: string;
+  profileLabel?: string;
   onStartExam: () => void;
   onStartAttempt: (
     module: "lesen" | "hoeren" | "schreiben",
@@ -28,6 +30,7 @@ interface LobbyProps {
   onStartMock: () => Promise<void>;
   onOpenDashboard: () => void;
   onOpenHistory: () => void;
+  onOpenSimulations?: () => void;
 }
 
 interface WrittenModuleCardProps {
@@ -42,6 +45,12 @@ interface WrittenModuleCardProps {
   onStartAttempt: LobbyProps["onStartAttempt"];
 }
 
+const MODULE_ACCENT: Record<"lesen" | "hoeren" | "schreiben", BadgeTone> = {
+  lesen: "lesen",
+  hoeren: "hoeren",
+  schreiben: "schreiben",
+};
+
 function WrittenModuleCard({
   module,
   title,
@@ -53,7 +62,7 @@ function WrittenModuleCard({
   loadError,
   onStartAttempt,
 }: WrittenModuleCardProps) {
-  const [selectedSetId, setSelectedSetId] = useState("");
+  const [selectedSetId, setSelectedSetId] = useState("random");
   const [mode, setMode] = useState<"practice" | "exam">("practice");
   const [starting, setStarting] = useState(false);
   const [startError, setStartError] = useState<string | null>(null);
@@ -70,7 +79,11 @@ function WrittenModuleCard({
     setStarting(true);
     setStartError(null);
     try {
-      await onStartAttempt(module, selectedSetId || null, mode);
+      await onStartAttempt(
+        module,
+        selectedSetId === "random" ? null : selectedSetId,
+        mode,
+      );
     } catch (err) {
       setStartError(
         err instanceof Error
@@ -82,96 +95,75 @@ function WrittenModuleCard({
     }
   }
 
-  const accentMap: Record<
-    "lesen" | "hoeren" | "schreiben",
-    { card: string; badge: string }
-  > = {
-    lesen: {
-      card: "border-slate-200 border-t-4 border-t-sky-500",
-      badge: "border-sky-200 bg-sky-50 text-sky-900",
-    },
-    hoeren: {
-      card: "border-slate-200 border-t-4 border-t-teal-500",
-      badge: "border-teal-200 bg-teal-50 text-teal-900",
-    },
-    schreiben: {
-      card: "border-slate-200 border-t-4 border-t-amber-500",
-      badge: "border-amber-200 bg-amber-50 text-amber-900",
-    },
-  };
-  const accent = accentMap[module];
+  const tone = MODULE_ACCENT[module];
+  const selectOptions = [
+    { value: "random", label: "Random full set" },
+    ...sets.map((s) => {
+      const playable = allowUnapproved || s.approved_items > 0;
+      return {
+        value: s.set_id,
+        label: `${s.set_id} (${s.approved_items}/${s.expected_items}${
+          s.complete ? " ready" : " approved"
+        }${allowUnapproved ? ", dev" : ""})`,
+        disabled: !playable,
+      };
+    }),
+  ];
 
   return (
     <article
-      className={`rz-skill-card flex flex-col justify-between rounded-xl border bg-white p-5 shadow-sm ${accent.card}`}
+      className="rz-card rz-skill-card flex flex-col justify-between p-5"
+      style={{
+        borderTopWidth: 4,
+        borderTopColor: `var(--rz-${tone})`,
+      }}
     >
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-semibold text-slate-900">{title}</h3>
-          <span
-            className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${accent.badge}`}
-          >
-            {badge}
-          </span>
+          <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+            {title}
+          </h3>
+          <Badge tone={tone}>{badge}</Badge>
         </div>
-        <p className="mt-1.5 text-sm text-slate-600">{description}</p>
+        <p className="mt-1.5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
+          {description}
+        </p>
       </div>
 
       {loading && (
-        <p className="mt-4 text-xs text-slate-500">
-          Loading {labelCap} sets...
-        </p>
+        <div className="mt-4 space-y-2">
+          <Skeleton height={16} width="50%" />
+          <Skeleton height={44} />
+        </div>
       )}
 
       {loadError && (
-        <p
-          role="alert"
-          className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
-        >
-          {loadError}
-        </p>
+        <div className="mt-4">
+          <ErrorState message={loadError} />
+        </div>
       )}
 
       {!loading && !loadError && (
         <div className="mt-4 space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
-            <label className="block text-xs font-medium text-slate-700">
-              Set
-              <select
-                value={selectedSetId}
-                onChange={(e) => setSelectedSetId(e.target.value)}
-                disabled={!hasPlayable || starting}
-                className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
-              >
-                <option value="">Random full set</option>
-                {sets.map((s) => {
-                  const playable = allowUnapproved || s.approved_items > 0;
-                  return (
-                    <option
-                      key={s.set_id}
-                      value={s.set_id}
-                      disabled={!playable}
-                    >
-                      {s.set_id} ({s.approved_items}/{s.expected_items}{" "}
-                      {s.complete ? "ready" : "approved"}
-                      {allowUnapproved ? ", dev" : ""})
-                    </option>
-                  );
-                })}
-              </select>
-            </label>
+            <Select
+              label="Set"
+              value={selectedSetId}
+              onValueChange={setSelectedSetId}
+              disabled={!hasPlayable || starting}
+              options={selectOptions}
+            />
 
-            <fieldset className="text-xs font-medium text-slate-700">
+            <fieldset className="text-xs font-semibold" style={{ color: "var(--rz-text-secondary)" }}>
               <legend>Mode</legend>
-              <div className="mt-1 grid grid-cols-2 gap-2">
+              <div className="mt-1.5 grid grid-cols-2 gap-2">
                 <button
                   type="button"
                   aria-pressed={mode === "practice"}
                   onClick={() => setMode("practice")}
-                  className={`rz-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "practice"
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
+                  className={`rz-btn rz-btn-sm ${
+                    mode === "practice" ? "rz-btn-primary" : "rz-btn-secondary"
+                  }`}
                 >
                   Practice
                 </button>
@@ -179,10 +171,9 @@ function WrittenModuleCard({
                   type="button"
                   aria-pressed={mode === "exam"}
                   onClick={() => setMode("exam")}
-                  className={`rz-choice-btn rounded-lg border px-3 py-2 text-xs font-semibold ${mode === "exam"
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
-                    }`}
+                  className={`rz-btn rz-btn-sm ${
+                    mode === "exam" ? "rz-btn-primary" : "rz-btn-secondary"
+                  }`}
                 >
                   Exam (30m)
                 </button>
@@ -191,32 +182,31 @@ function WrittenModuleCard({
           </div>
 
           {!hasPlayable && (
-            <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              No approved {labelCap} items yet. Approve items in{" "}
-              <code>exports/</code> or set{" "}
+            <p
+              className="rounded-xl border px-3 py-2 text-xs"
+              style={{
+                backgroundColor: "var(--rz-warning-bg)",
+                borderColor: "var(--rz-warning-border)",
+                color: "var(--rz-warning)",
+              }}
+            >
+              No approved {labelCap} items yet. Approve items or set{" "}
               <code>ALLOW_UNAPPROVED_CONTENT=true</code> in dev.
             </p>
           )}
 
-          {startError && (
-            <p
-              role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800"
-            >
-              {startError}
-            </p>
-          )}
+          {startError && <ErrorState message={startError} />}
 
-          <button
-            type="button"
+          <Button
+            variant="secondary"
             disabled={!hasPlayable || starting}
-            onClick={handleStartClick}
-            className="rz-choice-btn w-full rounded-lg border border-slate-900 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => void handleStartClick()}
+            className="w-full"
           >
             {starting
               ? `Starting ${labelCap}...`
               : `Start ${labelCap} (${mode === "exam" ? "Exam Mode" : "Practice Mode"})`}
-          </button>
+          </Button>
         </div>
       )}
     </article>
@@ -226,11 +216,13 @@ function WrittenModuleCard({
 export function Lobby({
   displayName,
   profileId,
+  profileLabel = "Goethe-Zertifikat A2",
   onStartExam,
   onStartAttempt,
   onStartMock,
   onOpenDashboard,
   onOpenHistory,
+  onOpenSimulations,
 }: LobbyProps) {
   const [lesenSets, setLesenSets] = useState<ModuleSetSummary[]>([]);
   const [hoerenSets, setHoerenSets] = useState<ModuleSetSummary[]>([]);
@@ -293,167 +285,148 @@ export function Lobby({
 
   const totalCompleted = overview
     ? overview.completed_counts.lesen +
-    overview.completed_counts.hoeren +
-    overview.completed_counts.schreiben +
-    overview.completed_counts.sprechen
+      overview.completed_counts.hoeren +
+      overview.completed_counts.schreiben +
+      overview.completed_counts.sprechen
     : 0;
+  const unreviewedMistakes = overview?.unreviewed_mistakes ?? 0;
 
   return (
-    <section
-      aria-labelledby="lobby-heading"
-      className="rz-enter mt-6 space-y-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6"
-    >
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 id="lobby-heading" className="text-lg font-semibold text-slate-900">
-            Welcome back, {displayName}
-          </h2>
-          <p className="mt-1 text-sm text-slate-700">
-            Take the <strong>Full A2 Mock Exam</strong> (all 4 skills, 100
-            points) or practise individual modules, review reports, and study
-            your Mistake Bank. Practice estimates only.
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={onOpenHistory}
-          className="rz-choice-btn rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-        >
-          Past speaking reports
-        </button>
-      </div>
-
-      {/* Full Mock + Progress + Mistake Bank Strip */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-        <div className="rz-skill-card flex flex-col justify-between rounded-xl border border-indigo-200 border-t-4 border-t-indigo-600 bg-white p-4 shadow-sm">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Full A2 Mock Exam
-              </h3>
-              <span className="rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-900">
-                100 pts · Animated Stage
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Complete Lesen + Hören + Schreiben + Sprechen (with animated
-              voice-matched Examiner &amp; Partner), breaks, timers, and final
-              pass check (60/100).
+    <section aria-labelledby="lobby-heading" className="rz-enter space-y-6">
+      {/* Warm Studio Hero */}
+      <Card className="p-6 sm:p-7">
+        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.5fr_1fr]">
+          <div className="space-y-3">
+            <Badge tone="brand">{profileLabel}</Badge>
+            <h2
+              id="lobby-heading"
+              className="text-2xl font-bold tracking-tight sm:text-3xl"
+              style={{ color: "var(--rz-ink)" }}
+            >
+              Welcome back, {displayName}
+            </h2>
+            <p className="max-w-xl text-sm" style={{ color: "var(--rz-text-muted)" }}>
+              For exams and everyday. Sit a full 4-module mock exam or practise
+              individual skills at your own pace.
             </p>
-            {mockError && (
-              <p className="mt-2 rounded bg-rose-50 px-2 py-1 text-xs text-rose-800">
-                {mockError}
-              </p>
-            )}
-          </div>
-          <button
-            type="button"
-            disabled={startingMock || modulesLoading}
-            onClick={() => {
-              setMockError(null);
-              setStartingMock(true);
-              void onStartMock()
-                .catch((err: unknown) => {
-                  setMockError(
-                    err instanceof Error
-                      ? err.message
-                      : "Could not start full mock exam.",
-                  );
-                })
-                .finally(() => {
-                  setStartingMock(false);
-                });
-            }}
-            className="rz-choice-btn mt-3 min-h-[44px] w-full rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-          >
-            {startingMock ? "Starting mock..." : "Start Full Mock Exam"}
-          </button>
-        </div>
-
-        <div className="rz-skill-card flex flex-col justify-between rounded-xl border border-emerald-200 border-t-4 border-t-emerald-600 bg-white p-4 shadow-sm">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Reports &amp; Progress
-              </h3>
-              <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-900">
-                {totalCompleted} completed
-              </span>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <Button
+                variant="primary"
+                disabled={startingMock || modulesLoading}
+                onClick={() => {
+                  setMockError(null);
+                  setStartingMock(true);
+                  void onStartMock()
+                    .catch((err: unknown) => {
+                      setMockError(
+                        err instanceof Error
+                          ? err.message
+                          : "Could not start full mock exam.",
+                      );
+                    })
+                    .finally(() => {
+                      setStartingMock(false);
+                    });
+                }}
+              >
+                {startingMock ? "Starting mock..." : "Start Full Mock Exam"}
+              </Button>
+              <Button variant="secondary" onClick={onOpenHistory}>
+                Past speaking reports
+              </Button>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-1.5 text-xs text-slate-700">
-              <span>
-                Lesen:{" "}
-                <strong>
+            {mockError && <ErrorState message={mockError} />}
+          </div>
+
+          {/* Live progress summary (no fake data) */}
+          <div
+            className="space-y-3 rounded-2xl border p-4"
+            style={{
+              backgroundColor: "var(--rz-surface-subtle)",
+              borderColor: "var(--rz-border)",
+            }}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span
+                className="text-xs font-semibold uppercase tracking-wide"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
+                Your snapshot
+              </span>
+              <Tooltip content="Practice estimate, not an official score">
+                <button
+                  type="button"
+                  className="rounded-full border px-2 py-0.5 text-[11px] font-semibold"
+                  style={{
+                    minHeight: 28,
+                    backgroundColor: "var(--rz-surface)",
+                    borderColor: "var(--rz-border)",
+                    color: "var(--rz-text-muted)",
+                  }}
+                >
+                  Estimate info
+                </button>
+              </Tooltip>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <span style={{ color: "var(--rz-text-muted)" }}>Completed</span>
+                <p
+                  className="mt-0.5 text-lg font-bold"
+                  style={{
+                    color: "var(--rz-ink)",
+                    fontFamily: "var(--rz-font-mono)",
+                  }}
+                >
+                  {overview ? totalCompleted : "—"}
+                </p>
+              </div>
+              <div>
+                <span style={{ color: "var(--rz-text-muted)" }}>Mistake bank</span>
+                <p
+                  className="mt-0.5 text-lg font-bold"
+                  style={{
+                    color: "var(--rz-ink)",
+                    fontFamily: "var(--rz-font-mono)",
+                  }}
+                >
+                  {overview ? unreviewedMistakes : "—"}
+                </p>
+              </div>
+              <div>
+                <span style={{ color: "var(--rz-text-muted)" }}>Lesen</span>
+                <p className="font-semibold" style={{ fontFamily: "var(--rz-font-mono)" }}>
                   {overview?.latest_scaled_scores.lesen !== null &&
-                    overview?.latest_scaled_scores.lesen !== undefined
+                  overview?.latest_scaled_scores.lesen !== undefined
                     ? `${overview.latest_scaled_scores.lesen}/25`
                     : "—"}
-                </strong>
-              </span>
-              <span>
-                Hören:{" "}
-                <strong>
+                </p>
+              </div>
+              <div>
+                <span style={{ color: "var(--rz-text-muted)" }}>Hören</span>
+                <p className="font-semibold" style={{ fontFamily: "var(--rz-font-mono)" }}>
                   {overview?.latest_scaled_scores.hoeren !== null &&
-                    overview?.latest_scaled_scores.hoeren !== undefined
+                  overview?.latest_scaled_scores.hoeren !== undefined
                     ? `${overview.latest_scaled_scores.hoeren}/25`
                     : "—"}
-                </strong>
-              </span>
-              <span>
-                Schreiben:{" "}
-                <strong>
-                  {overview?.latest_scaled_scores.schreiben !== null &&
-                    overview?.latest_scaled_scores.schreiben !== undefined
-                    ? `${overview.latest_scaled_scores.schreiben}/25`
-                    : "—"}
-                </strong>
-              </span>
-              <span>
-                Sprechen:{" "}
-                <strong>{overview?.completed_counts.sprechen ?? 0} runs</strong>
-              </span>
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" size="sm" onClick={onOpenDashboard}>
+                Open Progress Dashboard
+              </Button>
+              {unreviewedMistakes > 0 && (
+                <Button variant="ghost" size="sm" onClick={onOpenDashboard}>
+                  Review mistakes ({unreviewedMistakes})
+                </Button>
+              )}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            className="mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-          >
-            Open Progress Dashboard
-          </button>
         </div>
+      </Card>
 
-        <div className="rz-skill-card flex flex-col justify-between rounded-xl border border-amber-200 border-t-4 border-t-amber-500 bg-white p-4 shadow-sm">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-sm font-semibold text-slate-900">
-                Mistake Bank &amp; Learn
-              </h3>
-              <span
-                className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${(overview?.unreviewed_mistakes ?? 0) > 0
-                    ? "border-amber-200 bg-amber-50 text-amber-900"
-                    : "border-emerald-200 bg-emerald-50 text-emerald-900"
-                  }`}
-              >
-                {overview?.unreviewed_mistakes ?? 0} saved
-              </span>
-            </div>
-            <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
-              Incorrect items and missed writing points are logged automatically
-              as flip flashcards and retry drills.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onOpenDashboard}
-            className="rz-choice-btn mt-3 min-h-[44px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-100"
-          >
-            Review &amp; Retry Mistakes
-          </button>
-        </div>
-      </div>
-
-      {/* Four Skills Cards Grid */}
+      {/* Four Skills Grid */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <WrittenModuleCard
           module="lesen"
@@ -491,34 +464,88 @@ export function Lobby({
           onStartAttempt={onStartAttempt}
         />
 
-        <article className="rz-skill-card flex flex-col justify-between rounded-xl border border-slate-200 border-t-4 border-t-violet-500 bg-white p-5 shadow-sm">
+        <article
+          className="rz-card rz-skill-card flex flex-col justify-between p-5"
+          style={{
+            borderTopWidth: 4,
+            borderTopColor: "var(--rz-sprechen)",
+          }}
+        >
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-semibold text-slate-900">
+              <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
                 Sprechen (Speaking · Partner + Examiner)
               </h3>
-              <span className="rounded-full border border-violet-200 bg-violet-50 px-2.5 py-0.5 text-xs font-semibold text-violet-900">
-                ~15m · Voice + Transcript
-              </span>
+              <Badge tone="sprechen">~15m · Voice + Transcript</Badge>
             </div>
-            <p className="mt-1.5 text-sm text-slate-600">
+            <p className="mt-1.5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
               Paired speaking across Intro, Teil 1 (flip cards), Teil 2 (solo
               topic), and Teil 3 (shared planning).
             </p>
-            <div className="mt-3 rounded-lg border border-violet-200 bg-violet-50 px-3 py-2 text-xs text-violet-900">
-              Chrome or Edge gives live grey speech preview; typed text fallback
-              is always ready inside the room.
+            <div
+              className="mt-3 rounded-xl border px-3 py-2 text-xs"
+              style={{
+                backgroundColor: "var(--rz-sprechen-bg)",
+                borderColor: "var(--rz-sprechen-border)",
+                color: "var(--rz-sprechen)",
+              }}
+            >
+              Chrome or Edge gives live speech preview; typed text fallback is
+              always ready inside the room.
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onStartExam}
-            className="rz-choice-btn mt-4 w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-slate-800"
-          >
+          <Button variant="primary" onClick={onStartExam} className="mt-4 w-full">
             Start Sprechen Exam
-          </button>
+          </Button>
         </article>
+      </div>
+
+      {/* Bottom Pair: Mock Exams & Simulations */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div
+          className="rz-card flex flex-wrap items-center justify-between gap-4 p-5"
+          style={{
+            backgroundColor: "var(--rz-sim-bg)",
+            borderColor: "var(--rz-sim-border)",
+          }}
+        >
+          <div className="space-y-1">
+            <Badge tone="sim">Simulations · Ungraded</Badge>
+            <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+              Everyday Situations
+            </h3>
+            <p className="text-xs" style={{ color: "var(--rz-text-secondary)" }}>
+              Real-life speaking practice with goals and optional hint phrases.
+            </p>
+          </div>
+          {onOpenSimulations && (
+            <Button variant="secondary" size="sm" onClick={onOpenSimulations}>
+              Explore
+            </Button>
+          )}
+        </div>
+
+        <div
+          className="rz-card flex flex-wrap items-center justify-between gap-4 p-5"
+          style={{
+            backgroundColor: "var(--rz-mock-bg)",
+            borderColor: "var(--rz-mock-border)",
+          }}
+        >
+          <div className="space-y-1">
+            <Badge tone="mock">Mock Exams · 100 pts</Badge>
+            <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+              Full Exam Rehearsal
+            </h3>
+            <p className="text-xs" style={{ color: "var(--rz-text-secondary)" }}>
+              Lesen, Hören, Schreiben, and Sprechen in sequence with breaks.
+            </p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={onOpenDashboard}>
+            View progress
+          </Button>
+        </div>
       </div>
     </section>
   );

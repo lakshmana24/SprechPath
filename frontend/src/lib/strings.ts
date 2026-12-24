@@ -1,0 +1,13 @@
+/**
+ * Centralized UI copy strings for consistent wording and future localization.
+ * Keep product disclaimers neutral and avoid explaining the product name.
+ */
+export const UI_STRINGS = {
+  brandName: "Rumzhi",
+  tagline: "For exams and everyday",
+  disclaimerShort:
+    "Practice estimate only, not an official result. Not affiliated with Goethe-Institut or telc.",
+  pronunciationNote: "Pronunciation is not assessed in this version.",
+  loadingSession: "Loading...",
+  genericBackHome: "Back to home",
+} as const;

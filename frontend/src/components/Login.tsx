@@ -1,4 +1,5 @@
 import { FormEvent, useState } from "react";
+import { Button, ErrorState, Input } from "./ui";
 
 interface LoginProps {
   onSuccess: (displayName: string) => void;
@@ -33,85 +34,83 @@ export function Login({ onSuccess }: LoginProps) {
         }),
       });
 
-      const body = (await res.json().catch(() => ({}))) as {
-        display_name?: string;
-        detail?: string;
-      };
-
       if (!res.ok) {
-        setError(body.detail || `Login failed (HTTP ${res.status}).`);
+        let message = `Sign-in failed (HTTP ${res.status}).`;
+        try {
+          const data = (await res.json()) as { detail?: string };
+          if (data.detail) {
+            message = data.detail;
+          }
+        } catch {
+          // Keep fallback error text.
+        }
+        setError(message);
         return;
       }
 
-      if (body.display_name) {
-        onSuccess(body.display_name);
-      }
+      const data = (await res.json()) as { display_name: string };
+      onSuccess(data.display_name);
     } catch {
-      setError("Network error while signing in. Is the backend running?");
+      setError("Could not reach the server. Please try again.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+    <form
+      onSubmit={(e) => void handleSubmit(e)}
+      className="mt-6 space-y-4 rounded-xl border p-5 sm:p-6"
+      style={{
+        backgroundColor: "var(--rz-surface-subtle)",
+        borderColor: "var(--rz-border)",
+      }}
+    >
       <div>
-        <label
-          htmlFor="invite-code"
-          className="block text-sm font-medium text-slate-800"
+        <h2
+          className="text-lg font-bold"
+          style={{ color: "var(--rz-ink)" }}
         >
-          Invite code
-        </label>
-        <input
-          id="invite-code"
-          name="inviteCode"
-          type="password"
-          autoComplete="one-time-code"
-          required
-          value={inviteCode}
-          onChange={(e) => setInviteCode(e.target.value)}
-          placeholder="Enter invite code"
-          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400"
-        />
+          Sign in with invite code
+        </h2>
+        <p
+          className="mt-1 text-sm"
+          style={{ color: "var(--rz-text-muted)" }}
+        >
+          Enter your invite code and a display name to begin practising.
+        </p>
       </div>
 
-      <div>
-        <label
-          htmlFor="display-name"
-          className="block text-sm font-medium text-slate-800"
-        >
-          Display name
-        </label>
-        <input
-          id="display-name"
-          name="displayName"
-          type="text"
-          maxLength={40}
-          autoComplete="name"
-          required
-          value={displayName}
-          onChange={(e) => setDisplayName(e.target.value)}
-          placeholder="e.g. Anna"
-          className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-900 shadow-sm focus:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400"
-        />
-      </div>
+      <Input
+        label="Invite code"
+        type="password"
+        autoComplete="off"
+        value={inviteCode}
+        onChange={(e) => setInviteCode(e.target.value)}
+        placeholder="Enter invite code"
+        required
+      />
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm text-rose-800"
-        >
-          {error}
-        </div>
-      )}
+      <Input
+        label="Display name"
+        type="text"
+        maxLength={40}
+        value={displayName}
+        onChange={(e) => setDisplayName(e.target.value)}
+        placeholder="e.g. Anna"
+        required
+      />
 
-      <button
+      {error && <ErrorState title="Sign-in failed" message={error} />}
+
+      <Button
         type="submit"
+        variant="primary"
         disabled={submitting}
-        className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full"
       >
         {submitting ? "Signing in..." : "Continue"}
-      </button>
+      </Button>
     </form>
   );
 }

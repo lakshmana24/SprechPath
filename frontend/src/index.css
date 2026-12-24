@@ -1,7 +1,70 @@
 @import "tailwindcss";
 @import "./styles/tokens.css";
 
-/* Dark-mode compatibility mappings for existing utility-styled players (replaced in M25). */
+/* Warm Studio semantic token mappings for exam players (both light & dark). */
+.bg-violet-50,
+.bg-violet-50\/70 {
+  background-color: var(--rz-sprechen-bg);
+}
+.border-violet-200,
+.border-violet-300 {
+  border-color: var(--rz-sprechen-border);
+}
+.border-t-violet-500 {
+  border-top-color: var(--rz-sprechen);
+}
+.text-violet-900,
+.text-violet-800 {
+  color: var(--rz-sprechen);
+}
+.bg-violet-600 {
+  background-color: var(--rz-sprechen);
+}
+
+.bg-indigo-50,
+.bg-indigo-50\/70 {
+  background-color: var(--rz-mock-bg);
+}
+.border-indigo-200,
+.border-indigo-300 {
+  border-color: var(--rz-mock-border);
+}
+.border-t-indigo-600 {
+  border-top-color: var(--rz-mock);
+}
+.text-indigo-900 {
+  color: var(--rz-mock);
+}
+
+.text-slate-900,
+.text-slate-800 {
+  color: var(--rz-ink);
+}
+.text-slate-700 {
+  color: var(--rz-text-secondary);
+}
+.text-slate-600,
+.text-slate-500 {
+  color: var(--rz-text-muted);
+}
+
+button.bg-slate-900,
+button[aria-pressed="true"].bg-slate-900,
+[role="radio"][aria-checked="true"].bg-slate-900,
+[role="tab"][aria-selected="true"].bg-slate-900 {
+  background-color: var(--rz-brand);
+  border-color: var(--rz-brand);
+  color: var(--rz-brand-fg);
+}
+button.bg-slate-900:hover,
+button[aria-pressed="true"].bg-slate-900:hover {
+  background-color: var(--rz-brand-hover);
+}
+.rz-progress-fill {
+  background-color: var(--rz-brand);
+}
+
+/* Dark-mode compatibility mappings for existing utility-styled players. */
 [data-theme="dark"] .bg-white {
   background-color: var(--rz-surface);
 }
@@ -19,7 +82,19 @@
   background-color: var(--rz-surface-muted);
   color: var(--rz-ink);
 }
-[data-theme="dark"] button.bg-slate-900,
+[data-theme="dark"] .text-slate-900,
+.text-slate-800 {
+  color: var(--rz-ink);
+}
+.text-slate-700 {
+  color: var(--rz-text-secondary);
+}
+.text-slate-600,
+.text-slate-500 {
+  color: var(--rz-text-muted);
+}
+
+button.bg-slate-900,
 [data-theme="dark"] button[aria-pressed="true"].bg-slate-900,
 [data-theme="dark"] [role="radio"][aria-checked="true"].bg-slate-900,
 [data-theme="dark"] [role="tab"][aria-selected="true"].bg-slate-900 {

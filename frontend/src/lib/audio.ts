@@ -1,4 +1,4 @@
-import { MicVAD } from "@ricky0123/vad-web";
+import type { MicVAD } from "@ricky0123/vad-web";
 
 const DEFAULT_SAMPLE_RATE = 16000;
 const DEFAULT_REDEMPTION_MS = Number(
@@ -128,7 +128,8 @@ export class VoiceCapture {
       // Non-fatal: VAD still captures utterances without waveform bars.
     }
 
-    const vad = await MicVAD.new({
+    const { MicVAD: LazyMicVAD } = await import("@ricky0123/vad-web");
+    const vad = await LazyMicVAD.new({
       baseAssetPath: "/vad/",
       onnxWASMBasePath: "/vad/",
       model: "v5",

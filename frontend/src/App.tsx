@@ -1,22 +1,49 @@
-import { useCallback, useEffect, useState } from "react";
-import { AboutPage } from "./components/AboutPage";
+import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { AppShell } from "./components/AppShell";
-import { CommunityPage } from "./components/CommunityPage";
 import { Consent } from "./components/Consent";
-import { Dashboard } from "./components/Dashboard";
-import { ExamRoom } from "./components/ExamRoom";
-import { History } from "./components/History";
-import { HoerenPlayer } from "./components/HoerenPlayer";
-import { LesenPlayer } from "./components/LesenPlayer";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
-import { MockExamRunner } from "./components/MockExamRunner";
-import { MockExamsPage } from "./components/MockExamsPage";
-import { ProfileSelector } from "./components/ProfileSelector";
-import { Report } from "./components/Report";
-import { SchreibenPlayer } from "./components/SchreibenPlayer";
-import { SimulationsPage } from "./components/SimulationsPage";
-import { TooltipProvider } from "./components/ui";
+import { Skeleton, TooltipProvider } from "./components/ui";
+
+const AboutPage = lazy(() =>
+  import("./components/AboutPage").then((m) => ({ default: m.AboutPage })),
+);
+const CommunityPage = lazy(() =>
+  import("./components/CommunityPage").then((m) => ({ default: m.CommunityPage })),
+);
+const Dashboard = lazy(() =>
+  import("./components/Dashboard").then((m) => ({ default: m.Dashboard })),
+);
+const ExamRoom = lazy(() =>
+  import("./components/ExamRoom").then((m) => ({ default: m.ExamRoom })),
+);
+const History = lazy(() =>
+  import("./components/History").then((m) => ({ default: m.History })),
+);
+const HoerenPlayer = lazy(() =>
+  import("./components/HoerenPlayer").then((m) => ({ default: m.HoerenPlayer })),
+);
+const LesenPlayer = lazy(() =>
+  import("./components/LesenPlayer").then((m) => ({ default: m.LesenPlayer })),
+);
+const MockExamRunner = lazy(() =>
+  import("./components/MockExamRunner").then((m) => ({ default: m.MockExamRunner })),
+);
+const MockExamsPage = lazy(() =>
+  import("./components/MockExamsPage").then((m) => ({ default: m.MockExamsPage })),
+);
+const ProfileSelector = lazy(() =>
+  import("./components/ProfileSelector").then((m) => ({ default: m.ProfileSelector })),
+);
+const Report = lazy(() =>
+  import("./components/Report").then((m) => ({ default: m.Report })),
+);
+const SchreibenPlayer = lazy(() =>
+  import("./components/SchreibenPlayer").then((m) => ({ default: m.SchreibenPlayer })),
+);
+const SimulationsPage = lazy(() =>
+  import("./components/SimulationsPage").then((m) => ({ default: m.SimulationsPage })),
+);
 import {
   hashToPath,
   navigateTo,
@@ -438,6 +465,15 @@ export function App() {
         onSwitchProfile={() => syncRoute("/select-exam")}
         onLogout={() => void handleLogout()}
       >
+        <Suspense
+          fallback={
+            <div className="rz-card space-y-3 p-6">
+              <Skeleton height={22} width="35%" />
+              <Skeleton height={16} width="70%" />
+              <Skeleton height={120} />
+            </div>
+          }
+        >
         <div
           key={!authChecked ? "loading" : !user ? "login" : showConsentGate ? "consent" : route.name}
           className="rz-enter"
@@ -491,11 +527,13 @@ export function App() {
             <Lobby
               displayName={user}
               profileId={activeProfileId}
+              profileLabel={activeProfile?.display_name ?? "Goethe-Zertifikat A2"}
               onStartExam={() => syncRoute("/sprechen")}
               onStartAttempt={handleStartAttempt}
               onStartMock={handleStartMock}
               onOpenDashboard={() => syncRoute("/dashboard")}
               onOpenHistory={() => syncRoute("/history")}
+              onOpenSimulations={() => syncRoute("/simulations")}
             />
           )}
 
@@ -568,6 +606,7 @@ export function App() {
               <HoerenPlayer
                 key={activeAttempt.attempt_id}
                 initialAttempt={activeAttempt}
+                ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
                 onExitLobby={openHome}
               />
             </div>
@@ -640,6 +679,7 @@ export function App() {
             </div>
           )}
         </div>
+        </Suspense>
       </AppShell>
     </TooltipProvider>
   );

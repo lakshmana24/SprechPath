@@ -11,6 +11,7 @@ interface HoerenPlayerProps {
   initialAttempt: AttemptStateResponse;
   onExitLobby: () => void;
   onMockSubmitted?: () => void;
+  ttsVoiceLang?: string;
 }
 
 interface BrowserTTSTurn {
@@ -40,6 +41,7 @@ export function HoerenPlayer({
   initialAttempt,
   onExitLobby,
   onMockSubmitted,
+  ttsVoiceLang = "de-DE",
 }: HoerenPlayerProps) {
   const payload = initialAttempt.payload as HoerenPublicPayload;
   const teile = payload.teile;
@@ -306,7 +308,7 @@ export function HoerenPlayer({
       const turn = turns[idx];
       await new Promise<void>((resolve) => {
         const utt = new SpeechSynthesisUtterance(turn.text);
-        utt.lang = "de-DE";
+        utt.lang = ttsVoiceLang;
         utt.rate = 0.92;
         utt.pitch = idx % 2 === 0 ? 1.0 : 1.1;
         utt.onend = () => resolve();
