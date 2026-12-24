@@ -2,7 +2,7 @@
 
 from datetime import date, timedelta
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import desc, select
 from sqlalchemy.orm import Session, sessionmaker
@@ -24,6 +24,9 @@ from app.db import (
     utc_now,
 )
 from app.mock_exam import map_sprechen_report_to_25
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 
 def _compute_gentle_streak(dates: list[date]) -> dict[str, Any]:
@@ -59,40 +62,39 @@ def get_progress_dashboard(
     settings: Settings,
     *,
     display_name: str,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
     """Aggregate per-skill timelines, recent mock exams, gentle streak, and mistake bank."""
+    profile_id = profile.id if profile is not None else None
     with db_factory() as db:
-        attempts = (
-            db.execute(
-                select(AttemptRow)
-                .where(
-                    AttemptRow.user_display_name == display_name,
-                    AttemptRow.status == "submitted",
-                )
-                .order_by(AttemptRow.started_at)
-            )
-            .scalars()
-            .all()
+        attempt_stmt = select(AttemptRow).where(
+            AttemptRow.user_display_name == display_name,
+            AttemptRow.status == "submitted",
         )
-        speaking_rows = db.execute(
+        if profile_id is not None:
+            attempt_stmt = attempt_stmt.where(AttemptRow.profile_id == profile_id)
+        attempts = db.execute(attempt_stmt.order_by(AttemptRow.started_at)).scalars().all()
+
+        speaking_stmt = (
             select(ExamSessionRow, ReportRow)
             .join(ReportRow, ReportRow.session_id == ExamSessionRow.id)
             .where(
                 ExamSessionRow.display_name == display_name,
                 ExamSessionRow.status == "completed",
             )
-            .order_by(ExamSessionRow.started_at)
-        ).all()
+        )
+        if profile_id is not None:
+            speaking_stmt = speaking_stmt.where(ExamSessionRow.profile_id == profile_id)
+        speaking_rows = db.execute(speaking_stmt.order_by(ExamSessionRow.started_at)).all()
+
+        mocks_stmt = select(MockExamRow).where(
+            MockExamRow.user_display_name == display_name,
+            MockExamRow.finished_at.is_not(None),
+        )
+        if profile_id is not None:
+            mocks_stmt = mocks_stmt.where(MockExamRow.profile_id == profile_id)
         mocks = (
-            db.execute(
-                select(MockExamRow)
-                .where(
-                    MockExamRow.user_display_name == display_name,
-                    MockExamRow.finished_at.is_not(None),
-                )
-                .order_by(desc(MockExamRow.finished_at))
-                .limit(10)
-            )
+            db.execute(mocks_stmt.order_by(desc(MockExamRow.finished_at)).limit(10))
             .scalars()
             .all()
         )
@@ -136,13 +138,13 @@ def get_progress_dashboard(
     for sess, rep in speaking_rows:
         active_dates.append(sess.started_at.date())
         rep_json = json.loads(rep.json)
-        mapped = map_sprechen_report_to_25(rep_json, settings)
+        mapped = map_sprechen_report_to_25(rep_json, settings, profile=profile)
         skills["sprechen"].append(
             {
                 "session_id": sess.id,
                 "date": (sess.ended_at or sess.started_at).isoformat(),
                 "scaled_score": mapped["scaled_score"],
-                "max_scaled": 25.0,
+                "max_scaled": mapped["max_scaled"],
                 "task_fulfilment": mapped["task_fulfilment_score"],
                 "language": mapped["language_score"],
                 "formula": mapped["formula"],
@@ -187,15 +189,28 @@ def get_progress_dashboard(
             "by_module": counts_by_module,
             "items": mistake_list,
         },
-        "sprechen_formula": settings.sprechen_score_formula,
+        "sprechen_formula": (
+            profile.scoring.sprechen_score_formula
+            if profile is not None
+            else settings.sprechen_score_formula
+        ),
     }
 
 
 def _lookup_content_item(
-    settings: Settings, module: str, item_id: str
+    settings: Settings,
+    module: str,
+    item_id: str,
+    *,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
     """Resolve prompt, context, options, and answer_key from local content JSON."""
-    mod_dir = resolve_repo_path(settings.content_dir) / module
+    base_root = (
+        profile.resolve_content_dir()
+        if profile is not None
+        else resolve_repo_path(settings.content_dir)
+    )
+    mod_dir = base_root / module
     if not mod_dir.is_dir():
         return None
     for path in sorted(mod_dir.glob("*.json")):
@@ -311,6 +326,7 @@ def get_mistake_retry_set(
     *,
     display_name: str,
     limit: int = 12,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
     """Return unreviewed mistake items formatted as a key-free retry practice set."""
     with db_factory() as db:
@@ -336,7 +352,9 @@ def get_mistake_retry_set(
             continue
         seen_keys.add(dedupe)
 
-        looked_up = _lookup_content_item(settings, row.module, row.item_id)
+        looked_up = _lookup_content_item(
+            settings, row.module, row.item_id, profile=profile
+        )
         if looked_up and looked_up["kind"] == "choice":
             items.append(
                 {

@@ -18,6 +18,7 @@ interface OverviewResponse {
 
 interface LobbyProps {
   displayName: string;
+  profileId: string;
   onStartExam: () => void;
   onStartAttempt: (
     module: "lesen" | "hoeren" | "schreiben",
@@ -224,6 +225,7 @@ function WrittenModuleCard({
 
 export function Lobby({
   displayName,
+  profileId,
   onStartExam,
   onStartAttempt,
   onStartMock,
@@ -242,8 +244,9 @@ export function Lobby({
 
   useEffect(() => {
     const controller = new AbortController();
+    const qs = `?profile=${encodeURIComponent(profileId)}`;
     Promise.all([
-      fetch("/api/modules", {
+      fetch(`/api/modules${qs}`, {
         signal: controller.signal,
         credentials: "include",
       }).then(async (res) => {
@@ -252,7 +255,7 @@ export function Lobby({
         }
         return (await res.json()) as ModulesResponse;
       }),
-      fetch("/api/overview", {
+      fetch(`/api/overview${qs}`, {
         signal: controller.signal,
         credentials: "include",
       })
@@ -286,7 +289,7 @@ export function Lobby({
       });
 
     return () => controller.abort();
-  }, []);
+  }, [profileId]);
 
   const totalCompleted = overview
     ? overview.completed_counts.lesen +

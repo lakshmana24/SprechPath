@@ -7,6 +7,7 @@ import type {
 } from "../lib/ws";
 
 interface DashboardProps {
+  profileId: string;
   onBackToLobby: () => void;
   onOpenMock: (mockId: string) => void;
 }
@@ -64,7 +65,7 @@ function ScoreMiniBars({
   );
 }
 
-export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
+export function Dashboard({ profileId, onBackToLobby, onOpenMock }: DashboardProps) {
   const [data, setData] = useState<ProgressDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +84,10 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/progress", { credentials: "include" });
+      const res = await fetch(
+        `/api/progress?profile=${encodeURIComponent(profileId)}`,
+        { credentials: "include" },
+      );
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
@@ -96,7 +100,7 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [profileId]);
 
   useEffect(() => {
     void loadDashboard();
@@ -109,9 +113,12 @@ export function Dashboard({ onBackToLobby, onOpenMock }: DashboardProps) {
     setRetryAnswers({});
     setAcknowledgedIds([]);
     try {
-      const res = await fetch("/api/mistakes/retry?limit=12", {
-        credentials: "include",
-      });
+      const res = await fetch(
+        `/api/mistakes/retry?limit=12&profile=${encodeURIComponent(profileId)}`,
+        {
+          credentials: "include",
+        },
+      );
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }

@@ -86,7 +86,13 @@ class Settings(BaseSettings):
     ws_max_text_chars: int = 1000
     ws_min_audio_bytes: int = 1024
     ws_max_audio_bytes: int = 1572864
-    card_bank_path: str = "content/a2_cards.json"
+    # Phase 3 — Exam profiles & catalog
+    default_profile_id: str = "de-goethe-a2"
+    profiles_dir: str = "./backend/content/profiles"
+    catalog_path: str = "./backend/content/catalog.json"
+
+    # Legacy/override paths (resolved via profile when unset/default)
+    card_bank_path: str = "content/profiles/de-goethe-a2/sprechen/a2_cards.json"
     teil1_cards_per_side: int = 4
     teil2_followup_questions: int = 2
     teil3_max_user_turns: int = 4
@@ -102,7 +108,7 @@ class Settings(BaseSettings):
 
     # Phase 2 — Content pipeline & A2 checks
     allow_unapproved_content: bool = False
-    content_dir: str = "./backend/content"
+    content_dir: str = "./backend/content/profiles/de-goethe-a2"
     exports_dir: str = "./exports"
     content_model: str = "openai/gpt-oss-120b"
     solver_model: str = "qwen/qwen3.8-27b"
@@ -121,7 +127,7 @@ class Settings(BaseSettings):
 
     # Phase 2 — Piper voices & audio cache
     voices_dir: str = "./voices"
-    voices_config: str = "./backend/content/voices.json"
+    voices_config: str = "./backend/content/voices/de.json"
     piper_python: str = ""
     piper_length_scale_hoeren: float = 1.2
     piper_length_scale_speaking: float = 1.1

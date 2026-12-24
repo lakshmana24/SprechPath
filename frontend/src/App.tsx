@@ -8,11 +8,13 @@ import { LesenPlayer } from "./components/LesenPlayer";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
 import { MockExamRunner } from "./components/MockExamRunner";
+import { ProfileSelector } from "./components/ProfileSelector";
 import { Report } from "./components/Report";
 import { SchreibenPlayer } from "./components/SchreibenPlayer";
 import { BrandWordmark } from "./components/ui/BrandWordmark";
 import type {
   AttemptStateResponse,
+  CatalogResponse,
   ExamReportData,
   MockExamState,
   SessionReportRecord,
@@ -21,6 +23,7 @@ import type {
 
 type Screen =
   | "consent"
+  | "profile"
   | "lobby"
   | "exam"
   | "lesen"
@@ -40,6 +43,8 @@ interface HealthResponse {
 interface MeResponse {
   display_name: string;
 }
+
+const PROFILE_STORAGE_KEY = "rumzhi_profile_id";
 
 function getHashReportId(): string | null {
   const hash = window.location.hash;
@@ -96,9 +101,10 @@ function resolveInitialScreen(): Screen {
   if (window.location.hash === "#history") {
     return "history";
   }
-  return window.sessionStorage.getItem("rumzhi_consent") === "accepted"
-    ? "lobby"
-    : "consent";
+  if (window.sessionStorage.getItem("rumzhi_consent") !== "accepted") {
+    return "consent";
+  }
+  return window.localStorage.getItem(PROFILE_STORAGE_KEY) ? "lobby" : "profile";
 }
 
 export function App() {
@@ -106,6 +112,10 @@ export function App() {
   const [healthError, setHealthError] = useState<string | null>(null);
   const [user, setUser] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [catalogData, setCatalogData] = useState<CatalogResponse | null>(null);
+  const [selectedProfileId, setSelectedProfileId] = useState<string>(() => {
+    return window.localStorage.getItem(PROFILE_STORAGE_KEY) || "";
+  });
   const [screen, setScreen] = useState<Screen>(resolveInitialScreen);
   const [activeReport, setActiveReport] = useState<{
     report: ExamReportData;
@@ -118,6 +128,25 @@ export function App() {
   const [attemptLoadError, setAttemptLoadError] = useState<string | null>(null);
   const [activeMock, setActiveMock] = useState<MockExamState | null>(null);
   const [mockLoadError, setMockLoadError] = useState<string | null>(null);
+
+  async function loadCatalog(signal?: AbortSignal): Promise<CatalogResponse | null> {
+    const res = await fetch("/api/catalog", {
+      signal,
+      credentials: "include",
+    });
+    if (!res.ok) {
+      return null;
+    }
+    const data = (await res.json()) as CatalogResponse;
+    setCatalogData(data);
+    const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (stored && data.profiles[stored]) {
+      setSelectedProfileId(stored);
+    } else if (data.profiles[data.default_profile_id]) {
+      setSelectedProfileId(data.default_profile_id);
+    }
+    return data;
+  }
 
   useEffect(() => {
     const controller = new AbortController();
@@ -142,6 +171,7 @@ export function App() {
         if (meRes.ok) {
           const me = (await meRes.json()) as MeResponse;
           setUser(me.display_name);
+          const loadedCatalog = await loadCatalog(controller.signal);
 
           const hashMockId = getHashMockId();
           const hashAttempt = getHashAttemptTarget();
@@ -198,6 +228,14 @@ export function App() {
               } else {
                 setReportLoadError("Could not find that saved report.");
               }
+            } else if (
+              window.sessionStorage.getItem("rumzhi_consent") === "accepted" &&
+              loadedCatalog
+            ) {
+              const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+              if (!stored || !loadedCatalog.profiles[stored]) {
+                setScreen("profile");
+              }
             }
           }
         }
@@ -216,6 +254,26 @@ export function App() {
     return () => controller.abort();
   }, []);
 
+  const activeProfileId =
+    selectedProfileId || catalogData?.default_profile_id || "de-goethe-a2";
+  const activeProfile = catalogData?.profiles[activeProfileId] ?? null;
+
+  async function handleLoginSuccess(displayName: string) {
+    setUser(displayName);
+    const loadedCatalog = await loadCatalog();
+    if (window.sessionStorage.getItem("rumzhi_consent") !== "accepted") {
+      setScreen("consent");
+      return;
+    }
+    const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (stored && loadedCatalog?.profiles[stored]) {
+      setSelectedProfileId(stored);
+      setScreen("lobby");
+    } else {
+      setScreen("profile");
+    }
+  }
+
   async function handleLogout() {
     await fetch("/api/logout", {
       method: "POST",
@@ -231,13 +289,28 @@ export function App() {
     setMockLoadError(null);
     setScreen(
       window.sessionStorage.getItem("rumzhi_consent") === "accepted"
-        ? "lobby"
+        ? window.localStorage.getItem(PROFILE_STORAGE_KEY)
+          ? "lobby"
+          : "profile"
         : "consent",
     );
   }
 
   function handleConsentAccepted() {
     window.sessionStorage.setItem("rumzhi_consent", "accepted");
+    window.location.hash = "";
+    const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
+    if (stored && catalogData?.profiles[stored]) {
+      setSelectedProfileId(stored);
+      setScreen("lobby");
+    } else {
+      setScreen("profile");
+    }
+  }
+
+  function handleProfileSelected(profileId: string) {
+    window.localStorage.setItem(PROFILE_STORAGE_KEY, profileId);
+    setSelectedProfileId(profileId);
     window.location.hash = "";
     setScreen("lobby");
   }
@@ -252,10 +325,22 @@ export function App() {
     setScreen("lobby");
   }
 
+  function openProfileSelector() {
+    window.location.hash = "";
+    setReportLoadError(null);
+    setActiveAttempt(null);
+    setAttemptLoadError(null);
+    setActiveMock(null);
+    setMockLoadError(null);
+    setScreen("profile");
+  }
+
   async function handleStartMock() {
     const res = await fetch("/api/mock", {
       method: "POST",
+      headers: { "Content-Type": "application/json" },
       credentials: "include",
+      body: JSON.stringify({ profile: activeProfileId }),
     });
     if (!res.ok) {
       let detail = "Could not start full mock exam.";
@@ -311,6 +396,7 @@ export function App() {
         module,
         set_id: setId,
         mode,
+        profile: activeProfileId,
       }),
     });
     if (!res.ok) {
@@ -364,6 +450,13 @@ export function App() {
     setScreen("report");
   }
 
+  const headerTitle = activeProfile
+    ? activeProfile.suite_title
+    : "Goethe-Zertifikat A2 Practice Suite";
+  const headerNotice = activeProfile
+    ? activeProfile.non_affiliation_notice
+    : "Practice estimate only, not an official result.";
+
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col justify-center px-3 py-6 sm:px-6 sm:py-8">
       <section className="rz-enter rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
@@ -373,14 +466,14 @@ export function App() {
               <BrandWordmark className="h-7 w-auto" />
             </div>
             <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900">
-              Goethe-Zertifikat A2 Practice Suite
+              {headerTitle}
             </h1>
             <p className="mt-1 text-xs font-medium text-slate-700">
-              Full A2 Mock Exam · Individual Tests (Lesen · Hören · Schreiben ·
+              Full Mock Exam · Individual Tests (Lesen · Hören · Schreiben ·
               Sprechen) · Score Reports · Mistake Bank &amp; Learning
             </p>
             <p className="mt-0.5 text-xs text-slate-500">
-              Practice estimate only, not an official result. Adults (18+) only.
+              {headerNotice} Adults (18+) only.
             </p>
           </div>
 
@@ -403,24 +496,46 @@ export function App() {
               )}
             </div>
 
-            {authChecked && user && screen !== "exam" && screen !== "mock" && (
-              <>
+            {authChecked &&
+              user &&
+              activeProfile &&
+              screen !== "exam" &&
+              screen !== "mock" &&
+              screen !== "consent" && (
                 <button
                   type="button"
-                  onClick={openDashboard}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  onClick={openProfileSelector}
+                  aria-label={`${activeProfile.short_label} (switch exam profile)`}
+                  title="Switch exam profile"
+                  className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
                 >
-                  Progress
+                  {activeProfile.short_label}
                 </button>
-                <button
-                  type="button"
-                  onClick={openHistory}
-                  className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
-                >
-                  History
-                </button>
-              </>
-            )}
+              )}
+
+            {authChecked &&
+              user &&
+              screen !== "exam" &&
+              screen !== "mock" &&
+              screen !== "consent" &&
+              screen !== "profile" && (
+                <>
+                  <button
+                    type="button"
+                    onClick={openDashboard}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  >
+                    Progress
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openHistory}
+                    className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                  >
+                    History
+                  </button>
+                </>
+              )}
 
             {authChecked && user && (
               <button
@@ -439,16 +554,32 @@ export function App() {
           className="rz-enter"
         >
           {authChecked && !user && (
-            <Login onSuccess={(displayName) => setUser(displayName)} />
+            <Login onSuccess={(displayName) => void handleLoginSuccess(displayName)} />
           )}
 
           {authChecked && user && screen === "consent" && (
             <Consent displayName={user} onAccept={handleConsentAccepted} />
           )}
 
+          {authChecked && user && screen === "profile" && catalogData && (
+            <ProfileSelector
+              catalog={catalogData.catalog}
+              profiles={catalogData.profiles}
+              initialProfileId={activeProfileId}
+              onConfirm={handleProfileSelected}
+            />
+          )}
+
+          {authChecked && user && screen === "profile" && !catalogData && (
+            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+              Loading exam catalog...
+            </div>
+          )}
+
           {authChecked && user && screen === "lobby" && (
             <Lobby
               displayName={user}
+              profileId={activeProfileId}
               onStartExam={() => {
                 window.location.hash = "";
                 setScreen("exam");
@@ -464,6 +595,9 @@ export function App() {
             <MockExamRunner
               key={activeMock.mock_id}
               initialMock={activeMock}
+              profileId={activeProfileId}
+              speechRecognitionLang={activeProfile?.locale.speech_recognition_lang}
+              ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
               onExitLobby={openLobby}
               onOpenDashboard={openDashboard}
             />
@@ -484,6 +618,7 @@ export function App() {
 
           {authChecked && user && screen === "dashboard" && (
             <Dashboard
+              profileId={activeProfileId}
               onBackToLobby={openLobby}
               onOpenMock={(id) => void handleOpenMockById(id)}
             />
@@ -533,6 +668,9 @@ export function App() {
 
           {authChecked && user && screen === "exam" && (
             <ExamRoom
+              profileId={activeProfileId}
+              speechRecognitionLang={activeProfile?.locale.speech_recognition_lang}
+              ttsVoiceLang={activeProfile?.locale.tts_voice_lang}
               onExitLobby={openLobby}
               onReportReady={handleExamReportReady}
             />
@@ -540,6 +678,7 @@ export function App() {
 
           {authChecked && user && screen === "history" && (
             <History
+              profileId={activeProfileId}
               onBackToLobby={openLobby}
               onOpenReport={handleOpenStoredReport}
             />

@@ -4,6 +4,7 @@ import logging
 import re
 import time
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 import httpx
@@ -59,7 +60,7 @@ class GroqLLMRouter:
         settings: Settings,
         *,
         client: httpx.AsyncClient | None = None,
-        clock: callable | None = None,
+        clock: Callable[[], float] | None = None,
     ) -> None:
         self._settings = settings
         self._client = client

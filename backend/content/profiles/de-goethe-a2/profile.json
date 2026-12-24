@@ -1,0 +1,98 @@
+{
+  "id": "de-goethe-a2",
+  "available": true,
+  "language_code": "de",
+  "language_name": "German",
+  "exam_code": "goethe",
+  "exam_name": "Goethe-Zertifikat",
+  "level_code": "A2",
+  "level_name": "A2",
+  "display_name": "Goethe-Zertifikat A2",
+  "suite_title": "Goethe-Zertifikat A2 Practice Suite",
+  "short_label": "German · Goethe-Zertifikat · A2",
+  "non_affiliation_notice": "Practice estimate, not an official result. Rumzhi is not affiliated with the Goethe-Institut or telc.",
+  "content_dir": ".",
+  "card_bank_path": "sprechen/a2_cards.json",
+  "simulations_dir": "simulations",
+  "prompt_pack": "prompts.json",
+  "locale": {
+    "stt_language": "de",
+    "stt_prompt": "Goethe-Zertifikat A2 Deutschprüfung. Vorstellung, Heimatstadt, Beruf, Hobby, Wochenende, Terminplanung.",
+    "speech_recognition_lang": "de-DE",
+    "tts_voice_lang": "de-DE"
+  },
+  "voices": {
+    "config_path": "./backend/content/voices/de.json",
+    "partner_names_female": ["Anna", "Lena", "Marie"],
+    "partner_names_male": ["Lukas", "Jonas", "Felix"],
+    "partner_names_neutral": ["Alex", "Kim", "Robin"],
+    "examiner_name_female": "Frau Weber",
+    "examiner_name_male": "Herr Weber",
+    "examiner_name_neutral": "Weber"
+  },
+  "language_limits": {
+    "max_avg_sentence_words": 14.0,
+    "max_sentence_words": 20,
+    "max_words_per_bot_turn": 25,
+    "max_words_per_bot_sentence": 15,
+    "banned_patterns": [
+      "\\bwäre\\b|\\bhätte\\b|\\bkönnte\\b|\\bmüsste\\b|\\bsollte\\b|\\bdürfte\\b",
+      "\\bwürde\\s+(?!gern\\b)\\w+",
+      "\\bworden\\b"
+    ]
+  },
+  "scoring": {
+    "scale_factor": 1.25,
+    "pass_total": 60,
+    "pass_written_min": 45,
+    "pass_oral_min": 15,
+    "written_max": 75.0,
+    "oral_max": 25.0,
+    "total_max": 100.0,
+    "module_max_scaled": 25.0,
+    "sprechen_score_formula": "default",
+    "schreiben_task_max_raw": 10.0,
+    "schreiben_criterion_max": 2.5
+  },
+  "modules": {
+    "lesen": {
+      "enabled": true,
+      "label": "Lesen",
+      "parts": 4,
+      "expected_items": 20,
+      "timer_minutes": 30,
+      "max_raw": 20.0,
+      "max_scaled": 25.0
+    },
+    "hoeren": {
+      "enabled": true,
+      "label": "Hören",
+      "parts": 4,
+      "expected_items": 20,
+      "timer_minutes": 30,
+      "max_raw": 20.0,
+      "max_scaled": 25.0
+    },
+    "schreiben": {
+      "enabled": true,
+      "label": "Schreiben",
+      "parts": 2,
+      "expected_items": 2,
+      "timer_minutes": 30,
+      "max_raw": 20.0,
+      "max_scaled": 25.0
+    },
+    "sprechen": {
+      "enabled": true,
+      "label": "Sprechen",
+      "parts": 3,
+      "expected_items": 3,
+      "timer_minutes": 15,
+      "max_raw": 10.0,
+      "max_scaled": 25.0,
+      "teil1_cards_per_side": 4,
+      "teil2_followup_questions": 2,
+      "teil3_max_user_turns": 4
+    }
+  }
+}

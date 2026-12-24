@@ -6,11 +6,14 @@ import random
 import secrets
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, Field
 
 from app.config import Settings, resolve_repo_path
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 logger = logging.getLogger("rumzhi.voices")
 
@@ -116,10 +119,14 @@ def load_voices_config(config_path: Path) -> dict[str, VoiceConfigEntry]:
     return {entry.id: entry for entry in parsed.voices}
 
 
-def scan_voice_pool(settings: Settings) -> list[VoiceSpec]:
-    """Scan VOICES_DIR for valid .onnx + .onnx.json pairs and merge voices.json metadata."""
+def scan_voice_pool(
+    settings: Settings,
+    *,
+    voices_config_path: Path | None = None,
+) -> list[VoiceSpec]:
+    """Scan VOICES_DIR for valid .onnx + .onnx.json pairs and merge voice metadata."""
     voices_dir = resolve_repo_path(settings.voices_dir)
-    voices_cfg_path = resolve_repo_path(settings.voices_config)
+    voices_cfg_path = voices_config_path or resolve_repo_path(settings.voices_config)
     configured = load_voices_config(voices_cfg_path)
 
     if not voices_dir.is_dir():
@@ -193,7 +200,22 @@ def _pick_persona_name(
     role: Literal["examiner", "partner"],
     gender: VoiceGender,
     settings: Settings,
+    profile: "ExamProfile | None" = None,
 ) -> str:
+    if profile is not None:
+        v = profile.voices
+        if role == "examiner":
+            if gender == "female":
+                return v.examiner_name_female
+            if gender == "male":
+                return v.examiner_name_male
+            return v.examiner_name_neutral
+        if gender == "female":
+            return rng.choice(v.partner_names_female)
+        if gender == "male":
+            return rng.choice(v.partner_names_male)
+        return rng.choice(v.partner_names_neutral)
+
     if role == "examiner":
         if gender == "female":
             return settings.examiner_name_female
@@ -216,6 +238,7 @@ def assign_speaking_voices(
     *,
     seed: int | None = None,
     piper_available: bool = True,
+    profile: "ExamProfile | None" = None,
 ) -> SpeakingVoiceAssignment:
     """Assign distinct random Piper voices and gender-matched personas for a session."""
     actual_seed = seed if seed is not None else secrets.randbits(32)
@@ -251,7 +274,11 @@ def assign_speaking_voices(
         display_name=examiner_voice.display_name if examiner_voice else None,
         gender=examiner_gender,
         persona_name=_pick_persona_name(
-            rng, role="examiner", gender=examiner_gender, settings=settings
+            rng,
+            role="examiner",
+            gender=examiner_gender,
+            settings=settings,
+            profile=profile,
         ),
         tts_mode="piper" if examiner_voice else "browser",
     )
@@ -261,7 +288,11 @@ def assign_speaking_voices(
         display_name=partner_voice.display_name if partner_voice else None,
         gender=partner_gender,
         persona_name=_pick_persona_name(
-            rng, role="partner", gender=partner_gender, settings=settings
+            rng,
+            role="partner",
+            gender=partner_gender,
+            settings=settings,
+            profile=profile,
         ),
         tts_mode="piper" if partner_voice else "browser",
     )

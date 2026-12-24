@@ -26,6 +26,9 @@ interface ExamRoomProps {
   onReportReady: (report: ExamReportData, sessionId: string | null) => void;
   mockId?: string | null;
   onMockComplete?: () => void;
+  profileId?: string | null;
+  speechRecognitionLang?: string;
+  ttsVoiceLang?: string;
 }
 
 type MicUiState =
@@ -94,6 +97,9 @@ export function ExamRoom({
   onReportReady,
   mockId = null,
   onMockComplete,
+  profileId = null,
+  speechRecognitionLang = "de-DE",
+  ttsVoiceLang = "de-DE",
 }: ExamRoomProps) {
   const socketRef = useRef<ExamSocket | null>(null);
   const captureRef = useRef<VoiceCapture | null>(null);
@@ -177,7 +183,7 @@ export function ExamRoom({
 
   useEffect(() => {
     const speaker = new BotSpeaker({
-      lang: "de-DE",
+      lang: ttsVoiceLang,
       onDrain: () => {
         setBotSpeaking(false);
         setActiveBotRole(null);
@@ -300,7 +306,7 @@ export function ExamRoom({
             setWaitingBot(false);
           },
         },
-        { mockId },
+        { mockId, profileId },
       );
     }, 25);
 
@@ -311,13 +317,13 @@ export function ExamRoom({
       socket.close();
       socketRef.current = null;
     };
-  }, [reconnectKey, mockId]);
+  }, [reconnectKey, mockId, profileId, ttsVoiceLang]);
 
   useEffect(() => {
     let cancelled = false;
     const capture = new VoiceCapture();
     const speech = new LiveSpeechRecognizer({
-      lang: "de-DE",
+      lang: speechRecognitionLang,
       onInterim: (text) => {
         if (cancelled) {
           return;
@@ -391,7 +397,7 @@ export function ExamRoom({
       void capture.destroy();
       captureRef.current = null;
     };
-  }, [speechPreviewSupported, micRetryKey]);
+  }, [speechPreviewSupported, micRetryKey, speechRecognitionLang]);
 
   useEffect(() => {
     const shouldMute =

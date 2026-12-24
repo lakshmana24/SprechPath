@@ -7,7 +7,7 @@ import re
 from dataclasses import dataclass, field
 from enum import Enum
 from pathlib import Path
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -15,6 +15,9 @@ from app import prompts
 from app.config import Settings
 from app.providers.base import ChatMessage, LLMProvider
 from app.voices import SpeakingVoiceAssignment
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 logger = logging.getLogger("rumzhi.exam")
 
@@ -125,9 +128,13 @@ def resolve_card_bank_path(path_setting: str) -> Path:
     return _BACKEND_ROOT / candidate
 
 
-def load_card_bank(path_setting: str) -> CardBank:
-    """Load and validate the A2 card bank JSON from disk."""
-    path = resolve_card_bank_path(path_setting)
+def load_card_bank(path_setting: str | Path) -> CardBank:
+    """Load and validate a speaking card bank JSON from disk."""
+    path = (
+        path_setting
+        if isinstance(path_setting, Path)
+        else resolve_card_bank_path(path_setting)
+    )
     raw = json.loads(path.read_text(encoding="utf-8"))
     return CardBank.model_validate(raw)
 
@@ -317,12 +324,14 @@ class ExamSession:
         llm: LLMProvider,
         cards: SessionCards,
         voice_assignment: SpeakingVoiceAssignment | None = None,
+        profile: "ExamProfile | None" = None,
     ) -> None:
         self.display_name = display_name
         self.settings = settings
         self.llm = llm
         self.cards = cards
         self.voice_assignment = voice_assignment
+        self.profile = profile
         self.part: ExamPart = ExamPart.LOBBY
         self.talk_share = TalkShareTracker()
         self.history: list[tuple[str, str]] = []
@@ -334,10 +343,38 @@ class ExamSession:
         self._teil3_user_turns = 0
 
     @property
+    def _prompt_pack(self):
+        return self.profile.prompts if self.profile is not None else None
+
+    @property
+    def _teil1_cards_per_side(self) -> int:
+        if self.profile is not None and "sprechen" in self.profile.modules:
+            val = self.profile.modules["sprechen"].teil1_cards_per_side
+            if val is not None:
+                return val
+        return self.settings.teil1_cards_per_side
+
+    @property
+    def _teil2_followup_questions(self) -> int:
+        if self.profile is not None and "sprechen" in self.profile.modules:
+            val = self.profile.modules["sprechen"].teil2_followup_questions
+            if val is not None:
+                return val
+        return self.settings.teil2_followup_questions
+
+    @property
+    def _teil3_max_user_turns(self) -> int:
+        if self.profile is not None and "sprechen" in self.profile.modules:
+            val = self.profile.modules["sprechen"].teil3_max_user_turns
+            if val is not None:
+                return val
+        return self.settings.teil3_max_user_turns
+
+    @property
     def teil1_total_cards(self) -> int:
         """Number of Teil 1 cards used per side in this session."""
         return min(
-            self.settings.teil1_cards_per_side,
+            self._teil1_cards_per_side,
             len(self.cards.teil1.user_cards),
             len(self.cards.teil1.partner_cards),
         )
@@ -348,17 +385,31 @@ class ExamSession:
             return self._build_result([], low_talk=False)
 
         self.part = ExamPart.INTRO
+        pack = self._prompt_pack
+        default_examiner_name = (
+            self.profile.voices.examiner_name_female
+            if self.profile is not None
+            else self.settings.examiner_name_female
+        )
         examiner_intro = (
             prompts.format_examiner_intro(
                 gender=self.voice_assignment.examiner.gender,
                 name=self.voice_assignment.examiner.persona_name,
+                pack=pack,
             )
             if self.voice_assignment is not None
-            else f"Prüferin {self.settings.examiner_name_female}"
+            else prompts.format_examiner_intro(
+                gender="female",
+                name=default_examiner_name,
+                pack=pack,
+            )
+        )
+        intro_tpl = (
+            pack.intro_opening_prompt if pack else prompts.INTRO_OPENING_PROMPT
         )
         opening = await self._generate_bot_turn(
             role="examiner",
-            instruction=prompts.INTRO_OPENING_PROMPT.format(
+            instruction=intro_tpl.format(
                 display_name=self.display_name,
                 examiner_intro=examiner_intro,
             ),
@@ -372,17 +423,24 @@ class ExamSession:
         if self.part in (ExamPart.LOBBY, ExamPart.FINISHED, ExamPart.REPORT):
             return self._build_result([], low_talk=False)
 
+        pack = self._prompt_pack
         if not clean_text:
+            silent_tpl = (
+                pack.silent_turn_instruction
+                if pack
+                else "Der Teilnehmende war still. Bitte freundlich darum, noch einmal zu sprechen."
+            )
             repeat_hint = await self._generate_bot_turn(
                 role="partner" if self.part in (ExamPart.TEIL1, ExamPart.TEIL3) else "examiner",
-                instruction="Der Teilnehmende war still. Bitte freundlich darum, noch einmal zu sprechen.",
+                instruction=silent_tpl,
                 record_part=self.part,
             )
             return self._build_result([repeat_hint], low_talk=False)
 
         current_part = self.part
         self.talk_share.record_user(current_part, clean_text)
-        self.history.append(("user", prompts.USER_UTTERANCE_WRAPPER.format(text=clean_text)))
+        wrapper = pack.user_utterance_wrapper if pack else prompts.USER_UTTERANCE_WRAPPER
+        self.history.append(("user", wrapper.format(text=clean_text)))
         low_talk = self.talk_share.is_low(
             current_part, self.settings.min_user_talk_share
         )
@@ -405,11 +463,15 @@ class ExamSession:
                 self._teil1_index += 1
                 self._teil1_subphase = "user_ask"
                 next_card = self.cards.teil1.user_cards[self._teil1_index]
+                pack = self._prompt_pack
+                tpl = (
+                    pack.teil1_ack_and_invite_next_prompt
+                    if pack
+                    else prompts.TEIL1_ACK_AND_INVITE_NEXT_PROMPT
+                )
                 turn = await self._generate_bot_turn(
                     role="partner",
-                    instruction=prompts.TEIL1_ACK_AND_INVITE_NEXT_PROMPT.format(
-                        next_user_card=next_card
-                    ),
+                    instruction=tpl.format(next_user_card=next_card),
                     record_part=ExamPart.TEIL1,
                 )
                 return self._build_result([turn], low_talk=False)
@@ -433,9 +495,11 @@ class ExamSession:
 
         closing_part = self.part
         self.part = ExamPart.FINISHED
+        pack = self._prompt_pack
+        finish_tpl = pack.teil3_finish_prompt if pack else prompts.TEIL3_FINISH_PROMPT
         closing = await self._generate_bot_turn(
             role="examiner",
-            instruction=prompts.TEIL3_FINISH_PROMPT,
+            instruction=finish_tpl,
             record_part=closing_part,
         )
         return self._build_result([closing], low_talk=False)
@@ -453,6 +517,11 @@ class ExamSession:
     def current_card_payload(self) -> dict[str, Any] | None:
         """Return card data visible to the user for the active exam part."""
         if self.part == ExamPart.INTRO:
+            if self._prompt_pack is not None:
+                return {
+                    "title": self._prompt_pack.intro_card.title,
+                    "prompts": list(self._prompt_pack.intro_card.prompts),
+                }
             return {
                 "title": "Vorstellung",
                 "prompts": ["Name", "Herkunft", "Wo lernen Sie Deutsch?"],
@@ -490,12 +559,12 @@ class ExamSession:
         if self.part == ExamPart.TEIL2:
             return {
                 "followups_asked": self._teil2_followup_count,
-                "total_followups": self.settings.teil2_followup_questions,
+                "total_followups": self._teil2_followup_questions,
             }
         if self.part == ExamPart.TEIL3:
             return {
                 "turns_completed": self._teil3_user_turns,
-                "max_turns": self.settings.teil3_max_user_turns,
+                "max_turns": self._teil3_max_user_turns,
             }
         return {}
 
@@ -506,11 +575,15 @@ class ExamSession:
         self.part = ExamPart.TEIL1
         self._teil1_index = 0
         self._teil1_subphase = "user_ask"
+        pack = self._prompt_pack
+        tpl = (
+            pack.intro_transition_to_teil1_prompt
+            if pack
+            else prompts.INTRO_TRANSITION_TO_TEIL1_PROMPT
+        )
         turn = await self._generate_bot_turn(
             role="examiner",
-            instruction=prompts.INTRO_TRANSITION_TO_TEIL1_PROMPT.format(
-                display_name=self.display_name
-            ),
+            instruction=tpl.format(display_name=self.display_name),
             record_part=ExamPart.TEIL1,
             low_talk=low_talk,
         )
@@ -518,13 +591,19 @@ class ExamSession:
 
     async def _step_teil1(self, *, low_talk: bool) -> ExamStepResult:
         idx = self._teil1_index
+        pack = self._prompt_pack
         if self._teil1_subphase == "user_ask":
             user_card = self.cards.teil1.user_cards[idx]
             partner_card = self.cards.teil1.partner_cards[idx]
             self._teil1_subphase = "user_answer"
+            tpl = (
+                pack.teil1_answer_and_ask_prompt
+                if pack
+                else prompts.TEIL1_ANSWER_AND_ASK_PROMPT
+            )
             turn = await self._generate_bot_turn(
                 role="partner",
-                instruction=prompts.TEIL1_ANSWER_AND_ASK_PROMPT.format(
+                instruction=tpl.format(
                     round_num=idx + 1,
                     user_card=user_card,
                     partner_card=partner_card,
@@ -539,11 +618,14 @@ class ExamSession:
             self._teil1_index += 1
             self._teil1_subphase = "user_ask"
             next_user_card = self.cards.teil1.user_cards[self._teil1_index]
+            tpl = (
+                pack.teil1_ack_and_invite_next_prompt
+                if pack
+                else prompts.TEIL1_ACK_AND_INVITE_NEXT_PROMPT
+            )
             turn = await self._generate_bot_turn(
                 role="partner",
-                instruction=prompts.TEIL1_ACK_AND_INVITE_NEXT_PROMPT.format(
-                    next_user_card=next_user_card
-                ),
+                instruction=tpl.format(next_user_card=next_user_card),
                 record_part=ExamPart.TEIL1,
                 low_talk=low_talk,
             )
@@ -554,9 +636,15 @@ class ExamSession:
     async def _transition_to_teil2(self, *, low_talk: bool) -> ExamStepResult:
         self.part = ExamPart.TEIL2
         self._teil2_followup_count = 0
+        pack = self._prompt_pack
+        tpl = (
+            pack.teil1_finish_to_teil2_prompt
+            if pack
+            else prompts.TEIL1_FINISH_TO_TEIL2_PROMPT
+        )
         turn = await self._generate_bot_turn(
             role="examiner",
-            instruction=prompts.TEIL1_FINISH_TO_TEIL2_PROMPT.format(
+            instruction=tpl.format(
                 display_name=self.display_name,
                 topic=self.cards.teil2.prompt,
             ),
@@ -566,11 +654,13 @@ class ExamSession:
         return self._build_result([turn], low_talk=low_talk)
 
     async def _step_teil2(self, *, low_talk: bool) -> ExamStepResult:
-        if self._teil2_followup_count < self.settings.teil2_followup_questions:
+        pack = self._prompt_pack
+        if self._teil2_followup_count < self._teil2_followup_questions:
             self._teil2_followup_count += 1
+            tpl = pack.teil2_followup_prompt if pack else prompts.TEIL2_FOLLOWUP_PROMPT
             turn = await self._generate_bot_turn(
                 role="examiner",
-                instruction=prompts.TEIL2_FOLLOWUP_PROMPT.format(
+                instruction=tpl.format(
                     topic=self.cards.teil2.prompt,
                     keywords=", ".join(self.cards.teil2.keywords),
                 ),
@@ -584,19 +674,31 @@ class ExamSession:
     async def _transition_to_teil3(self, *, low_talk: bool) -> ExamStepResult:
         self.part = ExamPart.TEIL3
         self._teil3_user_turns = 0
+        pack = self._prompt_pack
+        free_label = pack.schedule_free_label if pack else "frei"
+        ex_tpl = (
+            pack.teil2_finish_to_teil3_prompt
+            if pack
+            else prompts.TEIL2_FINISH_TO_TEIL3_PROMPT
+        )
+        pt_tpl = (
+            pack.teil3_opening_proposal_prompt
+            if pack
+            else prompts.TEIL3_OPENING_PROPOSAL_PROMPT
+        )
         examiner_turn = await self._generate_bot_turn(
             role="examiner",
-            instruction=prompts.TEIL2_FINISH_TO_TEIL3_PROMPT.format(
-                title=self.cards.teil3.title
-            ),
+            instruction=ex_tpl.format(title=self.cards.teil3.title),
             record_part=ExamPart.TEIL3,
             low_talk=low_talk,
         )
         partner_turn = await self._generate_bot_turn(
             role="partner",
-            instruction=prompts.TEIL3_OPENING_PROPOSAL_PROMPT.format(
+            instruction=pt_tpl.format(
                 situation=self.cards.teil3.situation,
-                partner_schedule=_format_schedule(self.cards.teil3.partner_schedule),
+                partner_schedule=_format_schedule(
+                    self.cards.teil3.partner_schedule, free_label=free_label
+                ),
             ),
             record_part=ExamPart.TEIL3,
             low_talk=False,
@@ -605,13 +707,16 @@ class ExamSession:
 
     async def _step_teil3(self, *, low_talk: bool) -> ExamStepResult:
         self._teil3_user_turns += 1
-        if self._teil3_user_turns < self.settings.teil3_max_user_turns:
+        pack = self._prompt_pack
+        free_label = pack.schedule_free_label if pack else "frei"
+        if self._teil3_user_turns < self._teil3_max_user_turns:
+            tpl = pack.teil3_respond_prompt if pack else prompts.TEIL3_RESPOND_PROMPT
             turn = await self._generate_bot_turn(
                 role="partner",
-                instruction=prompts.TEIL3_RESPOND_PROMPT.format(
+                instruction=tpl.format(
                     situation=self.cards.teil3.situation,
                     partner_schedule=_format_schedule(
-                        self.cards.teil3.partner_schedule
+                        self.cards.teil3.partner_schedule, free_label=free_label
                     ),
                 ),
                 record_part=ExamPart.TEIL3,
@@ -620,9 +725,10 @@ class ExamSession:
             return self._build_result([turn], low_talk=low_talk)
 
         self.part = ExamPart.FINISHED
+        finish_tpl = pack.teil3_finish_prompt if pack else prompts.TEIL3_FINISH_PROMPT
         closing = await self._generate_bot_turn(
             role="examiner",
-            instruction=prompts.TEIL3_FINISH_PROMPT,
+            instruction=finish_tpl,
             record_part=ExamPart.TEIL3,
             low_talk=False,
         )
@@ -636,8 +742,17 @@ class ExamSession:
         record_part: ExamPart,
         low_talk: bool = False,
     ) -> BotTurn:
-        max_words = self.settings.max_words_per_bot_turn
-        max_sentence_words = self.settings.max_words_per_bot_sentence
+        pack = self._prompt_pack
+        max_words = (
+            self.profile.language_limits.max_words_per_bot_turn
+            if self.profile is not None
+            else self.settings.max_words_per_bot_turn
+        )
+        max_sentence_words = (
+            self.profile.language_limits.max_words_per_bot_sentence
+            if self.profile is not None
+            else self.settings.max_words_per_bot_sentence
+        )
         max_sentences = 1 if role == "examiner" else 2
 
         if self.voice_assignment is not None:
@@ -646,22 +761,36 @@ class ExamSession:
                     gender=self.voice_assignment.examiner.gender,
                     name=self.voice_assignment.examiner.persona_name,
                     max_words=max_words,
+                    pack=pack,
                 )
             else:
                 system_prompt = prompts.build_partner_system_prompt(
                     gender=self.voice_assignment.partner.gender,
                     name=self.voice_assignment.partner.persona_name,
                     max_words=max_words,
+                    pack=pack,
                 )
         else:
-            system_template = (
-                prompts.EXAMINER_SYSTEM_PROMPT
-                if role == "examiner"
-                else prompts.PARTNER_SYSTEM_PROMPT
-            )
-            system_prompt = system_template.format(max_words=max_words)
+            if pack is not None:
+                system_template = (
+                    pack.examiner_system_prompt
+                    if role == "examiner"
+                    else pack.partner_system_prompt
+                )
+                system_prompt = system_template.format(
+                    max_words=max_words,
+                    common_rules=pack.common_safety_and_level_rules,
+                )
+            else:
+                system_template = (
+                    prompts.EXAMINER_SYSTEM_PROMPT
+                    if role == "examiner"
+                    else prompts.PARTNER_SYSTEM_PROMPT
+                )
+                system_prompt = system_template.format(max_words=max_words)
         if low_talk:
-            instruction = f"{instruction} {prompts.LOW_TALK_SHARE_NUDGE}"
+            nudge = pack.low_talk_share_nudge if pack else prompts.LOW_TALK_SHARE_NUDGE
+            instruction = f"{instruction} {nudge}"
 
         messages = self._build_messages(system_prompt, instruction)
         response = await self.llm.generate(messages)
@@ -683,7 +812,11 @@ class ExamSession:
                 ChatMessage(role="assistant", content=reply_text),
                 ChatMessage(
                     role="user",
-                    content=prompts.BREVITY_RETRY_INSTRUCTION.format(
+                    content=(
+                        pack.brevity_retry_instruction
+                        if pack
+                        else prompts.BREVITY_RETRY_INSTRUCTION
+                    ).format(
                         max_sentences=max_sentences,
                         max_words=max_words,
                     ),
@@ -740,7 +873,9 @@ class ExamSession:
         )
 
 
-def _format_schedule(slots: list[ScheduleSlot]) -> str:
+def _format_schedule(
+    slots: list[ScheduleSlot], *, free_label: str = "frei"
+) -> str:
     return "; ".join(
-        f"{slot.time}: {'frei' if slot.free else slot.activity}" for slot in slots
+        f"{slot.time}: {free_label if slot.free else slot.activity}" for slot in slots
     )

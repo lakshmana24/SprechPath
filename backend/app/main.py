@@ -48,6 +48,8 @@ from app.auth import (
 from app.config import Settings, get_settings, resolve_repo_path
 from app.content_bank import ModuleName, list_modules_summary
 from app.db import (
+    AttemptRow,
+    MockExamRow,
     create_db_engine,
     create_exam_session,
     create_session_factory,
@@ -58,6 +60,13 @@ from app.db import (
     mark_session_ended,
     record_turn,
     save_report_and_finish_session,
+)
+from app.profiles import (
+    ExamProfile,
+    build_legacy_profile_from_settings,
+    load_available_profiles,
+    load_catalog,
+    load_profile,
 )
 from app.exam import (
     ExamPart,
@@ -114,6 +123,13 @@ class StartAttemptRequest(BaseModel):
     module: ModuleName
     set_id: str | None = None
     mode: AttemptMode = "practice"
+    profile: str | None = None
+
+
+class StartMockRequest(BaseModel):
+    """Optional request payload to start a full mock exam for a profile."""
+
+    profile: str | None = None
 
 
 class AnswersPayload(BaseModel):
@@ -489,7 +505,91 @@ def create_app(
         max_attempts=cfg.login_rate_limit_max_attempts,
         window_seconds=cfg.login_rate_limit_window_seconds,
     )
-    application.state.card_bank = load_card_bank(cfg.card_bank_path)
+    application.state.catalog = load_catalog(cfg)
+    raw_profiles = load_available_profiles(cfg)
+    # Respect explicit Settings.content_dir overrides (e.g. isolated pytest tmp_path).
+    default_content_dir_sentinel = resolve_repo_path(
+        "./backend/content/profiles/de-goethe-a2"
+    )
+    resolved_cfg_content = resolve_repo_path(cfg.content_dir)
+    if (
+        cfg.default_profile_id in raw_profiles
+        and resolved_cfg_content != raw_profiles[cfg.default_profile_id].resolve_content_dir()
+        and resolved_cfg_content != default_content_dir_sentinel
+        and resolved_cfg_content != resolve_repo_path("./backend/content")
+    ):
+        raw_profiles[cfg.default_profile_id] = build_legacy_profile_from_settings(
+            cfg, content_dir_override=cfg.content_dir
+        )
+    application.state.profiles = raw_profiles
+    default_profile = raw_profiles.get(cfg.default_profile_id)
+    if default_profile is None:
+        default_profile = next(iter(raw_profiles.values()))
+    application.state.default_profile = default_profile
+    application.state.card_banks = {}
+    for pid, prof in raw_profiles.items():
+        card_path = prof.resolve_card_bank_path()
+        if card_path.is_file():
+            application.state.card_banks[pid] = load_card_bank(card_path)
+    default_card_bank_path = default_profile.resolve_card_bank_path()
+    application.state.card_bank = (
+        application.state.card_banks.get(default_profile.id)
+        or (
+            load_card_bank(default_card_bank_path)
+            if default_card_bank_path.is_file()
+            else load_card_bank(cfg.card_bank_path)
+        )
+    )
+
+    def _resolve_profile(req_profile_id: str | None) -> ExamProfile:
+        pid = (req_profile_id or "").strip() or cfg.default_profile_id
+        loaded_map: dict[str, ExamProfile] = application.state.profiles
+        if pid in loaded_map:
+            return loaded_map[pid]
+        try:
+            prof = load_profile(pid, cfg, require_available=True)
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Unknown exam profile '{pid}'.",
+            ) from exc
+        except PermissionError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=str(exc),
+            ) from exc
+        loaded_map[pid] = prof
+        return prof
+
+    def _resolve_profile_for_attempt(attempt_id: str, display_name: str) -> ExamProfile:
+        with application.state.db_session_factory() as db:
+            row = db.get(AttemptRow, attempt_id)
+            if row is not None and row.user_display_name == display_name:
+                return _resolve_profile(row.profile_id)
+        return application.state.default_profile
+
+    def _resolve_profile_for_mock(mock_id: str, display_name: str) -> ExamProfile:
+        with application.state.db_session_factory() as db:
+            row = db.get(MockExamRow, mock_id)
+            if row is not None and row.user_display_name == display_name:
+                return _resolve_profile(row.profile_id)
+        return application.state.default_profile
+
+    def _card_bank_for(profile: ExamProfile) -> Any:
+        banks: dict[str, Any] = application.state.card_banks
+        if profile.id in banks:
+            return banks[profile.id]
+        card_path = profile.resolve_card_bank_path()
+        if card_path.is_file():
+            loaded = load_card_bank(card_path)
+            banks[profile.id] = loaded
+            return loaded
+        return application.state.card_bank
     application.state.db_engine = create_db_engine(cfg.database_url)
     init_db(application.state.db_engine)
     application.state.db_session_factory = create_session_factory(
@@ -575,16 +675,36 @@ def create_app(
         """Return the currently authenticated user's display name."""
         return {"display_name": user.display_name}
 
+    @application.get("/api/catalog")
+    async def catalog_route(
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return language/exam/level catalog and public metadata for available profiles."""
+        _ = user
+        profiles_map: dict[str, ExamProfile] = application.state.profiles
+        return {
+            "default_profile_id": application.state.default_profile.id,
+            "catalog": application.state.catalog.model_dump(),
+            "profiles": {
+                pid: prof.to_public_dict() for pid, prof in profiles_map.items()
+            },
+        }
+
     @application.get("/api/modules")
     async def modules(
         request: Request,
+        profile: str | None = None,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
         """Return available approved sets per written/listening module without answer keys."""
         _ = user
         current_cfg: Settings = request.app.state.settings
-        summary = await asyncio.to_thread(list_modules_summary, current_cfg)
+        active_profile = _resolve_profile(profile)
+        summary = await asyncio.to_thread(
+            list_modules_summary, current_cfg, profile=active_profile
+        )
         return {
+            "profile_id": active_profile.id,
             "modules": summary,
             "allow_unapproved": current_cfg.allow_unapproved_content,
         }
@@ -598,6 +718,7 @@ def create_app(
         """Start a module attempt and return key-free questions."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile(payload.profile)
         try:
             return await asyncio.to_thread(
                 start_attempt,
@@ -608,6 +729,7 @@ def create_app(
                 set_id=payload.set_id,
                 mode=payload.mode,
                 voice_pool=request.app.state.voice_pool,
+                profile=active_profile,
             )
         except FileNotFoundError as exc:
             raise HTTPException(
@@ -627,6 +749,7 @@ def create_app(
         """Fetch an attempt for resume or result view."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile_for_attempt(attempt_id, user.display_name)
         try:
             record = await asyncio.to_thread(
                 get_attempt,
@@ -634,6 +757,7 @@ def create_app(
                 current_cfg,
                 attempt_id=attempt_id,
                 display_name=user.display_name,
+                profile=active_profile,
             )
         except (FileNotFoundError, PermissionError) as exc:
             raise HTTPException(
@@ -685,6 +809,7 @@ def create_app(
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
         llm: LLMProvider = request.app.state.llm_provider
+        active_profile = _resolve_profile_for_attempt(attempt_id, user.display_name)
         try:
             result = await evaluate_schreiben_for_attempt(
                 db_factory,
@@ -694,6 +819,7 @@ def create_app(
                 text=payload.text,
                 display_name=user.display_name,
                 llm=llm,
+                profile=active_profile,
             )
         except ValueError as exc:
             raise HTTPException(
@@ -733,6 +859,7 @@ def create_app(
             )
 
         answers_val = payload.answers if payload is not None else None
+        active_profile = _resolve_profile_for_attempt(attempt_id, user.display_name)
         if module == "schreiben":
             llm: LLMProvider = request.app.state.llm_provider
             result = await submit_schreiben_attempt(
@@ -742,6 +869,7 @@ def create_app(
                 display_name=user.display_name,
                 answers=answers_val,
                 llm=llm,
+                profile=active_profile,
             )
         else:
             try:
@@ -752,6 +880,7 @@ def create_app(
                     attempt_id=attempt_id,
                     display_name=user.display_name,
                     answers=answers_val,
+                    profile=active_profile,
                 )
             except NotImplementedError as exc:
                 raise HTTPException(
@@ -776,6 +905,7 @@ def create_app(
         db_factory = request.app.state.db_session_factory
         active_tts: TTSProvider = request.app.state.tts_provider
 
+        active_profile = _resolve_profile_for_attempt(attempt_id, user.display_name)
         try:
             prep = await asyncio.to_thread(
                 prepare_hoeren_audio_request,
@@ -789,6 +919,7 @@ def create_app(
                     if isinstance(active_tts, PiperTTSProvider)
                     else None
                 ),
+                profile=active_profile,
             )
         except PermissionError as exc:
             raise HTTPException(
@@ -918,22 +1049,29 @@ def create_app(
     @application.get("/api/overview")
     async def get_overview_route(
         request: Request,
+        profile: str | None = None,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
         """Return lightweight skill progress & mistake count summary for the home hub."""
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile(profile)
         return await asyncio.to_thread(
-            get_user_overview, db_factory, display_name=user.display_name
+            get_user_overview,
+            db_factory,
+            display_name=user.display_name,
+            profile_id=active_profile.id,
         )
 
     @application.post("/api/mock")
     async def create_mock_exam_route(
         request: Request,
+        payload: StartMockRequest | None = None,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
-        """Start a new full 4-module Goethe A2 mock exam (Lesen -> Hören -> Schreiben -> Sprechen)."""
+        """Start a new full 4-module mock exam (Lesen -> Hören -> Schreiben -> Sprechen)."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile(payload.profile if payload else None)
         try:
             return await asyncio.to_thread(
                 start_mock_exam,
@@ -941,6 +1079,7 @@ def create_app(
                 current_cfg,
                 display_name=user.display_name,
                 voice_pool=request.app.state.voice_pool,
+                profile=active_profile,
             )
         except ValueError as exc:
             raise HTTPException(
@@ -953,15 +1092,17 @@ def create_app(
         request: Request,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
-        """Return the current state, active module payload, or final 100-pt breakdown for a mock."""
+        """Return the current state, active module payload, or final breakdown for a mock."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile_for_mock(mock_id, user.display_name)
         payload = await asyncio.to_thread(
             get_mock_exam_state,
             db_factory,
             current_cfg,
             mock_id=mock_id,
             display_name=user.display_name,
+            profile=active_profile,
         )
         if payload is None:
             raise HTTPException(
@@ -979,6 +1120,7 @@ def create_app(
         """Advance past a mock exam break screen and start the next module attempt."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile_for_mock(mock_id, user.display_name)
         try:
             payload = await asyncio.to_thread(
                 advance_mock_exam,
@@ -987,6 +1129,7 @@ def create_app(
                 mock_id=mock_id,
                 display_name=user.display_name,
                 voice_pool=request.app.state.voice_pool,
+                profile=active_profile,
             )
         except ValueError as exc:
             raise HTTPException(
@@ -1002,27 +1145,32 @@ def create_app(
     @application.get("/api/progress")
     async def get_progress_route(
         request: Request,
+        profile: str | None = None,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
         """Return per-skill history, recent mocks, gentle streak, and mistake-bank stats."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile(profile)
         return await asyncio.to_thread(
             get_progress_dashboard,
             db_factory,
             current_cfg,
             display_name=user.display_name,
+            profile=active_profile,
         )
 
     @application.get("/api/mistakes/retry")
     async def get_mistake_retry_route(
         request: Request,
         limit: int = 12,
+        profile: str | None = None,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
         """Return unreviewed mistakes with their prompt contexts (answer keys omitted)."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile(profile)
         safe_limit = max(1, min(limit, 25))
         return await asyncio.to_thread(
             get_mistake_retry_set,
@@ -1030,6 +1178,7 @@ def create_app(
             current_cfg,
             display_name=user.display_name,
             limit=safe_limit,
+            profile=active_profile,
         )
 
     @application.post("/api/mistakes/retry")
@@ -1053,12 +1202,17 @@ def create_app(
     @application.get("/api/sessions")
     async def list_sessions(
         request: Request,
+        profile: str | None = None,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, list[dict[str, object]]]:
         """Return past exam sessions for the signed-in user."""
         db_factory = request.app.state.db_session_factory
+        active_profile = _resolve_profile(profile)
         sessions = await asyncio.to_thread(
-            list_user_sessions, db_factory, display_name=user.display_name
+            list_user_sessions,
+            db_factory,
+            display_name=user.display_name,
+            profile_id=active_profile.id,
         )
         return {"sessions": sessions}
 
@@ -1102,10 +1256,17 @@ def create_app(
         stt: STTProvider = websocket.app.state.stt_provider
         tts: TTSProvider = websocket.app.state.tts_provider
         safety: SafetyProvider = websocket.app.state.safety_provider
-        card_bank = websocket.app.state.card_bank
         voice_pool = websocket.app.state.voice_pool
         db_factory = websocket.app.state.db_session_factory
         mock_id = (websocket.query_params.get("mock_id") or "").strip() or None
+        req_profile_id = (websocket.query_params.get("profile") or "").strip() or None
+        try:
+            active_profile = _resolve_profile(req_profile_id)
+        except HTTPException as exc:
+            await _send_ws_error(websocket, "invalid_profile", str(exc.detail))
+            await websocket.close(code=1008)
+            return
+        card_bank = _card_bank_for(active_profile)
         db_session_id: str | None = None
         transcript_turns: list[tuple[str, str, str]] = []
         pending_interim = [""]
@@ -1132,7 +1293,10 @@ def create_app(
                     tts.voice_pool if isinstance(tts, PiperTTSProvider) else voice_pool
                 )
                 voice_assignment = assign_speaking_voices(
-                    active_pool, cfg, piper_available=piper_active
+                    active_pool,
+                    cfg,
+                    piper_available=piper_active,
+                    profile=active_profile,
                 )
                 if isinstance(tts, PiperTTSProvider) and tts.available:
                     preload_ids = [
@@ -1151,6 +1315,7 @@ def create_app(
                     llm=llm,
                     cards=pick_session_cards(card_bank),
                     voice_assignment=voice_assignment,
+                    profile=active_profile,
                 )
                 await websocket.send_json(
                     {
@@ -1202,7 +1367,8 @@ def create_app(
                             stt_started = time.perf_counter()
                             transcript = (
                                 await stt.transcribe(
-                                    raw_bytes, language=cfg.stt_language
+                                    raw_bytes,
+                                    language=active_profile.locale.stt_language,
                                 )
                             ).strip()
                             stt_ms = (time.perf_counter() - stt_started) * 1000.0
@@ -1289,6 +1455,7 @@ def create_app(
                                 create_exam_session,
                                 db_factory,
                                 display_name=user.display_name,
+                                profile_id=active_profile.id,
                                 voice_seed=(
                                     voice_assignment.seed if voice_assignment else None
                                 ),

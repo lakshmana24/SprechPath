@@ -4,7 +4,7 @@ from collections import Counter
 from datetime import timezone
 import json
 import random
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 from uuid import uuid4
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -28,8 +28,10 @@ from app.content_bank import (
 from app.db import AttemptRow, MistakeRow, utc_now
 from app.providers.base import LLMProvider
 from app.schreiben import evaluate_schreiben_task
-from app.voices import VoiceSpec, assign_hoeren_voices, scan_voice_pool
-from app.voices import assign_hoeren_voices, hoeren_clip_id_for_teil, scan_voice_pool
+from app.voices import VoiceSpec, assign_hoeren_voices, hoeren_clip_id_for_teil, scan_voice_pool
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 AttemptMode = Literal["practice", "exam", "mock"]
 
@@ -200,14 +202,37 @@ def _build_hoeren_meta(
     }
 
 
-def _timer_minutes_for(module: ModuleName, mode: AttemptMode, settings: Settings) -> int | None:
+def _timer_minutes_for(
+    module: ModuleName,
+    mode: AttemptMode,
+    settings: Settings,
+    *,
+    profile: "ExamProfile | None" = None,
+) -> int | None:
     if mode == "practice":
         return None
+    if profile is not None and module in profile.modules:
+        return profile.timer_minutes_for(module)
     if module == "lesen":
         return settings.exam_timer_lesen_min
     if module == "hoeren":
         return settings.exam_timer_hoeren_min
     return settings.exam_timer_schreiben_min
+
+
+def _scale_factor_for(
+    settings: Settings, *, profile: "ExamProfile | None" = None
+) -> float:
+    return profile.scoring.scale_factor if profile is not None else settings.score_scale_factor
+
+
+def _disclaimer_for(profile: "ExamProfile | None" = None) -> str:
+    if profile is not None:
+        return profile.non_affiliation_notice
+    return (
+        "Practice estimate, not an official result. "
+        "Rumzhi is not affiliated with the Goethe-Institut or telc."
+    )
 
 
 def start_attempt(
@@ -219,24 +244,37 @@ def start_attempt(
     set_id: str | None,
     mode: AttemptMode,
     voice_pool: list[VoiceSpec] | None = None,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
     """Create a new in-progress attempt and return its key-free question payload."""
+    profile_id = profile.id if profile is not None else settings.default_profile_id
     chosen_set_id = set_id
     if not chosen_set_id:
-        available = list_modules_summary(settings).get(module, [])
+        available = list_modules_summary(settings, profile=profile).get(module, [])
         if not available:
             raise FileNotFoundError(f"No available sets for module '{module}'.")
         complete_sets = [s for s in available if s["complete"]]
         pool = complete_sets or available
         chosen_set_id = str(random.choice(pool)["set_id"])
 
-    loaded = load_module_set(module, chosen_set_id, settings)
+    loaded = load_module_set(module, chosen_set_id, settings, profile=profile)
     attempt_id = str(uuid4())
     now = utc_now()
     voice_assignment_json: str | None = None
     play_counts_json: str | None = None
     if isinstance(loaded, HoerenSet):
-        active_voices = voice_pool if voice_pool is not None else scan_voice_pool(settings)
+        active_voices = (
+            voice_pool
+            if voice_pool is not None
+            else scan_voice_pool(
+                settings,
+                voices_config_path=(
+                    profile.resolve_voices_config_path()
+                    if profile is not None
+                    else None
+                ),
+            )
+        )
         assignment = assign_hoeren_voices(loaded, active_voices, settings)
         voice_assignment_json = json.dumps(assignment, ensure_ascii=False)
         play_counts_json = "{}"
@@ -245,6 +283,7 @@ def start_attempt(
         db.add(
             AttemptRow(
                 id=attempt_id,
+                profile_id=profile_id,
                 user_display_name=display_name,
                 module=module,
                 set_id=chosen_set_id,
@@ -263,12 +302,13 @@ def start_attempt(
 
     response: dict[str, Any] = {
         "attempt_id": attempt_id,
+        "profile_id": profile_id,
         "module": module,
         "set_id": chosen_set_id,
         "mode": mode,
         "status": "in_progress",
         "started_at": now.isoformat(),
-        "timer_minutes": _timer_minutes_for(module, mode, settings),
+        "timer_minutes": _timer_minutes_for(module, mode, settings, profile=profile),
         "answers": {},
         "payload": to_public_payload(loaded),
     }
@@ -283,6 +323,7 @@ def get_attempt(
     *,
     attempt_id: str,
     display_name: str,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
     """Load an existing attempt for resume or result display, owned by display_name."""
     with db_factory() as db:
@@ -292,9 +333,10 @@ def get_attempt(
 
     module: ModuleName = row.module  # type: ignore[assignment]
     mode: AttemptMode = row.mode  # type: ignore[assignment]
-    loaded = load_module_set(module, row.set_id, settings)
+    active_profile = profile
+    loaded = load_module_set(module, row.set_id, settings, profile=active_profile)
     answers = json.loads(row.answers_json or "{}")
-    timer_minutes = _timer_minutes_for(module, mode, settings)
+    timer_minutes = _timer_minutes_for(module, mode, settings, profile=active_profile)
 
     remaining_seconds: int | None = None
     if timer_minutes is not None and row.status == "in_progress":
@@ -308,6 +350,7 @@ def get_attempt(
 
     response: dict[str, Any] = {
         "attempt_id": row.id,
+        "profile_id": row.profile_id,
         "module": module,
         "set_id": row.set_id,
         "mode": mode,
@@ -330,12 +373,12 @@ def get_attempt(
     if row.status == "submitted":
         if isinstance(loaded, (LesenSet, HoerenSet)):
             response["result"] = _format_submitted_result(
-                loaded, answers, row, mode, settings
+                loaded, answers, row, mode, settings, profile=active_profile
             )
         elif isinstance(loaded, SchreibenSet):
             evals = json.loads(row.evaluations_json or "{}")
             response["result"] = _format_schreiben_submitted_result(
-                loaded, evals, row, mode, settings
+                loaded, evals, row, mode, settings, profile=active_profile
             )
     return response
 
@@ -367,6 +410,7 @@ def submit_attempt(
     attempt_id: str,
     display_name: str,
     answers: dict[str, str] | None = None,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
     """Score and finalize an attempt, recording wrong answers into the mistake bank."""
     with db_factory() as db:
@@ -376,7 +420,7 @@ def submit_attempt(
 
         module: ModuleName = row.module  # type: ignore[assignment]
         mode: AttemptMode = row.mode  # type: ignore[assignment]
-        loaded = load_module_set(module, row.set_id, settings)
+        loaded = load_module_set(module, row.set_id, settings, profile=profile)
 
         if not isinstance(loaded, (LesenSet, HoerenSet)):
             raise NotImplementedError(
@@ -386,20 +430,21 @@ def submit_attempt(
         current_answers = json.loads(row.answers_json or "{}")
         if row.status == "submitted":
             return _format_submitted_result(
-                loaded, current_answers, row, mode, settings
+                loaded, current_answers, row, mode, settings, profile=profile
             )
 
         if answers is not None:
             current_answers = {str(k): str(v) for k, v in answers.items()}
             row.answers_json = json.dumps(current_answers, ensure_ascii=False)
 
+        scale_factor = _scale_factor_for(settings, profile=profile)
         if isinstance(loaded, LesenSet):
             scored = score_lesen(
-                loaded, current_answers, scale_factor=settings.score_scale_factor
+                loaded, current_answers, scale_factor=scale_factor
             )
         else:
             scored = score_hoeren(
-                loaded, current_answers, scale_factor=settings.score_scale_factor
+                loaded, current_answers, scale_factor=scale_factor
             )
         now = utc_now()
         row.raw_score = scored["raw_score"]
@@ -423,7 +468,9 @@ def submit_attempt(
                 )
         db.commit()
 
-    return _format_submitted_result(loaded, current_answers, row, mode, settings)
+    return _format_submitted_result(
+        loaded, current_answers, row, mode, settings, profile=profile
+    )
 
 
 def _format_submitted_result(
@@ -432,13 +479,17 @@ def _format_submitted_result(
     row: AttemptRow,
     mode: AttemptMode,
     settings: Settings,
+    *,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
+    scale_factor = _scale_factor_for(settings, profile=profile)
     if isinstance(loaded, LesenSet):
-        scored = score_lesen(loaded, answers, scale_factor=settings.score_scale_factor)
+        scored = score_lesen(loaded, answers, scale_factor=scale_factor)
     else:
-        scored = score_hoeren(loaded, answers, scale_factor=settings.score_scale_factor)
+        scored = score_hoeren(loaded, answers, scale_factor=scale_factor)
     base: dict[str, Any] = {
         "attempt_id": row.id,
+        "profile_id": row.profile_id,
         "module": row.module,
         "set_id": row.set_id,
         "mode": mode,
@@ -446,10 +497,7 @@ def _format_submitted_result(
         "max_raw": scored["max_raw"],
         "scaled_score": scored["scaled_score"],
         "max_scaled": scored["max_scaled"],
-        "disclaimer": (
-            "Practice estimate, not an official result. "
-            "Rumzhi is not affiliated with the Goethe-Institut or telc."
-        ),
+        "disclaimer": _disclaimer_for(profile),
         "feedback_hidden": mode != "practice",
     }
     if mode == "practice":
@@ -492,6 +540,7 @@ def prepare_hoeren_audio_request(
     item_id: str,
     display_name: str,
     voice_pool: list[VoiceSpec] | None = None,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
     """Validate ownership & play limit before synthesis without leaking keys."""
     with db_factory() as db:
@@ -501,7 +550,7 @@ def prepare_hoeren_audio_request(
         if row.module != "hoeren":
             raise ValueError("Audio playback is only supported for Hören attempts.")
 
-        loaded = load_module_set("hoeren", row.set_id, settings)
+        loaded = load_module_set("hoeren", row.set_id, settings, profile=profile)
         assert isinstance(loaded, HoerenSet)
         clip_id, max_plays, turns = _resolve_hoeren_clip(loaded, item_id)
 
@@ -577,7 +626,13 @@ def _format_schreiben_submitted_result(
     row: AttemptRow,
     mode: AttemptMode,
     settings: Settings,
+    *,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
+    task_max_raw = (
+        profile.scoring.schreiben_task_max_raw if profile is not None else 10.0
+    )
+    scale_factor = _scale_factor_for(settings, profile=profile)
     raw_total = round(
         sum(
             float((evaluations.get(task.id) or {}).get("raw_score", 0.0))
@@ -585,9 +640,9 @@ def _format_schreiben_submitted_result(
         ),
         2,
     )
-    max_raw = float(len(loaded.tasks) * 10)
-    scaled_score = round(raw_total * settings.score_scale_factor, 2)
-    max_scaled = round(max_raw * settings.score_scale_factor, 2)
+    max_raw = float(len(loaded.tasks) * task_max_raw)
+    scaled_score = round(raw_total * scale_factor, 2)
+    max_scaled = round(max_raw * scale_factor, 2)
     tasks_list = (
         [evaluations[task.id] for task in loaded.tasks if task.id in evaluations]
         if mode == "practice"
@@ -595,6 +650,7 @@ def _format_schreiben_submitted_result(
     )
     return {
         "attempt_id": row.id,
+        "profile_id": row.profile_id,
         "module": "schreiben",
         "set_id": row.set_id,
         "mode": mode,
@@ -602,10 +658,7 @@ def _format_schreiben_submitted_result(
         "max_raw": max_raw,
         "scaled_score": scaled_score,
         "max_scaled": max_scaled,
-        "disclaimer": (
-            "Practice estimate, not an official result. "
-            "Rumzhi is not affiliated with the Goethe-Institut or telc."
-        ),
+        "disclaimer": _disclaimer_for(profile),
         "feedback_hidden": mode != "practice",
         "items": [],
         "tasks": tasks_list,
@@ -621,6 +674,7 @@ async def evaluate_schreiben_for_attempt(
     text: str,
     display_name: str,
     llm: LLMProvider,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
     """Evaluate one Schreiben task text, persist draft + evaluation, and return feedback."""
     with db_factory() as db:
@@ -631,7 +685,7 @@ async def evaluate_schreiben_for_attempt(
             raise ValueError("Evaluation is only supported for Schreiben attempts.")
         if row.status != "in_progress":
             raise ValueError("Attempt has already been submitted.")
-        loaded = load_module_set("schreiben", row.set_id, settings)
+        loaded = load_module_set("schreiben", row.set_id, settings, profile=profile)
         assert isinstance(loaded, SchreibenSet)
         task = next((t for t in loaded.tasks if t.id == task_id), None)
         if task is None:
@@ -639,7 +693,7 @@ async def evaluate_schreiben_for_attempt(
         mode: AttemptMode = row.mode  # type: ignore[assignment]
 
     evaluation = await evaluate_schreiben_task(
-        task=task, learner_text=text, llm=llm, settings=settings
+        task=task, learner_text=text, llm=llm, settings=settings, profile=profile
     )
     evaluation["evaluated_text"] = text.strip()
 
@@ -678,20 +732,21 @@ async def submit_schreiben_attempt(
     display_name: str,
     answers: dict[str, str] | None,
     llm: LLMProvider,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
     """Evaluate all tasks in a Schreiben attempt, persist score + mistakes, and finalize."""
     with db_factory() as db:
         row = db.get(AttemptRow, attempt_id)
         if row is None or row.user_display_name != display_name:
             return None
-        loaded = load_module_set("schreiben", row.set_id, settings)
+        loaded = load_module_set("schreiben", row.set_id, settings, profile=profile)
         assert isinstance(loaded, SchreibenSet)
         mode: AttemptMode = row.mode  # type: ignore[assignment]
         current_answers = json.loads(row.answers_json or "{}")
         evals = json.loads(row.evaluations_json or "{}")
         if row.status == "submitted":
             return _format_schreiben_submitted_result(
-                loaded, evals, row, mode, settings
+                loaded, evals, row, mode, settings, profile=profile
             )
         if answers is not None:
             current_answers = {str(k): str(v) for k, v in answers.items()}
@@ -702,16 +757,21 @@ async def submit_schreiben_attempt(
         if existing and existing.get("evaluated_text") == learner_text.strip():
             continue
         evaluated = await evaluate_schreiben_task(
-            task=task, learner_text=learner_text, llm=llm, settings=settings
+            task=task,
+            learner_text=learner_text,
+            llm=llm,
+            settings=settings,
+            profile=profile,
         )
         evaluated["evaluated_text"] = learner_text.strip()
         evals[task.id] = evaluated
 
+    scale_factor = _scale_factor_for(settings, profile=profile)
     raw_total = round(
         sum(float((evals.get(t.id) or {}).get("raw_score", 0.0)) for t in loaded.tasks),
         2,
     )
-    scaled_score = round(raw_total * settings.score_scale_factor, 2)
+    scaled_score = round(raw_total * scale_factor, 2)
     now = utc_now()
 
     with db_factory() as db:
@@ -757,4 +817,6 @@ async def submit_schreiben_attempt(
                 )
         db.commit()
 
-    return _format_schreiben_submitted_result(loaded, evals, row, mode, settings)
+    return _format_schreiben_submitted_result(
+        loaded, evals, row, mode, settings, profile=profile
+    )

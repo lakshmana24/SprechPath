@@ -26,6 +26,10 @@ async function signInAndAcceptConsent(page: Page, displayName: string) {
   await page.getByLabel(/understand the privacy notice/i).check();
   await page.getByRole("button", { name: /Continue to exam lobby/i }).click();
   await expect(
+    page.getByRole("heading", { name: /Choose your exam/i }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: /Continue to practice/i }).click();
+  await expect(
     page.getByRole("heading", { name: new RegExp(`Welcome back, ${displayName}`) }),
   ).toBeVisible();
 }
@@ -58,7 +62,37 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await page.getByRole("button", { name: /Continue to exam lobby/i }).click();
 
     await expect(
+      page.getByRole("heading", { name: /Choose your exam/i }),
+    ).toBeVisible();
+    // Verify cascading selects render with unavailable entries visible & disabled.
+    const langSelect = page.getByLabel("Language");
+    await expect(langSelect).toHaveValue("de");
+    await expect(
+      langSelect.locator("option[value='en']"),
+    ).toBeDisabled();
+    await expect(
+      langSelect.locator("option[value='en']"),
+    ).toContainText(/Coming soon/i);
+    await expect(
+      langSelect.locator("option[value='fr']"),
+    ).toBeDisabled();
+
+    const examSelect = page.getByLabel("Exam");
+    await expect(
+      examSelect.locator("option[value='telc']"),
+    ).toBeDisabled();
+    const levelSelect = page.getByLabel("Level");
+    await expect(
+      levelSelect.locator("option[value='de-goethe-b1']"),
+    ).toBeDisabled();
+    await expectNoSeriousA11yViolations(page, "ProfileSelector");
+
+    await page.getByRole("button", { name: /Continue to practice/i }).click();
+    await expect(
       page.getByRole("heading", { name: /Welcome back, Anna/i }),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /switch exam profile/i }),
     ).toBeVisible();
     await expectNoSeriousA11yViolations(page, "Lobby");
   });

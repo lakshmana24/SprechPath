@@ -3,7 +3,7 @@
 import json
 import logging
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -11,6 +11,9 @@ from app import prompts
 from app.config import Settings
 from app.exam import ExamSession
 from app.providers.base import ChatMessage, LLMProvider, ProviderError
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 logger = logging.getLogger("rumzhi.report")
 
@@ -33,7 +36,7 @@ def _normalize_spoken(text: str) -> str:
     return _NON_SPOKEN_CHARS_RE.sub("", text.lower())
 
 
-def filter_spoken_mistakes(mistakes: list[MistakeItem]) -> list[MistakeItem]:
+def filter_spoken_mistakes(mistakes: list["MistakeItem"]) -> list["MistakeItem"]:
     """Drop non-spoken STT artifact corrections (only punctuation, case, or word spacing)."""
     return [
         item
@@ -118,8 +121,28 @@ async def generate_report(
     turns: list[tuple[str, str, str]],
     llm: LLMProvider,
     settings: Settings,
+    profile: "ExamProfile | None" = None,
 ) -> ExamReport:
     """Generate and validate an ExamReport, retrying once on invalid JSON."""
+    active_profile = profile or session.profile
+    pack = active_profile.prompts if active_profile is not None else None
+    disclaimer = (
+        active_profile.non_affiliation_notice
+        if active_profile is not None
+        else PRACTICE_DISCLAIMER
+    )
+    fallback_phrases = (
+        list(pack.fallback_phrases)
+        if pack is not None
+        else [
+            "Wie heißt du und woher kommst du? (What is your name and where are you from?)",
+            "Ich komme aus ... und lerne hier Deutsch. (I come from ... and learn German here.)",
+            "Können wir uns am Freitag um 15 Uhr treffen? (Can we meet on Friday at 3 pm?)",
+            "Tut mir leid, da habe ich leider keine Zeit. (Sorry, I do not have time then.)",
+            "Das ist eine gute Idee, einverstanden! (That is a good idea, agreed!)",
+        ]
+    )
+
     talk_share = session.talk_share.summary(settings.min_user_talk_share)
     low_flagged = any(
         bool(part_stats.get("low_talk_share"))
@@ -135,13 +158,18 @@ async def generate_report(
             low_note=low_note,
             reason="Not enough candidate speech was recorded to estimate rubric scores.",
             model="fallback",
+            disclaimer=disclaimer,
+            fallback_phrases=fallback_phrases,
         )
 
+    sys_prompt = pack.report_system_prompt if pack else prompts.REPORT_SYSTEM_PROMPT
+    user_tpl = pack.report_user_prompt if pack else prompts.REPORT_USER_PROMPT
+    retry_tpl = pack.report_retry_prompt if pack else prompts.REPORT_RETRY_PROMPT
     messages = [
-        ChatMessage(role="system", content=prompts.REPORT_SYSTEM_PROMPT),
+        ChatMessage(role="system", content=sys_prompt),
         ChatMessage(
             role="user",
-            content=prompts.REPORT_USER_PROMPT.format(
+            content=user_tpl.format(
                 display_name=session.display_name,
                 talk_share_json=json.dumps(talk_share, ensure_ascii=False),
                 transcript_text=_format_transcript_for_prompt(turns),
@@ -161,7 +189,7 @@ async def generate_report(
             call_messages.append(
                 ChatMessage(
                     role="user",
-                    content=prompts.REPORT_RETRY_PROMPT.format(error=last_error),
+                    content=retry_tpl.format(error=last_error),
                 )
             )
 
@@ -183,6 +211,7 @@ async def generate_report(
         try:
             parsed = LLMReportPayload.model_validate_json(last_raw)
             return ExamReport(
+                disclaimer=disclaimer,
                 task_fulfilment=RubricDisplay(**parsed.task_fulfilment.model_dump()),
                 language=RubricDisplay(**parsed.language.model_dump()),
                 mistakes=filter_spoken_mistakes(parsed.mistakes),
@@ -207,6 +236,8 @@ async def generate_report(
         low_note=low_note,
         reason="Automatic rubric scoring was temporarily unavailable; review your talk share and transcript.",
         model="fallback",
+        disclaimer=disclaimer,
+        fallback_phrases=fallback_phrases,
     )
 
 
@@ -217,12 +248,16 @@ def _build_fallback_report(
     low_note: str | None,
     reason: str,
     model: str,
+    disclaimer: str = PRACTICE_DISCLAIMER,
+    fallback_phrases: list[str] | None = None,
 ) -> ExamReport:
     return ExamReport(
+        disclaimer=disclaimer,
         task_fulfilment=RubricDisplay(score=None, reason=reason, examples=[]),
         language=RubricDisplay(score=None, reason=reason, examples=[]),
         mistakes=[],
-        phrases_to_practise=[
+        phrases_to_practise=fallback_phrases
+        or [
             "Wie heißt du und woher kommst du? (What is your name and where are you from?)",
             "Ich komme aus ... und lerne hier Deutsch. (I come from ... and learn German here.)",
             "Können wir uns am Freitag um 15 Uhr treffen? (Can we meet on Friday at 3 pm?)",

@@ -3,11 +3,14 @@
 import json
 import re
 from pathlib import Path
-from typing import Annotated, Any, Literal, Union
+from typing import TYPE_CHECKING, Annotated, Any, Literal, Union
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from app.config import Settings, resolve_repo_path
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 ModuleName = Literal["lesen", "hoeren", "schreiben"]
 ItemStatus = Literal["draft", "machine_checked", "needs_fix", "approved", "rejected"]
@@ -354,8 +357,44 @@ def iter_set_items(module_set: ModuleSet) -> list[Any]:
     return [item for teil in module_set.teile for item in teil.items]
 
 
-def check_a2_texts(texts: list[str], settings: Settings) -> list[str]:
-    """Validate German texts against configured A2 sentence length and banned structures."""
+def _resolve_content_root(
+    settings: Settings, profile: "ExamProfile | None" = None
+) -> Path:
+    if profile is not None:
+        return profile.resolve_content_dir()
+    return resolve_repo_path(settings.content_dir)
+
+
+def _expected_count_for(
+    module: ModuleName, profile: "ExamProfile | None" = None
+) -> int:
+    if profile is not None and module in profile.modules:
+        return profile.expected_items_for(module)
+    return _DEFAULT_EXPECTED_COUNTS[module]
+
+
+def check_a2_texts(
+    texts: list[str],
+    settings: Settings,
+    *,
+    profile: "ExamProfile | None" = None,
+) -> list[str]:
+    """Validate texts against configured level sentence limits and banned structures."""
+    max_avg = (
+        profile.language_limits.max_avg_sentence_words
+        if profile is not None
+        else settings.a2_max_avg_sentence_words
+    )
+    max_sent = (
+        profile.language_limits.max_sentence_words
+        if profile is not None
+        else settings.a2_max_sentence_words
+    )
+    banned_patterns = (
+        profile.language_limits.banned_patterns
+        if profile is not None
+        else settings.a2_banned_patterns
+    )
     flags: list[str] = []
     sentences: list[str] = []
     for block in texts:
@@ -368,17 +407,17 @@ def check_a2_texts(texts: list[str], settings: Settings) -> list[str]:
         lengths = [len(s.split()) for s in sentences]
         avg_words = sum(lengths) / len(lengths)
         max_words = max(lengths)
-        if avg_words > settings.a2_max_avg_sentence_words:
+        if avg_words > max_avg:
             flags.append(
-                f"Average sentence length {avg_words:.1f} exceeds {settings.a2_max_avg_sentence_words}"
+                f"Average sentence length {avg_words:.1f} exceeds {max_avg}"
             )
-        if max_words > settings.a2_max_sentence_words:
+        if max_words > max_sent:
             flags.append(
-                f"Sentence with {max_words} words exceeds hard max {settings.a2_max_sentence_words}"
+                f"Sentence with {max_words} words exceeds hard max {max_sent}"
             )
 
     joined = "\n".join(texts)
-    for pattern in settings.a2_banned_patterns:
+    for pattern in banned_patterns:
         match = re.search(pattern, joined, flags=re.IGNORECASE)
         if match:
             flags.append(
@@ -464,9 +503,11 @@ def load_module_set(
     module: ModuleName,
     set_id: str,
     settings: Settings,
+    *,
+    profile: "ExamProfile | None" = None,
 ) -> ModuleSet:
     """Load a module set, enforcing the approval gate unless ALLOW_UNAPPROVED_CONTENT=true."""
-    base_dir = resolve_repo_path(settings.content_dir) / module
+    base_dir = _resolve_content_root(settings, profile) / module
     file_path = base_dir / f"{set_id}.json"
     if not file_path.exists():
         raise FileNotFoundError(f"Content set not found: {module}/{set_id}")
@@ -631,18 +672,27 @@ def to_public_payload(module_set: ModuleSet) -> dict[str, Any]:
     }
 
 
-def list_modules_summary(settings: Settings) -> dict[str, list[dict[str, Any]]]:
+def list_modules_summary(
+    settings: Settings,
+    *,
+    profile: "ExamProfile | None" = None,
+) -> dict[str, list[dict[str, Any]]]:
     """Return available sets per module, enforcing ALLOW_UNAPPROVED_CONTENT."""
-    root = resolve_repo_path(settings.content_dir)
+    root = _resolve_content_root(settings, profile)
     summary: dict[str, list[dict[str, Any]]] = {
         "lesen": [],
         "hoeren": [],
         "schreiben": [],
     }
     for module in ("lesen", "hoeren", "schreiben"):
+        if profile is not None and (
+            module not in profile.modules or not profile.modules[module].enabled
+        ):
+            continue
         mod_dir = root / module
         if not mod_dir.exists():
             continue
+        expected_count = _expected_count_for(module, profile)
         for json_file in sorted(mod_dir.glob("*.json")):
             parsed = validate_content_file(json_file, module)
             items = iter_set_items(parsed)
@@ -659,10 +709,10 @@ def list_modules_summary(settings: Settings) -> dict[str, list[dict[str, Any]]]:
                     "set_id": parsed.set_id,
                     "approved_items": approved_count,
                     "total_items": total_count,
-                    "expected_items": _DEFAULT_EXPECTED_COUNTS[module],
-                    "complete": approved_count == _DEFAULT_EXPECTED_COUNTS[module]
+                    "expected_items": expected_count,
+                    "complete": approved_count == expected_count
                     if not settings.allow_unapproved_content
-                    else total_count == _DEFAULT_EXPECTED_COUNTS[module],
+                    else total_count == expected_count,
                     "available_teile": available_teile,
                 }
             )

@@ -27,7 +27,8 @@ from app.providers import (
 from app.voices import VoiceSpec, assign_speaking_voices, load_voices_config
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
-_CONTENT_ROOT = _REPO_ROOT / "backend" / "content"
+_CONTENT_ROOT = _REPO_ROOT / "backend" / "content" / "profiles" / "de-goethe-a2"
+_VOICES_CONFIG = _REPO_ROOT / "backend" / "content" / "voices" / "de.json"
 
 
 def test_fake_providers_forbidden_in_prod(tmp_path: Path) -> None:
@@ -101,7 +102,7 @@ def test_served_approved_content_respects_a2_limits() -> None:
 
 def test_voices_config_has_calibrated_genders_and_varies_roles() -> None:
     """voices.json must specify male/female genders so Examiner & Partner vary cleanly."""
-    configured = load_voices_config(_CONTENT_ROOT / "voices.json")
+    configured = load_voices_config(_VOICES_CONFIG)
     assert len(configured) >= 3
     genders = {v.gender for v in configured.values() if v.enabled}
     assert {"male", "female"}.issubset(genders)

@@ -8,6 +8,9 @@ import { AnimatedCounter, ProgressBar } from "./ui/MotionPrimitives";
 
 interface MockExamRunnerProps {
   initialMock: MockExamState;
+  profileId: string;
+  speechRecognitionLang?: string;
+  ttsVoiceLang?: string;
   onExitLobby: () => void;
   onOpenDashboard: () => void;
 }
@@ -28,6 +31,9 @@ function isStageActive(stage: MockStage, key: "lesen" | "hoeren" | "schreiben" |
 
 export function MockExamRunner({
   initialMock,
+  profileId,
+  speechRecognitionLang,
+  ttsVoiceLang,
   onExitLobby,
   onOpenDashboard,
 }: MockExamRunnerProps) {
@@ -297,6 +303,9 @@ export function MockExamRunner({
         (mockState.stage === "break_sprechen" && sprechenStarted)) && (
         <ExamRoom
           mockId={mockState.mock_id}
+          profileId={profileId}
+          speechRecognitionLang={speechRecognitionLang}
+          ttsVoiceLang={ttsVoiceLang}
           onExitLobby={onExitLobby}
           onReportReady={() => void refreshMock()}
           onMockComplete={() => void refreshMock()}

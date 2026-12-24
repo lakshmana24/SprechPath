@@ -72,6 +72,9 @@ class ExamSessionRow(Base):
     __tablename__ = "sessions"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    profile_id: Mapped[str] = mapped_column(
+        String(64), index=True, nullable=False, default="de-goethe-a2"
+    )
     display_name: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
     started_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False
@@ -139,6 +142,9 @@ class AttemptRow(Base):
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    profile_id: Mapped[str] = mapped_column(
+        String(64), index=True, nullable=False, default="de-goethe-a2"
+    )
     user_display_name: Mapped[str] = mapped_column(
         String(64), index=True, nullable=False
     )
@@ -188,6 +194,9 @@ class MockExamRow(Base):
     __tablename__ = "mock_exams"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    profile_id: Mapped[str] = mapped_column(
+        String(64), index=True, nullable=False, default="de-goethe-a2"
+    )
     user_display_name: Mapped[str] = mapped_column(
         String(64), index=True, nullable=False
     )
@@ -227,6 +236,7 @@ def create_exam_session(
     session_factory: sessionmaker[Session],
     *,
     display_name: str,
+    profile_id: str = "de-goethe-a2",
     voice_seed: int | None = None,
     voice_assignment_json: str | None = None,
 ) -> str:
@@ -235,6 +245,7 @@ def create_exam_session(
     with session_factory() as db:
         row = ExamSessionRow(
             id=session_id,
+            profile_id=profile_id,
             display_name=display_name,
             started_at=utc_now(),
             ended_at=None,
@@ -310,7 +321,10 @@ def mark_session_ended(
 
 
 def list_user_sessions(
-    session_factory: sessionmaker[Session], *, display_name: str
+    session_factory: sessionmaker[Session],
+    *,
+    display_name: str,
+    profile_id: str | None = None,
 ) -> list[dict[str, object]]:
     """Return past sessions for display_name ordered newest first."""
     with session_factory() as db:
@@ -318,12 +332,15 @@ def list_user_sessions(
             select(ExamSessionRow, ReportRow.session_id)
             .outerjoin(ReportRow, ReportRow.session_id == ExamSessionRow.id)
             .where(ExamSessionRow.display_name == display_name)
-            .order_by(desc(ExamSessionRow.started_at))
         )
+        if profile_id is not None:
+            stmt = stmt.where(ExamSessionRow.profile_id == profile_id)
+        stmt = stmt.order_by(desc(ExamSessionRow.started_at))
         rows = db.execute(stmt).all()
         return [
             {
                 "id": sess.id,
+                "profile_id": sess.profile_id,
                 "display_name": sess.display_name,
                 "started_at": sess.started_at.isoformat(),
                 "ended_at": sess.ended_at.isoformat() if sess.ended_at else None,
@@ -355,6 +372,7 @@ def get_session_report_for_user(
         return {
             "session": {
                 "id": session_row.id,
+                "profile_id": session_row.profile_id,
                 "display_name": session_row.display_name,
                 "started_at": session_row.started_at.isoformat(),
                 "ended_at": (
@@ -377,29 +395,29 @@ def get_session_report_for_user(
 
 
 def get_user_overview(
-    session_factory: sessionmaker[Session], *, display_name: str
+    session_factory: sessionmaker[Session],
+    *,
+    display_name: str,
+    profile_id: str | None = None,
 ) -> dict[str, object]:
     """Return lightweight per-skill attempt counts, speaking sessions, and mistake counts."""
     with session_factory() as db:
-        speaking_completed = (
-            db.execute(
-                select(ExamSessionRow.id).where(
-                    ExamSessionRow.display_name == display_name,
-                    ExamSessionRow.status == "completed",
-                )
-            )
-            .scalars()
-            .all()
+        speaking_stmt = select(ExamSessionRow.id).where(
+            ExamSessionRow.display_name == display_name,
+            ExamSessionRow.status == "completed",
         )
+        if profile_id is not None:
+            speaking_stmt = speaking_stmt.where(ExamSessionRow.profile_id == profile_id)
+        speaking_completed = db.execute(speaking_stmt).scalars().all()
+
+        attempt_stmt = select(AttemptRow).where(
+            AttemptRow.user_display_name == display_name,
+            AttemptRow.status == "submitted",
+        )
+        if profile_id is not None:
+            attempt_stmt = attempt_stmt.where(AttemptRow.profile_id == profile_id)
         attempts = (
-            db.execute(
-                select(AttemptRow)
-                .where(
-                    AttemptRow.user_display_name == display_name,
-                    AttemptRow.status == "submitted",
-                )
-                .order_by(desc(AttemptRow.finished_at))
-            )
+            db.execute(attempt_stmt.order_by(desc(AttemptRow.finished_at)))
             .scalars()
             .all()
         )

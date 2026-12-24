@@ -1,7 +1,7 @@
 """Full 4-module Goethe A2 mock exam orchestration and Sprechen /25 mapping."""
 
 import json
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from uuid import uuid4
 
 from sqlalchemy.orm import Session, sessionmaker
@@ -10,6 +10,9 @@ from app.attempts import get_attempt, start_attempt
 from app.config import Settings
 from app.content_bank import list_modules_summary
 from app.db import AttemptRow, ExamSessionRow, MockExamRow, ReportRow, utc_now
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 PRACTICE_DISCLAIMER = (
     "Practice estimate only, not an official result. "
@@ -21,13 +24,20 @@ PRACTICE_DISCLAIMER = (
 def map_sprechen_report_to_25(
     report_data: dict[str, Any] | None,
     settings: Settings,
+    *,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
-    """Map Sprechen 1–5 rubric scores (without pronunciation) to a 0–25 estimate."""
-    formula = settings.sprechen_score_formula.strip().lower()
+    """Map Sprechen 1–5 rubric scores (without pronunciation) to a scaled oral estimate."""
+    formula = (
+        profile.scoring.sprechen_score_formula
+        if profile is not None
+        else settings.sprechen_score_formula
+    ).strip().lower()
+    oral_max = float(profile.scoring.oral_max) if profile is not None else 25.0
     if not report_data:
         return {
             "scaled_score": 0.0,
-            "max_scaled": 25.0,
+            "max_scaled": oral_max,
             "formula": formula,
             "task_fulfilment_score": None,
             "language_score": None,
@@ -39,7 +49,7 @@ def map_sprechen_report_to_25(
     if tf is None or lang is None:
         return {
             "scaled_score": 0.0,
-            "max_scaled": 25.0,
+            "max_scaled": oral_max,
             "formula": formula,
             "task_fulfilment_score": tf,
             "language_score": lang,
@@ -48,15 +58,14 @@ def map_sprechen_report_to_25(
 
     total_rubric = float(tf) + float(lang)  # 2.0 .. 10.0
     if formula == "conservative":
-        # Caps maximum at 20/25 when pronunciation (0..5) is unassessed.
-        scaled = round((total_rubric / 10.0) * 20.0, 2)
+        # Caps maximum at 80% of oral_max when pronunciation is unassessed.
+        scaled = round((total_rubric / 10.0) * (oral_max * 0.8), 2)
     else:
-        # "default": maps average of task_fulfilment + language linearly onto 0..25 (3+3 -> 15.0 pass).
-        scaled = round((total_rubric / 10.0) * 25.0, 2)
+        scaled = round((total_rubric / 10.0) * oral_max, 2)
 
     return {
-        "scaled_score": max(0.0, min(25.0, scaled)),
-        "max_scaled": 25.0,
+        "scaled_score": max(0.0, min(oral_max, scaled)),
+        "max_scaled": oral_max,
         "formula": formula,
         "task_fulfilment_score": int(tf),
         "language_score": int(lang),
@@ -73,9 +82,11 @@ def start_mock_exam(
     *,
     display_name: str,
     voice_pool: list[Any] | None = None,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
     """Create a 4-module mock exam and launch Lesen (timer starts now; later modules start after breaks)."""
-    summary = list_modules_summary(settings)
+    profile_id = profile.id if profile is not None else settings.default_profile_id
+    summary = list_modules_summary(settings, profile=profile)
     missing = [mod for mod in ("lesen", "hoeren", "schreiben") if not summary.get(mod)]
     if missing:
         raise ValueError(
@@ -90,6 +101,7 @@ def start_mock_exam(
         set_id=None,
         mode="mock",
         voice_pool=voice_pool,
+        profile=profile,
     )
     mock_id = str(uuid4())
     now = utc_now()
@@ -98,6 +110,7 @@ def start_mock_exam(
         db.add(
             MockExamRow(
                 id=mock_id,
+                profile_id=profile_id,
                 user_display_name=display_name,
                 started_at=now,
                 finished_at=None,
@@ -113,7 +126,11 @@ def start_mock_exam(
         db.commit()
 
     state = get_mock_exam_state(
-        db_factory, settings, mock_id=mock_id, display_name=display_name
+        db_factory,
+        settings,
+        mock_id=mock_id,
+        display_name=display_name,
+        profile=profile,
     )
     assert state is not None
     return state
@@ -126,6 +143,7 @@ def advance_mock_exam(
     mock_id: str,
     display_name: str,
     voice_pool: list[Any] | None = None,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
     """Start the next written module after a break screen with a fresh timer."""
     with db_factory() as db:
@@ -134,7 +152,11 @@ def advance_mock_exam(
             return None
         if row.finished_at is not None:
             return get_mock_exam_state(
-                db_factory, settings, mock_id=mock_id, display_name=display_name
+                db_factory,
+                settings,
+                mock_id=mock_id,
+                display_name=display_name,
+                profile=profile,
             )
         lesen_row = db.get(AttemptRow, row.lesen_attempt_id) if row.lesen_attempt_id else None
         hoeren_row = db.get(AttemptRow, row.hoeren_attempt_id) if row.hoeren_attempt_id else None
@@ -148,6 +170,7 @@ def advance_mock_exam(
             set_id=None,
             mode="mock",
             voice_pool=voice_pool,
+            profile=profile,
         )
         with db_factory() as db:
             row = db.get(MockExamRow, mock_id)
@@ -167,6 +190,7 @@ def advance_mock_exam(
             set_id=None,
             mode="mock",
             voice_pool=voice_pool,
+            profile=profile,
         )
         with db_factory() as db:
             row = db.get(MockExamRow, mock_id)
@@ -175,7 +199,11 @@ def advance_mock_exam(
                 db.commit()
 
     return get_mock_exam_state(
-        db_factory, settings, mock_id=mock_id, display_name=display_name
+        db_factory,
+        settings,
+        mock_id=mock_id,
+        display_name=display_name,
+        profile=profile,
     )
 
 
@@ -202,15 +230,20 @@ def finalize_mock_exam(
     *,
     mock_id: str,
     display_name: str,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
-    """Compute final 100-point mock result once Sprechen finishes and unlock feedback."""
+    """Compute final mock result once Sprechen finishes and unlock feedback."""
     with db_factory() as db:
         row = db.get(MockExamRow, mock_id)
         if row is None or row.user_display_name != display_name:
             return None
         if row.finished_at is not None and row.breakdown_json:
             return get_mock_exam_state(
-                db_factory, settings, mock_id=mock_id, display_name=display_name
+                db_factory,
+                settings,
+                mock_id=mock_id,
+                display_name=display_name,
+                profile=profile,
             )
 
         lesen_row = db.get(AttemptRow, row.lesen_attempt_id) if row.lesen_attempt_id else None
@@ -234,7 +267,34 @@ def finalize_mock_exam(
         raise ValueError("All 4 modules must be completed before finalizing the mock exam.")
 
     report_json = json.loads(sprechen_report.json)
-    sprechen_mapped = map_sprechen_report_to_25(report_json, settings)
+    sprechen_mapped = map_sprechen_report_to_25(
+        report_json, settings, profile=profile
+    )
+
+    pass_total = (
+        profile.scoring.pass_total if profile is not None else settings.pass_total
+    )
+    pass_written_min = (
+        profile.scoring.pass_written_min
+        if profile is not None
+        else settings.pass_written_min
+    )
+    pass_oral_min = (
+        profile.scoring.pass_oral_min
+        if profile is not None
+        else settings.pass_oral_min
+    )
+    written_max = (
+        float(profile.scoring.written_max) if profile is not None else 75.0
+    )
+    oral_max = float(profile.scoring.oral_max) if profile is not None else 25.0
+    total_max = float(profile.scoring.total_max) if profile is not None else 100.0
+    disclaimer = (
+        f"{profile.non_affiliation_notice} "
+        "Sprechen is a rough estimate and pronunciation is not assessed in this version."
+        if profile is not None
+        else PRACTICE_DISCLAIMER
+    )
 
     lesen_scaled = float(lesen_row.scaled_score or 0.0)
     hoeren_scaled = float(hoeren_row.scaled_score or 0.0)
@@ -244,46 +304,46 @@ def finalize_mock_exam(
     written_total = round(lesen_scaled + hoeren_scaled + schreiben_scaled, 2)
     total_score = round(written_total + oral_scaled, 2)
     passed = (
-        total_score >= settings.pass_total
-        and written_total >= settings.pass_written_min
-        and oral_scaled >= settings.pass_oral_min
+        total_score >= pass_total
+        and written_total >= pass_written_min
+        and oral_scaled >= pass_oral_min
     )
 
     breakdown: dict[str, Any] = {
         "written_total": written_total,
-        "written_max": 75.0,
+        "written_max": written_max,
         "oral_total": oral_scaled,
-        "oral_max": 25.0,
+        "oral_max": oral_max,
         "total_score": total_score,
-        "total_max": 100.0,
+        "total_max": total_max,
         "pass_rules": {
-            "pass_total": settings.pass_total,
-            "pass_written_min": settings.pass_written_min,
-            "pass_oral_min": settings.pass_oral_min,
+            "pass_total": pass_total,
+            "pass_written_min": pass_written_min,
+            "pass_oral_min": pass_oral_min,
         },
         "passed": passed,
-        "disclaimer": PRACTICE_DISCLAIMER,
+        "disclaimer": disclaimer,
         "modules": {
             "lesen": {
                 "set_id": lesen_row.set_id,
                 "raw_score": float(lesen_row.raw_score or 0.0),
-                "max_raw": 20.0,
+                "max_raw": profile.module_max_raw("lesen") if profile else 20.0,
                 "scaled_score": lesen_scaled,
-                "max_scaled": 25.0,
+                "max_scaled": profile.module_max_scaled("lesen") if profile else 25.0,
             },
             "hoeren": {
                 "set_id": hoeren_row.set_id,
                 "raw_score": float(hoeren_row.raw_score or 0.0),
-                "max_raw": 20.0,
+                "max_raw": profile.module_max_raw("hoeren") if profile else 20.0,
                 "scaled_score": hoeren_scaled,
-                "max_scaled": 25.0,
+                "max_scaled": profile.module_max_scaled("hoeren") if profile else 25.0,
             },
             "schreiben": {
                 "set_id": schreiben_row.set_id,
                 "raw_score": float(schreiben_row.raw_score or 0.0),
-                "max_raw": 20.0,
+                "max_raw": profile.module_max_raw("schreiben") if profile else 20.0,
                 "scaled_score": schreiben_scaled,
-                "max_scaled": 25.0,
+                "max_scaled": profile.module_max_scaled("schreiben") if profile else 25.0,
             },
             "sprechen": {
                 "session_id": row.sprechen_session_id,
@@ -304,7 +364,11 @@ def finalize_mock_exam(
         db.commit()
 
     return get_mock_exam_state(
-        db_factory, settings, mock_id=mock_id, display_name=display_name
+        db_factory,
+        settings,
+        mock_id=mock_id,
+        display_name=display_name,
+        profile=profile,
     )
 
 
@@ -314,8 +378,9 @@ def get_mock_exam_state(
     *,
     mock_id: str,
     display_name: str,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any] | None:
-    """Return mock exam stage, active attempt (for resume), or unlocked final 100-pt result."""
+    """Return mock exam stage, active attempt (for resume), or unlocked final breakdown."""
     with db_factory() as db:
         row = db.get(MockExamRow, mock_id)
         if row is None or row.user_display_name != display_name:
@@ -335,6 +400,7 @@ def get_mock_exam_state(
     if row.finished_at is not None and row.breakdown_json:
         return {
             "mock_id": row.id,
+            "profile_id": row.profile_id,
             "stage": "completed",
             "started_at": row.started_at.isoformat(),
             "finished_at": row.finished_at.isoformat(),
@@ -359,7 +425,11 @@ def get_mock_exam_state(
         and sprechen_report is not None
     ):
         return finalize_mock_exam(
-            db_factory, settings, mock_id=mock_id, display_name=display_name
+            db_factory,
+            settings,
+            mock_id=mock_id,
+            display_name=display_name,
+            profile=profile,
         )
 
     def _status_of(att: AttemptRow | None) -> str:
@@ -387,6 +457,7 @@ def get_mock_exam_state(
                 settings,
                 attempt_id=lesen_row.id,
                 display_name=display_name,
+                profile=profile,
             )
     elif hoeren_row is None:
         stage = "break_hoeren"
@@ -397,6 +468,7 @@ def get_mock_exam_state(
             settings,
             attempt_id=hoeren_row.id,
             display_name=display_name,
+            profile=profile,
         )
     elif schreiben_row is None:
         stage = "break_schreiben"
@@ -407,12 +479,14 @@ def get_mock_exam_state(
             settings,
             attempt_id=schreiben_row.id,
             display_name=display_name,
+            profile=profile,
         )
     else:
         stage = "break_sprechen"
 
     return {
         "mock_id": row.id,
+        "profile_id": row.profile_id,
         "stage": stage,
         "started_at": row.started_at.isoformat(),
         "finished_at": None,

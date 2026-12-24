@@ -5,13 +5,12 @@ import asyncio
 import sys
 
 from app.config import Settings, get_settings, resolve_repo_path
+from app.profiles import get_default_profile
 from app.providers.base import ProviderError
 from app.providers.tts_piper import PiperTTSProvider
 from app.voices import scan_voice_pool
 
-AUDITION_SENTENCE = (
-    "Guten Tag! Ich bin eine deutsche Stimme für die Prüfung Goethe-Zertifikat A2."
-)
+AUDITION_SENTENCE = get_default_profile(get_settings()).prompts.audition_sentence
 
 
 async def _run_audition(settings: Settings, text: str) -> int:

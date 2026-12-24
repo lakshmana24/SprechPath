@@ -3,7 +3,7 @@
 import json
 import logging
 import re
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -12,6 +12,9 @@ from app.config import Settings
 from app.content_bank import SchreibenTask
 from app.providers.base import ChatMessage, LLMProvider, ProviderError
 from app.report import strip_json_fences
+
+if TYPE_CHECKING:
+    from app.profiles import ExamProfile
 
 logger = logging.getLogger("rumzhi.schreiben")
 
@@ -196,6 +199,7 @@ async def evaluate_schreiben_task(
     learner_text: str,
     llm: LLMProvider,
     settings: Settings,
+    profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
     """Evaluate one Schreiben task: deterministic checks first, then 1 strict-JSON LLM call."""
     deterministic = run_deterministic_checks(learner_text, task)
@@ -207,7 +211,23 @@ async def evaluate_schreiben_task(
             reason="No text was submitted for this task.",
         )
 
-    safe_user_prompt = prompts.SCHREIBEN_EVAL_USER_PROMPT.format(
+    pack = profile.prompts if profile is not None else None
+    sys_prompt = (
+        pack.schreiben_eval_system_prompt
+        if pack
+        else prompts.SCHREIBEN_EVAL_SYSTEM_PROMPT
+    )
+    user_tpl = (
+        pack.schreiben_eval_user_prompt
+        if pack
+        else prompts.SCHREIBEN_EVAL_USER_PROMPT
+    )
+    retry_tpl = (
+        pack.schreiben_eval_retry_prompt
+        if pack
+        else prompts.SCHREIBEN_EVAL_RETRY_PROMPT
+    )
+    safe_user_prompt = user_tpl.format(
         task_type=task.task_type,
         teil=task.teil,
         register=task.address_register,
@@ -227,7 +247,7 @@ async def evaluate_schreiben_task(
     )
 
     messages = [
-        ChatMessage(role="system", content=prompts.SCHREIBEN_EVAL_SYSTEM_PROMPT),
+        ChatMessage(role="system", content=sys_prompt),
         ChatMessage(role="user", content=safe_user_prompt),
     ]
 
@@ -269,7 +289,7 @@ async def evaluate_schreiben_task(
                     ChatMessage(role="assistant", content=response.text),
                     ChatMessage(
                         role="user",
-                        content=prompts.SCHREIBEN_EVAL_RETRY_PROMPT.format(
+                        content=retry_tpl.format(
                             error=last_error[:160]
                         ),
                     ),

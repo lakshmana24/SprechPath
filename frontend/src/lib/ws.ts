@@ -175,14 +175,19 @@ export class ExamSocket {
 
   connect(
     handlers: ExamSocketHandlers,
-    options?: { mockId?: string | null },
+    options?: { mockId?: string | null; profileId?: string | null },
   ): void {
     this.disposed = false;
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const query = options?.mockId
-      ? `?mock_id=${encodeURIComponent(options.mockId)}`
-      : "";
-    const url = `${protocol}//${window.location.host}/ws/exam${query}`;
+    const params = new URLSearchParams();
+    if (options?.mockId) {
+      params.set("mock_id", options.mockId);
+    }
+    if (options?.profileId) {
+      params.set("profile", options.profileId);
+    }
+    const qs = params.toString();
+    const url = `${protocol}//${window.location.host}/ws/exam${qs ? `?${qs}` : ""}`;
     const socket = new WebSocket(url);
     this.ws = socket;
 
@@ -655,4 +660,76 @@ export interface MistakeRetrySubmitResult {
     correct: boolean;
     rationale: string;
   }[];
+}
+
+export interface CatalogLevel {
+  code: string;
+  name: string;
+  profile_id: string;
+  available: boolean;
+}
+
+export interface CatalogExam {
+  code: string;
+  name: string;
+  levels: CatalogLevel[];
+}
+
+export interface CatalogLanguage {
+  code: string;
+  name: string;
+  native_name?: string | null;
+  exams: CatalogExam[];
+}
+
+export interface CatalogFile {
+  default_profile_id: string;
+  languages: CatalogLanguage[];
+}
+
+export interface ProfileModuleSpec {
+  enabled: boolean;
+  label: string;
+  parts: number;
+  expected_items: number;
+  timer_minutes: number;
+  max_raw: number;
+  max_scaled: number;
+}
+
+export interface PublicExamProfile {
+  id: string;
+  available: boolean;
+  language_code: string;
+  language_name: string;
+  exam_code: string;
+  exam_name: string;
+  level_code: string;
+  level_name: string;
+  display_name: string;
+  suite_title: string;
+  short_label: string;
+  non_affiliation_notice: string;
+  locale: {
+    speech_recognition_lang: string;
+    tts_voice_lang: string;
+  };
+  scoring: {
+    scale_factor: number;
+    pass_total: number;
+    pass_written_min: number;
+    pass_oral_min: number;
+    written_max: number;
+    oral_max: number;
+    total_max: number;
+    module_max_scaled: number;
+    sprechen_score_formula: string;
+  };
+  modules: Record<string, ProfileModuleSpec>;
+}
+
+export interface CatalogResponse {
+  default_profile_id: string;
+  catalog: CatalogFile;
+  profiles: Record<string, PublicExamProfile>;
 }

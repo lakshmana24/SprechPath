@@ -2,11 +2,12 @@ import { useEffect, useState } from "react";
 import type { SessionReportRecord, SessionSummaryItem } from "../lib/ws";
 
 interface HistoryProps {
+  profileId: string;
   onBackToLobby: () => void;
   onOpenReport: (record: SessionReportRecord) => void;
 }
 
-export function History({ onBackToLobby, onOpenReport }: HistoryProps) {
+export function History({ profileId, onBackToLobby, onOpenReport }: HistoryProps) {
   const [sessions, setSessions] = useState<SessionSummaryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingId, setLoadingId] = useState<string | null>(null);
@@ -17,10 +18,13 @@ export function History({ onBackToLobby, onOpenReport }: HistoryProps) {
 
     async function fetchSessions() {
       try {
-        const res = await fetch("/api/sessions", {
-          signal: controller.signal,
-          credentials: "include",
-        });
+        const res = await fetch(
+          `/api/sessions?profile=${encodeURIComponent(profileId)}`,
+          {
+            signal: controller.signal,
+            credentials: "include",
+          },
+        );
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
@@ -37,7 +41,7 @@ export function History({ onBackToLobby, onOpenReport }: HistoryProps) {
 
     void fetchSessions();
     return () => controller.abort();
-  }, []);
+  }, [profileId]);
 
   async function handleViewReport(sessionId: string) {
     setError(null);

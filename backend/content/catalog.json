@@ -1,0 +1,80 @@
+{
+  "default_profile_id": "de-goethe-a2",
+  "languages": [
+    {
+      "code": "de",
+      "name": "German",
+      "native_name": "Deutsch",
+      "exams": [
+        {
+          "code": "goethe",
+          "name": "Goethe-Zertifikat",
+          "levels": [
+            {
+              "code": "A2",
+              "name": "A2",
+              "profile_id": "de-goethe-a2",
+              "available": true
+            },
+            {
+              "code": "B1",
+              "name": "B1",
+              "profile_id": "de-goethe-b1",
+              "available": false
+            }
+          ]
+        },
+        {
+          "code": "telc",
+          "name": "telc",
+          "levels": [
+            {
+              "code": "A2",
+              "name": "A2",
+              "profile_id": "de-telc-a2",
+              "available": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "en",
+      "name": "English",
+      "native_name": "English",
+      "exams": [
+        {
+          "code": "ielts",
+          "name": "IELTS",
+          "levels": [
+            {
+              "code": "Academic",
+              "name": "Academic",
+              "profile_id": "en-ielts",
+              "available": false
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "fr",
+      "name": "French",
+      "native_name": "Français",
+      "exams": [
+        {
+          "code": "delf",
+          "name": "DELF",
+          "levels": [
+            {
+              "code": "A2",
+              "name": "A2",
+              "profile_id": "fr-delf-a2",
+              "available": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -39,3 +39,6 @@ exports/
 frontend/playwright-report/
 frontend/test-results/
 frontend/e2e/.tmp/
+
+#md
+GEMINI.md
