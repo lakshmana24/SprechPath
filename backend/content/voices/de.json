@@ -20,6 +20,20 @@
       "gender": "male",
       "enabled": true,
       "length_scale": null
+    },
+    {
+      "id": "de_DE-karlsson-low",
+      "display_name": "Karlsson (Male)",
+      "gender": "male",
+      "enabled": true,
+      "length_scale": null
+    },
+    {
+      "id": "de_DE-pavoque-low",
+      "display_name": "Pavoque (Male)",
+      "gender": "male",
+      "enabled": true,
+      "length_scale": null
     }
   ]
 }

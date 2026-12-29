@@ -78,11 +78,11 @@
   --rz-accent-hover: var(--rz-brand-hover);
   --rz-accent-text: var(--rz-brand-fg);
 
-  /* Typography (system stacks; swap these tokens when custom fonts are added later) */
+  /* Typography (self-hosted wordmark subsets via @fontsource; system body stacks) */
   --rz-font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --rz-font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Consolas, monospace;
-  --rz-font-wordmark-latin: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --rz-font-wordmark-tamil: system-ui, "Nirmala UI", "Latha", sans-serif;
+  --rz-font-wordmark-latin: "Unbounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --rz-font-wordmark-tamil: "Noto Sans Tamil", system-ui, "Nirmala UI", "Latha", sans-serif;
 
   /* Type scale */
   --rz-text-xs: 0.75rem;

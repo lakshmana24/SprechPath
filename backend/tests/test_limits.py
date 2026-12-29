@@ -71,6 +71,7 @@ def test_websocket_refuses_fourth_concurrent_session() -> None:
             secret_key="test-secret",
             invite_codes=["code1"],
             max_concurrent_sessions=3,
+            tts_provider="browser",
         )
     )
     client = TestClient(app)

@@ -65,6 +65,11 @@ def _synthesize_to_wav(
 
 def main() -> int:
     """Process newline-delimited JSON synthesis requests from stdin until EOF."""
+    if hasattr(sys.stdin, "reconfigure"):
+        sys.stdin.reconfigure(encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+
     loaded_voices: dict[str, Any] = {}
     piper_version = _get_piper_version()
 

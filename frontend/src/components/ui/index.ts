@@ -1,4 +1,5 @@
 export { BrandWordmark } from "./BrandWordmark";
+export { LoadingSplash, type LoadingSplashProps } from "./LoadingSplash";
 export { ThemeToggle } from "./ThemeToggle";
 export {
   Badge,

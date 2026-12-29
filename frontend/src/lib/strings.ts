@@ -5,6 +5,8 @@
 export const UI_STRINGS = {
   brandName: "Rumzhi",
   tagline: "For exams and everyday",
+  loginSubtitle:
+    "For exams and everyday · Skill practice · Full mocks · Real-life simulations",
   disclaimerShort:
     "Practice estimate only, not an official result. Not affiliated with Goethe-Institut or telc.",
   pronunciationNote: "Pronunciation is not assessed in this version.",

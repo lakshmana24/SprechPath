@@ -3,7 +3,9 @@ import { AppShell } from "./components/AppShell";
 import { Consent } from "./components/Consent";
 import { Lobby } from "./components/Lobby";
 import { Login } from "./components/Login";
-import { Skeleton, TooltipProvider } from "./components/ui";
+import { BrandWordmark, LoadingSplash, TooltipProvider } from "./components/ui";
+import { prefersReducedMotion } from "./lib/motion";
+import { UI_STRINGS } from "./lib/strings";
 
 const AboutPage = lazy(() =>
   import("./components/AboutPage").then((m) => ({ default: m.AboutPage })),
@@ -80,6 +82,8 @@ interface MeResponse {
 }
 
 const PROFILE_STORAGE_KEY = "rumzhi_profile_id";
+const SPLASH_MIN_MS = 1900;
+const SPLASH_EXIT_MS = 300;
 
 function getInitialRoute(): AppRoute {
   const legacyPath = hashToPath(window.location.hash);
@@ -95,6 +99,12 @@ export function App() {
   const [healthError, setHealthError] = useState<string | null>(null);
   const [user, setUser] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
+  const [splashMinDone, setSplashMinDone] = useState<boolean>(() =>
+    prefersReducedMotion(),
+  );
+  const [splashMounted, setSplashMounted] = useState<boolean>(
+    () => !prefersReducedMotion(),
+  );
   const [consentAccepted, setConsentAccepted] = useState<boolean>(
     () => window.sessionStorage.getItem("rumzhi_consent") === "accepted",
   );
@@ -205,6 +215,33 @@ export function App() {
     void boot();
     return () => controller.abort();
   }, [loadCatalog, syncRoute]);
+
+  useEffect(() => {
+    if (splashMinDone) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setSplashMinDone(true);
+    }, SPLASH_MIN_MS);
+    return () => window.clearTimeout(timer);
+  }, [splashMinDone]);
+
+  const showSplash = !authChecked || !splashMinDone;
+
+  useEffect(() => {
+    if (showSplash) {
+      setSplashMounted(true);
+      return;
+    }
+    if (!splashMounted) {
+      return;
+    }
+    const exitDelay = prefersReducedMotion() ? 0 : SPLASH_EXIT_MS;
+    const timer = window.setTimeout(() => {
+      setSplashMounted(false);
+    }, exitDelay);
+    return () => window.clearTimeout(timer);
+  }, [showSplash, splashMounted]);
 
   // Fetch deep-linked resource whenever route changes (supports F5 refresh & resume).
   useEffect(() => {
@@ -459,12 +496,17 @@ export function App() {
     route.name !== "about" &&
     route.name !== "community";
 
-  const headerTitle = activeProfile
-    ? activeProfile.suite_title
-    : "Goethe-Zertifikat A2 Practice Suite";
+  if (!authChecked) {
+    return (
+      <TooltipProvider>
+        <LoadingSplash fullscreen />
+      </TooltipProvider>
+    );
+  }
 
   return (
     <TooltipProvider>
+      {splashMounted && <LoadingSplash fullscreen exiting={!showSplash} />}
       <AppShell
         route={route}
         onNavigate={(path) => syncRoute(path)}
@@ -476,33 +518,20 @@ export function App() {
         onSwitchProfile={() => syncRoute("/select-exam")}
         onLogout={() => void handleLogout()}
       >
-        <Suspense
-          fallback={
-            <div className="rz-card space-y-3 p-6">
-              <Skeleton height={22} width="35%" />
-              <Skeleton height={16} width="70%" />
-              <Skeleton height={120} />
-            </div>
-          }
-        >
+        <Suspense fallback={<LoadingSplash />}>
         <div
-          key={!authChecked ? "loading" : !user ? "login" : showConsentGate ? "consent" : route.name}
+          key={!user ? "login" : showConsentGate ? "consent" : route.name}
           className="rz-enter"
         >
-          {!authChecked && (
-            <div className="rz-card p-6 text-sm" style={{ color: "var(--rz-text-muted)" }}>
-              Checking service status...
-            </div>
-          )}
 
           {authChecked && !user && (
             <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center">
               <div className="rz-card w-full max-w-2xl p-6 sm:p-10">
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: "var(--rz-ink)" }}>
-                  {headerTitle}
+                  <BrandWordmark sizePx={30} />
                 </h1>
-                <p className="mt-1.5 text-sm font-medium" style={{ color: "var(--rz-text-muted)" }}>
-                  For exams and everyday · Individual modules · Full Mock · Score Reports
+                <p className="mt-2 text-sm font-medium" style={{ color: "var(--rz-text-muted)" }}>
+                  {UI_STRINGS.loginSubtitle}
                 </p>
                 <Login onSuccess={(displayName) => void handleLoginSuccess(displayName)} />
               </div>
@@ -531,9 +560,7 @@ export function App() {
           )}
 
           {authChecked && user && !showConsentGate && route.name === "select-exam" && !catalogData && (
-            <div className="rz-card p-6 text-sm" style={{ color: "var(--rz-text-muted)" }}>
-              Loading exam catalog...
-            </div>
+            <LoadingSplash />
           )}
 
           {authChecked && user && !showConsentGate && route.name === "home" && (
@@ -615,6 +642,7 @@ export function App() {
             <div className="rz-card p-4 sm:p-6">
               <Dashboard
                 profileId={activeProfileId}
+                profileLabel={activeProfile?.display_name}
                 onBackToLobby={openHome}
                 onOpenMock={(id) => syncRoute(`/mock/${id}`)}
               />

@@ -251,6 +251,102 @@ body {
   color: var(--rz-brand-text);
 }
 
+/* Calligraphic stroke-draw loading splash (rumழி) */
+.rz-splash-overlay {
+  opacity: 1;
+  transition: opacity 280ms var(--rz-ease-out);
+}
+
+.rz-splash-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rz-splash-text {
+  font-family: var(--rz-font-wordmark-latin);
+  font-weight: 700;
+  letter-spacing: -1px;
+}
+
+.rz-splash-stroke {
+  fill: transparent;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: rz-splash-draw 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+.rz-splash-latin {
+  font-family: var(--rz-font-wordmark-latin);
+  stroke: var(--rz-ink);
+  --rz-splash-fill: var(--rz-ink);
+}
+
+.rz-splash-tamil {
+  font-family: var(--rz-font-wordmark-tamil);
+  stroke: var(--rz-brand-text);
+  --rz-splash-fill: var(--rz-brand-text);
+  animation-delay: 0.25s;
+}
+
+@keyframes rz-splash-draw {
+  0% {
+    stroke-dashoffset: 320;
+    fill-opacity: 0;
+  }
+  52% {
+    stroke-dashoffset: 0;
+    fill: var(--rz-splash-fill);
+    fill-opacity: 0;
+  }
+  72% {
+    stroke-dashoffset: 0;
+    fill: var(--rz-splash-fill);
+    fill-opacity: 1;
+  }
+  88% {
+    stroke-dashoffset: 0;
+    fill: var(--rz-splash-fill);
+    fill-opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -320;
+    fill-opacity: 0;
+  }
+}
+
+.rz-splash-underline {
+  stroke: var(--rz-brand-text);
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  animation: rz-splash-underline-draw 2.2s ease-in-out infinite;
+}
+
+@keyframes rz-splash-underline-draw {
+  0%,
+  10% {
+    stroke-dashoffset: 260;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  88% {
+    stroke-dashoffset: 0;
+    opacity: 0.7;
+  }
+  100% {
+    stroke-dashoffset: -260;
+    opacity: 0;
+  }
+}
+
 button,
 select,
 input[type="text"],
@@ -271,19 +367,44 @@ textarea:focus-visible,
   outline-offset: 2px;
 }
 
-/* Radix Tabs active state + Select highlight using tokens */
+/* Radix Tabs, Select & Dialog styling using Warm Studio tokens */
+.rz-tabs-trigger {
+  background-color: transparent;
+  color: var(--rz-text-secondary);
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+
+.rz-tabs-trigger[data-state="active"],
 [data-radix-collection-item][data-state="active"] {
   background-color: var(--rz-surface);
   color: var(--rz-brand-text);
   border: 1px solid var(--rz-border);
 }
 
+.rz-select-trigger[data-disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.rz-select-item {
+  color: var(--rz-ink);
+  cursor: pointer;
+}
+
+.rz-select-item[data-highlighted],
 [role="option"][data-highlighted] {
   background-color: var(--rz-brand-soft);
   color: var(--rz-brand-soft-text);
 }
 
-.rz-dialog::backdrop {
+.rz-select-item[data-disabled] {
+  color: var(--rz-text-muted);
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.rz-dialog-overlay {
   background-color: var(--rz-backdrop);
 }
 
@@ -588,8 +709,25 @@ textarea:focus-visible,
   .rz-wave-bar-auto,
   .rz-person-bob,
   .rz-voice-halo,
-  .rz-mouth-talk {
+  .rz-mouth-talk,
+  .rz-splash-stroke,
+  .rz-splash-underline {
     animation: none !important;
+  }
+
+  .rz-splash-overlay {
+    transition: none !important;
+  }
+
+  .rz-splash-stroke {
+    stroke-dashoffset: 0;
+    fill: var(--rz-splash-fill);
+    fill-opacity: 1;
+  }
+
+  .rz-splash-underline {
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 
   .rz-btn,

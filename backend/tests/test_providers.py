@@ -32,6 +32,7 @@ def _make_settings(**overrides: object) -> Settings:
         "llm_timeout_seconds": 5,
         "llm_rpm_limit": 30,
         "llm_tpm_limit": 8000,
+        "tts_provider": "browser",
     }
     defaults.update(overrides)
     return Settings(**defaults)

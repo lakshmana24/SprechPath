@@ -109,6 +109,7 @@ def test_ws_full_text_exam_end_to_end(tmp_path: Path) -> None:
             secret_key="test-secret",
             invite_codes=["code1"],
             database_url=db_url,
+            tts_provider="browser",
         ),
         llm_provider=llm,
     )

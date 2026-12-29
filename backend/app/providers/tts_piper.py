@@ -164,6 +164,8 @@ class PiperTTSProvider:
 
         self._process = await asyncio.create_subprocess_exec(
             str(self._python_path),
+            "-X",
+            "utf8",
             "-u",
             str(self.worker_script),
             stdin=asyncio.subprocess.PIPE,

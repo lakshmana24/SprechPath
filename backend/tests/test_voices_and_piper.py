@@ -271,3 +271,74 @@ def test_audio_endpoint_requires_auth_and_blocks_traversal(tmp_path: Path) -> No
     assert ok.status_code == 200
     assert ok.headers["content-type"].startswith("audio/wav")
     assert ok.content[:4] == b"RIFF"
+
+
+async def test_piper_worker_preserves_utf8_umlauts_on_windows(tmp_path: Path) -> None:
+    """Worker stdio stays UTF-8 so German umlauts (ä, ö, ü, ß) never become mojibake."""
+    captured_text = tmp_path / "captured.txt"
+    voices_dir = tmp_path / "voices"
+    cache_dir = tmp_path / "audio_cache"
+    onnx, cfg_path = _make_fake_voice_files(voices_dir, "de_DE-utf8-test", 1.0)
+    worker_script = tmp_path / "utf8_worker.py"
+    worker_script.write_text(
+        f"""import json, sys, wave
+from pathlib import Path
+
+capture_path = Path({str(captured_text)!r})
+while True:
+    raw = sys.stdin.readline()
+    if not raw:
+        break
+    line = raw.strip()
+    if not line:
+        continue
+    req = json.loads(line)
+    op = req.get("op", "synth")
+    req_id = req.get("id", "")
+    if op == "info":
+        out = {{"id": req_id, "ok": True, "piper_version": "fake-utf8", "python_version": "3.12.0"}}
+    else:
+        capture_path.write_text(req["text"], encoding="utf-8")
+        out_path = Path(req["output_path"])
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(out_path), "wb") as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2)
+            wf.setframerate(22050)
+            wf.writeframes(b"\\x00\\x00" * 2205)
+        out = {{"id": req_id, "path": str(out_path), "duration_ms": 100}}
+    sys.stdout.write(json.dumps(out, ensure_ascii=False) + "\\n")
+    sys.stdout.flush()
+""",
+        encoding="utf-8",
+    )
+    cfg = Settings(
+        app_env="test",
+        voices_dir=str(voices_dir),
+        audio_cache_dir=str(cache_dir),
+        piper_python=sys.executable,
+    )
+    spec = VoiceSpec(
+        id="de_DE-utf8-test",
+        display_name="UTF8",
+        gender="male",
+        enabled=True,
+        model_path=onnx,
+        config_path=cfg_path,
+        base_length_scale=1.0,
+        config_length_scale=None,
+    )
+    sample = "Guten Tag! Ich bin eine deutsche Stimme für die Prüfung — Größe, Straße, schön."
+    provider = PiperTTSProvider(
+        cfg,
+        voice_pool=[spec],
+        worker_script=worker_script,
+        python_executable=sys.executable,
+    )
+    try:
+        assert await provider.start() is True
+        await provider.synthesize(sample, role="examiner", voice_id="de_DE-utf8-test")
+    finally:
+        await provider.close()
+
+    assert captured_text.read_text(encoding="utf-8") == sample

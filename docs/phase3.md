@@ -137,6 +137,6 @@ From `python -m app.tools.content status` on 2026-12-24:
 
 - `VERIFY:` User review & approval of draft sets (`lesen`/`hoeren`/`schreiben` `set4–10`, Sprechen cards `t1_13..30`, `t2_11..25`, `t3_07..15`, and 12 simulation scenarios) using `exports/*_review.md` and `approve-set` before setting `ALLOW_UNAPPROVED_CONTENT=false`. Note some sets generated slightly below 20 items (`lesen/set6`: 19, `set7`: 17, `set9`: 16, `set10`: 19; `hoeren/set9`: 19).
 - `VERIFY:` Optionally audition and add `de_DE-karlsson-low` and `de_DE-pavoque-low` (present in `voices/`) to `backend/content/voices/de.json`, and run a live browser voice walkthrough with `TTS_PROVIDER=piper` + `PIPER_PYTHON=./.venv-piper/Scripts/python.exe`.
-- `VERIFY:` Once npm registry access is restored (optional), swap `RadixPrimitives.tsx` internals to `@radix-ui/react-{dialog,select,tabs,tooltip}` and load self-hosted `Unbounded` + `Noto Sans Tamil` via `@fontsource` (zero component API changes required).
+- *(Done)* `RadixPrimitives.tsx` now wraps `@radix-ui/react-{dialog,select,tabs,tooltip}`, and `main.tsx` / `tokens.css` load self-hosted `Unbounded` (`latin-700`) and `Noto Sans Tamil` (`tamil-700`) via `@fontsource`.
 - `VERIFY:` Live Groq LLM/STT simulation walkthrough in Chrome/Edge (E2E ran with `FAKE_PROVIDERS=true` and typed fallback).
 - `VERIFY:` Non-Windows personal laptop setup (`COOKIE_SECURE=true` behind HTTPS) and official Goethe A2 `Modellsatz` Schreiben examiner sheet wording carried forward from `docs/phase2.md`.

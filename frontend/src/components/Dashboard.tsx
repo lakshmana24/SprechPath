@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { UI_STRINGS } from "../lib/strings";
 import type {
   MistakeRetryItem,
   MistakeRetrySubmitResult,
@@ -8,6 +9,7 @@ import type {
 
 interface DashboardProps {
   profileId: string;
+  profileLabel?: string;
   onBackToLobby: () => void;
   onOpenMock: (mockId: string) => void;
 }
@@ -65,7 +67,12 @@ function ScoreMiniBars({
   );
 }
 
-export function Dashboard({ profileId, onBackToLobby, onOpenMock }: DashboardProps) {
+export function Dashboard({
+  profileId,
+  profileLabel,
+  onBackToLobby,
+  onOpenMock,
+}: DashboardProps) {
   const [data, setData] = useState<ProgressDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -170,10 +177,12 @@ export function Dashboard({ profileId, onBackToLobby, onOpenMock }: DashboardPro
             Learning Progress &amp; Mistake Bank
           </p>
           <h2 id="dashboard-heading" className="text-xl font-semibold text-slate-900">
-            Your Goethe A2 Practice Overview
+            {profileLabel
+              ? `Your ${profileLabel} Practice Overview`
+              : "Your Practice Overview"}
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
-            Practice estimates only, not official Goethe-Institut scores.
+            {UI_STRINGS.disclaimerShort}
           </p>
         </div>
         <button

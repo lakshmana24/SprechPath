@@ -1,22 +1,16 @@
 /**
- * Zero-dependency accessible UI wrappers implementing the same exported API
- * (Dialog, Select, Tabs, Tooltip, TooltipProvider) so Radix UI internals can
- * be swapped back in later without changing consuming pages.
+ * Accessible UI primitives backed by Radix UI (@radix-ui/react-dialog,
+ * @radix-ui/react-select, @radix-ui/react-tabs, @radix-ui/react-tooltip).
+ * Exported component API matches the rest of Rumzhi's UI kit.
  */
 
-import {
-  cloneElement,
-  isValidElement,
-  useEffect,
-  useId,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactElement,
-  type ReactNode,
-} from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import * as SelectPrimitive from "@radix-ui/react-select";
+import * as TabsPrimitive from "@radix-ui/react-tabs";
+import * as TooltipPrimitive from "@radix-ui/react-tooltip";
+import { useId, type ReactNode } from "react";
 
-/* ---- Dialog (native <dialog> with showModal()) ---- */
+/* ---- Dialog (@radix-ui/react-dialog) ---- */
 
 export interface DialogProps {
   open: boolean;
@@ -35,93 +29,51 @@ export function Dialog({
   trigger,
   children,
 }: DialogProps) {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
-  const titleId = useId();
-  const descId = useId();
-
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (!el) {
-      return;
-    }
-    if (open && !el.open) {
-      if (typeof el.showModal === "function") {
-        el.showModal();
-      } else {
-        el.setAttribute("open", "");
-      }
-    } else if (!open && el.open) {
-      if (typeof el.close === "function") {
-        el.close();
-      } else {
-        el.removeAttribute("open");
-      }
-    }
-  }, [open]);
-
-  function handleTriggerClick() {
-    onOpenChange(true);
-  }
-
-  const triggerNode =
-    trigger && isValidElement<{ onClick?: () => void }>(trigger)
-      ? cloneElement(trigger as ReactElement<{ onClick?: () => void }>, {
-          onClick: () => {
-            const existing = (trigger as ReactElement<{ onClick?: () => void }>)
-              .props.onClick;
-            existing?.();
-            handleTriggerClick();
-          },
-        })
-      : trigger;
-
   return (
-    <>
-      {triggerNode}
-      <dialog
-        ref={dialogRef}
-        aria-labelledby={titleId}
-        aria-describedby={description ? descId : undefined}
-        className="rz-card rz-dialog m-auto w-[calc(100%-2rem)] max-w-md p-6"
-        style={{
-          backgroundColor: "var(--rz-surface)",
-          color: "var(--rz-ink)",
-          borderColor: "var(--rz-border)",
-          zIndex: "var(--rz-z-dialog)",
-        }}
-        onCancel={(e) => {
-          e.preventDefault();
-          onOpenChange(false);
-        }}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) {
-            onOpenChange(false);
-          }
-        }}
-      >
-        <h2
-          id={titleId}
-          className="text-lg font-bold"
-          style={{ color: "var(--rz-ink)" }}
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
+      {trigger && (
+        <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger>
+      )}
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay
+          className="rz-dialog-overlay fixed inset-0"
+          style={{
+            backgroundColor: "var(--rz-backdrop)",
+            zIndex: "var(--rz-z-dialog)",
+          }}
+        />
+        <DialogPrimitive.Content
+          className="rz-card rz-dialog fixed left-1/2 top-1/2 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 p-6 outline-none"
+          style={{
+            backgroundColor: "var(--rz-surface)",
+            color: "var(--rz-ink)",
+            borderColor: "var(--rz-border)",
+            zIndex: "calc(var(--rz-z-dialog) + 1)",
+          }}
+          aria-describedby={description ? undefined : undefined}
         >
-          {title}
-        </h2>
-        {description && (
-          <p
-            id={descId}
-            className="mt-1.5 text-sm"
-            style={{ color: "var(--rz-text-muted)" }}
+          <DialogPrimitive.Title
+            className="text-lg font-bold"
+            style={{ color: "var(--rz-ink)" }}
           >
-            {description}
-          </p>
-        )}
-        <div className="mt-5">{children}</div>
-      </dialog>
-    </>
+            {title}
+          </DialogPrimitive.Title>
+          {description && (
+            <DialogPrimitive.Description
+              className="mt-1.5 text-sm"
+              style={{ color: "var(--rz-text-muted)" }}
+            >
+              {description}
+            </DialogPrimitive.Description>
+          )}
+          <div className="mt-5">{children}</div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }
 
-/* ---- Select (styled native <select>) ---- */
+/* ---- Select (@radix-ui/react-select) ---- */
 
 export interface SelectOption {
   value: string;
@@ -161,50 +113,85 @@ export function Select({
       >
         {label}
       </label>
-      <div className="relative">
-        <select
+      <SelectPrimitive.Root
+        value={value || undefined}
+        onValueChange={onValueChange}
+        disabled={disabled}
+      >
+        <SelectPrimitive.Trigger
           id={selectId}
-          value={value}
-          disabled={disabled}
-          onChange={(e) => onValueChange(e.target.value)}
-          className="rz-input appearance-none pr-9"
+          className="rz-input rz-select-trigger flex w-full items-center justify-between gap-2 text-left"
           style={{ cursor: disabled ? "not-allowed" : "pointer" }}
         >
-          {placeholder && (
-            <option value="" disabled>
-              {placeholder}
-            </option>
-          )}
-          {options.map((opt) => (
-            <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-              {opt.badge ? `${opt.label} (${opt.badge})` : opt.label}
-            </option>
-          ))}
-        </select>
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2"
-          style={{ color: "var(--rz-text-muted)" }}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+          <span className="truncate">
+            <SelectPrimitive.Value placeholder={placeholder ?? "Select..."} />
+          </span>
+          <SelectPrimitive.Icon
+            asChild
+            style={{ color: "var(--rz-text-muted)" }}
           >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </span>
-      </div>
+            <svg
+              aria-hidden="true"
+              className="shrink-0"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </SelectPrimitive.Icon>
+        </SelectPrimitive.Trigger>
+        <SelectPrimitive.Portal>
+          <SelectPrimitive.Content
+            position="popper"
+            sideOffset={6}
+            className="rz-card rz-select-content overflow-hidden"
+            style={{
+              backgroundColor: "var(--rz-surface)",
+              color: "var(--rz-ink)",
+              borderColor: "var(--rz-border)",
+              boxShadow: "var(--rz-shadow-lg)",
+              zIndex: "calc(var(--rz-z-dialog) + 10)",
+              minWidth: "var(--radix-select-trigger-width)",
+              maxHeight: "var(--radix-select-content-available-height)",
+            }}
+          >
+            <SelectPrimitive.Viewport className="p-1.5">
+              {options
+                .filter((opt) => opt.value !== "")
+                .map((opt) => (
+                  <SelectPrimitive.Item
+                    key={opt.value}
+                    value={opt.value}
+                    disabled={opt.disabled}
+                    className="rz-select-item relative flex min-h-[44px] select-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm outline-none"
+                  >
+                    <SelectPrimitive.ItemText>
+                      {opt.badge ? `${opt.label} (${opt.badge})` : opt.label}
+                    </SelectPrimitive.ItemText>
+                    <SelectPrimitive.ItemIndicator
+                      aria-hidden="true"
+                      className="ml-auto shrink-0 text-xs font-bold"
+                      style={{ color: "var(--rz-brand-text)" }}
+                    >
+                      ✓
+                    </SelectPrimitive.ItemIndicator>
+                  </SelectPrimitive.Item>
+                ))}
+            </SelectPrimitive.Viewport>
+          </SelectPrimitive.Content>
+        </SelectPrimitive.Portal>
+      </SelectPrimitive.Root>
     </div>
   );
 }
 
-/* ---- Tabs (ARIA tablist/tab/tabpanel with arrow-key navigation) ---- */
+/* ---- Tabs (@radix-ui/react-tabs) ---- */
 
 export interface TabItem {
   value: string;
@@ -227,50 +214,14 @@ export function Tabs({
   ariaLabel,
   items,
 }: TabsProps) {
-  const baseId = useId();
-  const [internalValue, setInternalValue] = useState(
-    defaultValue ?? items[0]?.value ?? "",
-  );
-  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-
-  const activeValue = value !== undefined ? value : internalValue;
-
-  function selectTab(nextValue: string) {
-    if (value === undefined) {
-      setInternalValue(nextValue);
-    }
-    onValueChange?.(nextValue);
-  }
-
-  function handleKeyDown(e: KeyboardEvent<HTMLButtonElement>, index: number) {
-    const count = items.length;
-    if (count === 0) {
-      return;
-    }
-    let nextIndex: number | null = null;
-    if (e.key === "ArrowRight") {
-      nextIndex = (index + 1) % count;
-    } else if (e.key === "ArrowLeft") {
-      nextIndex = (index - 1 + count) % count;
-    } else if (e.key === "Home") {
-      nextIndex = 0;
-    } else if (e.key === "End") {
-      nextIndex = count - 1;
-    }
-    if (nextIndex !== null) {
-      e.preventDefault();
-      const target = items[nextIndex];
-      if (target) {
-        selectTab(target.value);
-        tabRefs.current[nextIndex]?.focus();
-      }
-    }
-  }
-
   return (
-    <div className="w-full">
-      <div
-        role="tablist"
+    <TabsPrimitive.Root
+      defaultValue={defaultValue ?? items[0]?.value}
+      value={value}
+      onValueChange={onValueChange}
+      className="w-full"
+    >
+      <TabsPrimitive.List
         aria-label={ariaLabel}
         className="flex flex-wrap gap-1.5 rounded-xl p-1"
         style={{
@@ -278,64 +229,30 @@ export function Tabs({
           border: "1px solid var(--rz-border)",
         }}
       >
-        {items.map((item, idx) => {
-          const isActive = item.value === activeValue;
-          const tabId = `${baseId}-tab-${item.value}`;
-          const panelId = `${baseId}-panel-${item.value}`;
-          return (
-            <button
-              key={item.value}
-              ref={(el) => {
-                tabRefs.current[idx] = el;
-              }}
-              id={tabId}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              aria-controls={panelId}
-              tabIndex={isActive ? 0 : -1}
-              data-state={isActive ? "active" : "inactive"}
-              onClick={() => selectTab(item.value)}
-              onKeyDown={(e) => handleKeyDown(e, idx)}
-              className="min-h-[40px] flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
-              style={{
-                backgroundColor: isActive ? "var(--rz-surface)" : "transparent",
-                color: isActive
-                  ? "var(--rz-brand-text)"
-                  : "var(--rz-text-secondary)",
-                border: isActive
-                  ? "1px solid var(--rz-border)"
-                  : "1px solid transparent",
-              }}
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
-      {items.map((item) => {
-        const isActive = item.value === activeValue;
-        const tabId = `${baseId}-tab-${item.value}`;
-        const panelId = `${baseId}-panel-${item.value}`;
-        return (
-          <div
+        {items.map((item) => (
+          <TabsPrimitive.Trigger
             key={item.value}
-            id={panelId}
-            role="tabpanel"
-            aria-labelledby={tabId}
-            hidden={!isActive}
-            tabIndex={0}
-            className="mt-4 outline-none"
+            value={item.value}
+            className="rz-tabs-trigger min-h-[44px] flex-1 rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
           >
-            {isActive ? item.content : null}
-          </div>
-        );
-      })}
-    </div>
+            {item.label}
+          </TabsPrimitive.Trigger>
+        ))}
+      </TabsPrimitive.List>
+      {items.map((item) => (
+        <TabsPrimitive.Content
+          key={item.value}
+          value={item.value}
+          className="mt-4 outline-none"
+        >
+          {item.content}
+        </TabsPrimitive.Content>
+      ))}
+    </TabsPrimitive.Root>
   );
 }
 
-/* ---- Tooltip (hover & focus, aria-describedby, Esc closes) ---- */
+/* ---- Tooltip (@radix-ui/react-tooltip) ---- */
 
 export interface TooltipProps {
   content: ReactNode;
@@ -343,44 +260,21 @@ export interface TooltipProps {
 }
 
 export function TooltipProvider({ children }: { children: ReactNode }) {
-  return <>{children}</>;
+  return (
+    <TooltipPrimitive.Provider delayDuration={200}>
+      {children}
+    </TooltipPrimitive.Provider>
+  );
 }
 
 export function Tooltip({ content, children }: TooltipProps) {
-  const [open, setOpen] = useState(false);
-  const tooltipId = useId();
-
-  function handleKeyDown(e: KeyboardEvent<HTMLSpanElement>) {
-    if (e.key === "Escape" && open) {
-      e.stopPropagation();
-      setOpen(false);
-    }
-  }
-
-  const describedChild = isValidElement<{ "aria-describedby"?: string }>(children)
-    ? cloneElement(
-        children as ReactElement<{ "aria-describedby"?: string }>,
-        {
-          "aria-describedby": open ? tooltipId : undefined,
-        },
-      )
-    : children;
-
   return (
-    <span
-      className="relative inline-flex"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
-      onBlur={() => setOpen(false)}
-      onKeyDown={handleKeyDown}
-    >
-      {describedChild}
-      {open && (
-        <span
-          id={tooltipId}
-          role="tooltip"
-          className="pointer-events-none absolute bottom-full left-1/2 mb-2 w-max max-w-xs -translate-x-1/2 rounded-lg px-3 py-2 text-xs font-medium shadow-md"
+    <TooltipPrimitive.Root>
+      <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
+      <TooltipPrimitive.Portal>
+        <TooltipPrimitive.Content
+          sideOffset={6}
+          className="max-w-xs rounded-lg px-3 py-2 text-xs font-medium shadow-md"
           style={{
             backgroundColor: "var(--rz-banner-bg)",
             color: "var(--rz-banner-text)",
@@ -388,8 +282,9 @@ export function Tooltip({ content, children }: TooltipProps) {
           }}
         >
           {content}
-        </span>
-      )}
-    </span>
+          <TooltipPrimitive.Arrow style={{ fill: "var(--rz-banner-bg)" }} />
+        </TooltipPrimitive.Content>
+      </TooltipPrimitive.Portal>
+    </TooltipPrimitive.Root>
   );
 }

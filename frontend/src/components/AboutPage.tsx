@@ -2,6 +2,7 @@ import { Badge, Card, PageHeader } from "./ui";
 
 const OSS_COMPONENTS = [
   { name: "React & React DOM", licence: "MIT", role: "Frontend UI" },
+  { name: "Radix UI Primitives & Fontsource", licence: "MIT / OFL-1.1", role: "Accessible UI primitives & self-hosted wordmark fonts" },
   { name: "Vite & TypeScript", licence: "MIT / Apache-2.0", role: "Build & types" },
   { name: "Tailwind CSS", licence: "MIT", role: "Utility styling" },
   { name: "Vitest & Playwright & Axe", licence: "MIT / Apache-2.0 / MPL-2.0", role: "Testing & accessibility" },

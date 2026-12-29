@@ -40,7 +40,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
   }) => {
     await page.goto("/");
     await expect(
-      page.getByRole("heading", { name: /Goethe-Zertifikat A2 Practice Suite/i }),
+      page.getByRole("heading", { name: /Rumzhi/i }),
     ).toBeVisible();
     await expect(page.getByText(/backend OK/i)).toBeVisible();
     await expectNoSeriousA11yViolations(page, "Login");
@@ -64,21 +64,31 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(
       page.getByRole("heading", { name: /Choose your exam/i }),
     ).toBeVisible();
-    // Verify cascading native selects render unavailable entries disabled with Coming soon.
-    const langSelect = page.getByLabel("Language");
-    await expect(langSelect).toHaveValue("de");
-    await expect(langSelect.locator("option[value='en']")).toBeDisabled();
-    await expect(langSelect.locator("option[value='en']")).toContainText(
-      /Coming soon/i,
-    );
-    await expect(langSelect.locator("option[value='fr']")).toBeDisabled();
-
-    const examSelect = page.getByLabel("Exam");
-    await expect(examSelect.locator("option[value='telc']")).toBeDisabled();
-    const levelSelect = page.getByLabel("Level");
+    // Verify cascading Radix selects render unavailable entries disabled with Coming soon.
+    const langSelect = page.getByRole("combobox", { name: "Language" });
+    await expect(langSelect).toContainText("German");
+    await langSelect.click();
     await expect(
-      levelSelect.locator("option[value='de-goethe-b1']"),
-    ).toBeDisabled();
+      page.getByRole("option", { name: /English.*Coming soon/i }),
+    ).toHaveAttribute("data-disabled", "");
+    await expect(
+      page.getByRole("option", { name: /French.*Coming soon/i }),
+    ).toHaveAttribute("data-disabled", "");
+    await page.keyboard.press("Escape");
+
+    const examSelect = page.getByRole("combobox", { name: "Exam" });
+    await examSelect.click();
+    await expect(
+      page.getByRole("option", { name: /telc.*Coming soon/i }),
+    ).toHaveAttribute("data-disabled", "");
+    await page.keyboard.press("Escape");
+
+    const levelSelect = page.getByRole("combobox", { name: "Level" });
+    await levelSelect.click();
+    await expect(
+      page.getByRole("option", { name: /B1.*Coming soon/i }),
+    ).toHaveAttribute("data-disabled", "");
+    await page.keyboard.press("Escape");
     await expectNoSeriousA11yViolations(page, "ProfileSelector");
 
     await page.getByRole("button", { name: /Continue to practice/i }).click();
@@ -354,7 +364,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     // Open Dashboard & verify Mistake Bank + Retry deck.
     await page.getByRole("button", { name: "Open Progress Dashboard" }).click();
     await expect(
-      page.getByRole("heading", { name: /Your Goethe A2 Practice Overview/i }),
+      page.getByRole("heading", { name: /Your .*Practice Overview/i }),
     ).toBeVisible();
     await expect(page.getByText(/Total:/i).first()).toBeVisible();
     await expectNoSeriousA11yViolations(page, "Dashboard");
@@ -394,7 +404,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByRole("link", { name: "Dashboard" }).click();
     await expect(
-      page.getByRole("heading", { name: /Your Goethe A2 Practice Overview/i }),
+      page.getByRole("heading", { name: /Your .*Practice Overview/i }),
     ).toBeVisible();
     const overflowDashboard = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
@@ -454,7 +464,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await page.goto("/#dashboard");
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
-      page.getByRole("heading", { name: /Your Goethe A2 Practice Overview/i }),
+      page.getByRole("heading", { name: /Your .*Practice Overview/i }),
     ).toBeVisible();
 
     await page.goto("/#history");
