@@ -2,15 +2,15 @@
   "id": "apartment_viewing",
   "title": "Viewing a Flat",
   "category": "Housing",
-  "setting": "Du besichtigst eine kleine Zwei-Zimmer-Wohnung. Der Vermieter oder die Vermieterin zeigt dir die Räume.",
+  "setting": "You are viewing a small two-room flat. The landlord shows you around the rooms.",
   "persona": {
-    "role": "Vermieter / Vermieterin",
+    "role": "Landlord (formal)",
     "register": "Sie",
     "names_female": ["Frau Keller", "Frau Braun"],
     "names_male": ["Herr Keller", "Herr Braun"],
     "names_neutral": ["Keller"]
   },
-  "learner_role": "Wohnungssuchende/r",
+  "learner_role": "Prospective tenant",
   "goals": [
     {"id": "rent", "label": "Ask about the monthly rent and extra costs", "hint_keywords": ["miete", "kostet", "nebenkosten", "kalt", "warm"]},
     {"id": "date", "label": "Ask when you can move in", "hint_keywords": ["wann", "einziehen", "frei", "ab"]},
@@ -20,12 +20,12 @@
   "opening_line": "Guten Tag! Schön, dass Sie da sind. Hier ist das Wohnzimmer. Haben Sie Fragen zur Wohnung?",
   "max_learner_turns": 14,
   "hint_phrases": [
-    "Wie hoch ist die Miete mit Nebenkosten?",
-    "Ab wann ist die Wohnung frei?",
-    "Ist eine Küche schon in der Wohnung?",
-    "Gibt es einen Bus oder eine U-Bahn in der Nähe?",
-    "Die Wohnung gefällt mir sehr gut.",
-    "Welche Dokumente brauchen Sie von mir?"
+    "Wie hoch ist die Miete mit Nebenkosten? — How much is the rent including utilities?",
+    "Ab wann ist die Wohnung frei? — When is the flat available from?",
+    "Ist eine Küche schon in der Wohnung? — Is there already a kitchen in the flat?",
+    "Gibt es einen Bus oder eine U-Bahn in der Nähe? — Is there a bus or underground nearby?",
+    "Die Wohnung gefällt mir sehr gut. — I really like the flat.",
+    "Welche Dokumente brauchen Sie von mir? — Which documents do you need from me?"
   ],
   "estimated_minutes": 6,
   "difficulty": "A2",

@@ -1,19 +1,13 @@
 import type { PublicExamProfile } from "../lib/ws";
 import { Badge, Card, PageHeader, type BadgeTone } from "./ui";
 
-const OSS_COMPONENTS = [
-  { name: "React & React DOM", licence: "MIT", role: "Frontend UI" },
-  { name: "Radix UI Primitives & Fontsource", licence: "MIT / OFL-1.1", role: "Accessible UI primitives & self-hosted wordmark fonts" },
-  { name: "Vite & TypeScript", licence: "MIT / Apache-2.0", role: "Build & types" },
-  { name: "Tailwind CSS", licence: "MIT", role: "Utility styling" },
-  { name: "Vitest & Playwright & Axe", licence: "MIT / Apache-2.0 / MPL-2.0", role: "Testing & accessibility" },
-  { name: "@ricky0123/vad-web & ONNX Runtime Web", licence: "ISC / MIT", role: "In-browser voice activity detection" },
-  { name: "FastAPI, Uvicorn & Pydantic", licence: "MIT", role: "Backend API & validation" },
-  { name: "SQLAlchemy & Alembic", licence: "MIT", role: "SQLite persistence & migrations" },
-  { name: "Piper TTS", licence: "MIT", role: "Optional local speech synthesis" },
-];
-
-export function AboutPage({ profile = null }: { profile?: PublicExamProfile | null }) {
+export function AboutPage({
+  profile = null,
+  onNavigate,
+}: {
+  profile?: PublicExamProfile | null;
+  onNavigate?: (path: string) => void;
+}) {
   const profileModules = profile
     ? Object.entries(profile.modules).filter(([, spec]) => spec.enabled)
     : [];
@@ -22,7 +16,12 @@ export function AboutPage({ profile = null }: { profile?: PublicExamProfile | nu
     profile?.non_affiliation_notice ||
     "Practice estimate only, not an official result. Rumzhi is not affiliated with, endorsed by, or connected to any official exam provider.";
   const toneForType = (t?: string | null): BadgeTone => {
-    if (t === "reading" || t === "listening" || t === "writing" || t === "speaking") {
+    if (
+      t === "reading" ||
+      t === "listening" ||
+      t === "writing" ||
+      t === "speaking"
+    ) {
       return t;
     }
     return "brand";
@@ -34,7 +33,7 @@ export function AboutPage({ profile = null }: { profile?: PublicExamProfile | nu
         badge="About"
         badgeTone="brand"
         title="Rumzhi"
-        description="For exams and everyday — structured practice across reading, listening, writing, and speaking modules."
+        description="For exams and everyday — a practice platform for language exams and everyday language use across multiple exam profiles."
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -42,7 +41,10 @@ export function AboutPage({ profile = null }: { profile?: PublicExamProfile | nu
           <h2 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
             How each module works
           </h2>
-          <ul className="space-y-1.5 text-sm" style={{ color: "var(--rz-text-secondary)" }}>
+          <ul
+            className="space-y-1.5 text-sm"
+            style={{ color: "var(--rz-text-secondary)" }}
+          >
             {profileModules.length > 0 ? (
               profileModules.map(([key, spec]) => (
                 <li key={key}>
@@ -56,19 +58,27 @@ export function AboutPage({ profile = null }: { profile?: PublicExamProfile | nu
             ) : (
               <>
                 <li>
-                  <Badge tone="reading" className="mr-1.5">Reading</Badge>
+                  <Badge tone="reading" className="mr-1.5">
+                    Reading
+                  </Badge>
                   Timed or untimed reading tasks defined by the active exam profile.
                 </li>
                 <li>
-                  <Badge tone="listening" className="mr-1.5">Listening</Badge>
+                  <Badge tone="listening" className="mr-1.5">
+                    Listening
+                  </Badge>
                   Listening clips with authentic play limits in exam and mock modes.
                 </li>
                 <li>
-                  <Badge tone="writing" className="mr-1.5">Writing</Badge>
+                  <Badge tone="writing" className="mr-1.5">
+                    Writing
+                  </Badge>
                   Short writing tasks with word-count, register, and rubric feedback.
                 </li>
                 <li>
-                  <Badge tone="speaking" className="mr-1.5">Speaking</Badge>
+                  <Badge tone="speaking" className="mr-1.5">
+                    Speaking
+                  </Badge>
                   Paired speaking practice with live transcript and typed fallback.
                 </li>
               </>
@@ -91,67 +101,64 @@ export function AboutPage({ profile = null }: { profile?: PublicExamProfile | nu
               ? ` Provider: ${profile.provider_name}.`
               : ""}
           </p>
-          <p className="text-xs font-semibold" style={{ color: "var(--rz-text-secondary)" }}>
-            Adults (18+) only. By using this application you confirm you are 18 years
-            of age or older.
-          </p>
+          <div className="flex flex-wrap gap-3 pt-1 text-xs font-semibold">
+            <a
+              href="/privacy"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate("/privacy");
+                }
+              }}
+              className="underline underline-offset-2"
+              style={{ color: "var(--rz-brand-text)" }}
+            >
+              Privacy
+            </a>
+            <a
+              href="/terms"
+              onClick={(e) => {
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate("/terms");
+                }
+              }}
+              className="underline underline-offset-2"
+              style={{ color: "var(--rz-brand-text)" }}
+            >
+              Terms
+            </a>
+          </div>
         </Card>
       </div>
 
       <Card className="space-y-2">
         <h2 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-          Privacy summary
+          Developer
         </h2>
-        <div className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2" style={{ color: "var(--rz-text-secondary)" }}>
-          <div>
-            <p className="font-semibold" style={{ color: "var(--rz-ink)" }}>
-              What is stored
-            </p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
-              <li>Username, display name, avatar choice, and saved timezone</li>
-              <li>Argon2id-hashed password (never plain text)</li>
-              <li>Written answers, scores, and mistake-bank entries</li>
-              <li>Text transcripts and feedback reports for speaking sessions</li>
-              <li>Preferences (theme and enrolled exam profiles)</li>
-            </ul>
-          </div>
-          <div>
-            <p className="font-semibold" style={{ color: "var(--rz-ink)" }}>
-              What is not stored
-            </p>
-            <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
-              <li>Raw microphone audio recordings are never stored</li>
-              <li>No email addresses or billing information</li>
-              <li>No third-party analytics, ads, or social tracking cookies</li>
-            </ul>
-          </div>
+        <p className="text-sm" style={{ color: "var(--rz-text-secondary)" }}>
+          Built by Lakshmana Kannan
+        </p>
+        <div className="flex flex-wrap gap-4 text-xs font-semibold">
+          <a
+            href="https://github.com/lakshmana24"
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2"
+            style={{ color: "var(--rz-brand-text)" }}
+          >
+            GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/lakshmanakannank"
+            target="_blank"
+            rel="noreferrer"
+            className="underline underline-offset-2"
+            style={{ color: "var(--rz-brand-text)" }}
+          >
+            LinkedIn
+          </a>
         </div>
-      </Card>
-
-      <Card className="space-y-3">
-        <h2 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-          Open-source components
-        </h2>
-        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          {OSS_COMPONENTS.map((comp) => (
-            <li
-              key={comp.name}
-              className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-xs"
-              style={{
-                backgroundColor: "var(--rz-surface-subtle)",
-                borderColor: "var(--rz-border)",
-              }}
-            >
-              <div>
-                <p className="font-semibold" style={{ color: "var(--rz-ink)" }}>
-                  {comp.name}
-                </p>
-                <p style={{ color: "var(--rz-text-muted)" }}>{comp.role}</p>
-              </div>
-              <Badge tone="neutral">{comp.licence}</Badge>
-            </li>
-          ))}
-        </ul>
       </Card>
     </div>
   );

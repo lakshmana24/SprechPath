@@ -2,15 +2,15 @@
   "id": "doctor_visit",
   "title": "A Visit to the Doctor",
   "category": "Health",
-  "setting": "Du fühlst dich seit zwei Tagen nicht gut und bist im Behandlungszimmer beim Hausarzt.",
+  "setting": "You have not felt well for two days and are in the consultation room with a doctor.",
   "persona": {
-    "role": "Arzt / Ärztin",
+    "role": "Doctor (formal)",
     "register": "Sie",
     "names_female": ["Frau Dr. Vogel", "Frau Dr. Hartmann"],
     "names_male": ["Herr Dr. Vogel", "Herr Dr. Hartmann"],
     "names_neutral": ["Dr. Vogel"]
   },
-  "learner_role": "Patient / Patientin",
+  "learner_role": "Patient",
   "goals": [
     {"id": "symptoms", "label": "Describe your symptoms clearly", "hint_keywords": ["schmerzen", "kopfschmerzen", "halsschmerzen", "fieber", "husten", "müde", "krank", "bauch"]},
     {"id": "duration", "label": "Say how long you have felt unwell", "hint_keywords": ["seit", "tagen", "gestern", "vorgestern", "woche", "morgen"]},
@@ -19,12 +19,12 @@
   "opening_line": "Guten Tag! Setzen Sie sich bitte. Was fehlt Ihnen denn?",
   "max_learner_turns": 14,
   "hint_phrases": [
-    "Ich habe Kopfschmerzen und Halsschmerzen.",
-    "Mir ist seit gestern sehr kalt und ich habe Fieber.",
-    "Das hat vor zwei Tagen angefangen.",
-    "Muss ich Tabletten nehmen?",
-    "Brauche ich eine Krankschreibung für die Arbeit?",
-    "Vielen Dank, Frau Doktor / Herr Doktor."
+    "Ich habe Kopfschmerzen und Halsschmerzen. — I have a headache and a sore throat.",
+    "Mir ist seit gestern sehr kalt und ich habe Fieber. — I have been very cold since yesterday and have a fever.",
+    "Das hat vor zwei Tagen angefangen. — It started two days ago.",
+    "Muss ich Tabletten nehmen? — Do I need to take tablets?",
+    "Brauche ich eine Krankschreibung für die Arbeit? — Do I need a sick note for work?",
+    "Vielen Dank, Frau Doktor / Herr Doktor. — Thank you very much, Doctor."
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",

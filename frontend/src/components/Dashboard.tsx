@@ -7,6 +7,24 @@ import type {
   ProgressSkillEntry,
   PublicExamProfile,
 } from "../lib/ws";
+import { Tooltip } from "./ui";
+
+interface AllExamsActivityData {
+  streak_days: number;
+  active_days_last_7: number;
+  active_days_total: number;
+  total_practice_minutes: number;
+  session_count: number;
+  exams: {
+    profile_id: string;
+    display_name: string;
+    short_label: string;
+    is_active: boolean;
+    session_count: number;
+    unreviewed_mistakes: number;
+    last_practice_date: string | null;
+  }[];
+}
 
 interface DashboardProps {
   profileId: string;
@@ -87,7 +105,9 @@ export function Dashboard({
         ? `${skillLabel(s.key, "Speaking")} (Estimate)`
         : skillLabel(s.key, s.label),
   }));
+  const [viewScope, setViewScope] = useState<"active" | "all">("active");
   const [data, setData] = useState<ProgressDashboardData | null>(null);
+  const [allData, setAllData] = useState<AllExamsActivityData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -105,15 +125,20 @@ export function Dashboard({
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch(
-        `/api/progress?profile=${encodeURIComponent(profileId)}`,
-        { credentials: "include" },
-      );
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      const [activeRes, allRes] = await Promise.all([
+        fetch(`/api/progress?profile=${encodeURIComponent(profileId)}`, {
+          credentials: "include",
+        }),
+        fetch("/api/progress/all", { credentials: "include" }),
+      ]);
+      if (!activeRes.ok) {
+        throw new Error(`HTTP ${activeRes.status}`);
       }
-      const json = (await res.json()) as ProgressDashboardData;
+      const json = (await activeRes.json()) as ProgressDashboardData;
       setData(json);
+      if (allRes.ok) {
+        setAllData((await allRes.json()) as AllExamsActivityData);
+      }
     } catch (err) {
       setError(
         err instanceof Error ? err.message : "Could not load progress dashboard.",
@@ -201,13 +226,45 @@ export function Dashboard({
               UI_STRINGS.disclaimerShort}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onBackToLobby}
-          className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100"
-        >
-          Back to Home
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            role="group"
+            aria-label="Dashboard scope"
+            className="inline-flex rounded-xl border p-1"
+            style={{
+              backgroundColor: "var(--rz-surface-muted)",
+              borderColor: "var(--rz-border)",
+            }}
+          >
+            <button
+              type="button"
+              aria-pressed={viewScope === "active"}
+              onClick={() => setViewScope("active")}
+              className={`rz-btn rz-btn-sm ${
+                viewScope === "active" ? "rz-btn-primary" : "rz-btn-ghost"
+              }`}
+            >
+              Active exam
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewScope === "all"}
+              onClick={() => setViewScope("all")}
+              className={`rz-btn rz-btn-sm ${
+                viewScope === "all" ? "rz-btn-primary" : "rz-btn-ghost"
+              }`}
+            >
+              All exams
+            </button>
+          </div>
+          <button
+            type="button"
+            onClick={onBackToLobby}
+            className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+          >
+            Back to Home
+          </button>
+        </div>
       </div>
 
       {loading && (
@@ -225,7 +282,72 @@ export function Dashboard({
         </div>
       )}
 
-      {data && (
+      {viewScope === "all" && allData && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">Streak</p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {allData.streak_days} day{allData.streak_days === 1 ? "" : "s"}
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">Active days</p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {allData.active_days_total} total ({allData.active_days_last_7} in 7d)
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">Total practice time</p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {allData.total_practice_minutes} min
+              </p>
+            </div>
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+              <p className="text-xs font-semibold uppercase text-slate-500">Session count</p>
+              <p className="mt-1 text-xl font-bold text-slate-900">
+                {allData.session_count}
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+              Enrolled exams (activity only)
+            </h3>
+            <p className="text-xs text-slate-600">
+              Scores from different exams are never combined.
+            </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {allData.exams.map((ex) => (
+                <div
+                  key={ex.profile_id}
+                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-bold text-slate-900">{ex.display_name}</p>
+                    {ex.is_active && (
+                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                        Active
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-xs text-slate-600">
+                    Sessions: {ex.session_count} · Mistakes due: {ex.unreviewed_mistakes}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500">
+                    {ex.last_practice_date
+                      ? `Last practice: ${ex.last_practice_date}`
+                      : "No completed sessions yet"}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {viewScope === "active" && data && (
         <>
           {/* Gentle streak strip */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -274,7 +396,7 @@ export function Dashboard({
                 {data.mistakes.total_unreviewed}
               </p>
               <p className="mt-0.5 text-xs text-slate-600">
-                Formula: Sprechen {data.sprechen_formula} (pronunciation not assessed)
+                Items waiting to be reviewed.
               </p>
             </div>
           </div>
@@ -290,9 +412,23 @@ export function Dashboard({
                   className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${skill.cardBorder}`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-sm font-semibold text-slate-900">
-                      {skill.label}
-                    </h3>
+                    <div className="flex items-center gap-1.5">
+                      <h3 className="text-sm font-semibold text-slate-900">
+                        {skill.label}
+                      </h3>
+                      {skill.key === "sprechen" && (
+                        <Tooltip content="Estimate only; pronunciation is not assessed.">
+                          <button
+                            type="button"
+                            aria-label="Speaking score estimate info"
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[11px] font-bold text-slate-700"
+                            style={{ minHeight: 20 }}
+                          >
+                            i
+                          </button>
+                        </Tooltip>
+                      )}
+                    </div>
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
                       {list.length} run{list.length === 1 ? "" : "s"}
                     </span>
@@ -372,14 +508,20 @@ export function Dashboard({
                   {data.mistakes.by_module.schreiben ?? 0}
                 </p>
               </div>
-              <button
-                type="button"
-                disabled={retryLoading || data.mistakes.total_unreviewed === 0}
-                onClick={() => void openRetryDeck()}
-                className="min-h-[44px] rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-              >
-                {retryLoading ? "Loading..." : "Retry my mistakes"}
-              </button>
+              {data.mistakes.total_unreviewed > 0 ? (
+                <button
+                  type="button"
+                  disabled={retryLoading}
+                  onClick={() => void openRetryDeck()}
+                  className="min-h-[44px] rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                >
+                  {retryLoading ? "Loading..." : "Retry my mistakes"}
+                </button>
+              ) : (
+                <p className="text-xs font-medium text-slate-600">
+                  No mistakes waiting for review.
+                </p>
+              )}
             </div>
 
             {retryError && (

@@ -2,15 +2,15 @@
   "id": "city_registration",
   "title": "Registering Your Address",
   "category": "Daily life",
-  "setting": "Du bist im Bürgeramt, um deine neue Adresse in der Stadt anzumelden.",
+  "setting": "You are at the city registration office to register your new address.",
   "persona": {
-    "role": "Sachbearbeiter / Sachbearbeiterin",
+    "role": "Registration clerk (formal)",
     "register": "Sie",
     "names_female": ["Frau Richter", "Frau Krüger"],
     "names_male": ["Herr Richter", "Herr Krüger"],
     "names_neutral": ["Richter"]
   },
-  "learner_role": "Bürger / Bürgerin",
+  "learner_role": "Resident",
   "goals": [
     {"id": "purpose", "label": "Say why you are at the office", "hint_keywords": ["anmelden", "adresse", "wohnung", "umgezogen", "termin"]},
     {"id": "details", "label": "Give your new street, city, or move-in date", "hint_keywords": ["straße", "nummer", "eingezogen", "seit", "plz", "wohne"]},
@@ -19,12 +19,12 @@
   "opening_line": "Guten Tag! Nehmen Sie bitte Platz. Sie haben einen Termin — was kann ich für Sie tun?",
   "max_learner_turns": 14,
   "hint_phrases": [
-    "Guten Tag, ich möchte meine Adresse anmelden.",
-    "Ich bin letzte Woche in die Stadt gezogen.",
-    "Hier ist mein Reisepass und das Formular vom Vermieter.",
-    "Meine neue Adresse ist Bahnhofstraße 12.",
-    "Muss ich hier unterschreiben?",
-    "Bekomme ich eine Bestätigung?"
+    "Guten Tag, ich möchte meine Adresse anmelden. — Good day, I would like to register my address.",
+    "Ich bin letzte Woche in die Stadt gezogen. — I moved to the city last week.",
+    "Hier ist mein Reisepass und das Formular vom Vermieter. — Here is my passport and the landlord form.",
+    "Meine neue Adresse ist Bahnhofstraße 12. — My new address is Bahnhofstraße 12.",
+    "Muss ich hier unterschreiben? — Do I need to sign here?",
+    "Bekomme ich eine Bestätigung? — Do I get a confirmation?"
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",

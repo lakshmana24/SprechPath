@@ -624,15 +624,34 @@ def get_user_overview(
             .scalars()
             .all()
         )
-        unreviewed_mistakes = (
-            db.execute(
-                select(MistakeRow.id).where(
-                    MistakeRow.user_display_name == display_name,
-                    MistakeRow.reviewed_at.is_(None),
-                )
-            )
+        unreviewed_mistake_stmt = select(MistakeRow.id).where(
+            MistakeRow.user_display_name == display_name,
+            MistakeRow.reviewed_at.is_(None),
+        )
+        unreviewed_mistakes = db.execute(unreviewed_mistake_stmt).scalars().all()
+
+        # Check for an unfinished attempt or mock exam to offer "Continue where you left off".
+        open_mock_stmt = select(MockExamRow).where(
+            MockExamRow.user_display_name == display_name,
+            MockExamRow.finished_at.is_(None),
+        )
+        if profile_id is not None:
+            open_mock_stmt = open_mock_stmt.where(MockExamRow.profile_id == profile_id)
+        open_mock = (
+            db.execute(open_mock_stmt.order_by(desc(MockExamRow.started_at)))
             .scalars()
-            .all()
+            .first()
+        )
+        open_att_stmt = select(AttemptRow).where(
+            AttemptRow.user_display_name == display_name,
+            AttemptRow.status == "in_progress",
+        )
+        if profile_id is not None:
+            open_att_stmt = open_att_stmt.where(AttemptRow.profile_id == profile_id)
+        open_attempt = (
+            db.execute(open_att_stmt.order_by(desc(AttemptRow.started_at)))
+            .scalars()
+            .first()
         )
 
     latest_scores: dict[str, float | None] = {
@@ -647,15 +666,67 @@ def get_user_overview(
         "sprechen": len(speaking_completed),
         "simulations": len(simulations_completed),
     }
+    last_score: dict[str, object] | None = None
     for row in attempts:
         counts[row.module] = counts.get(row.module, 0) + 1
         if row.module in latest_scores and latest_scores[row.module] is None:
             latest_scores[row.module] = row.scaled_score
+        if last_score is None and row.scaled_score is not None:
+            last_score = {
+                "module": row.module,
+                "score": row.scaled_score,
+                "max_score": 25.0,
+            }
+
+    total_history = sum(counts.values())
+    continue_session: dict[str, object] | None = None
+    if open_mock is not None:
+        continue_session = {
+            "kind": "mock",
+            "id": open_mock.id,
+            "title": "Full mock exam (in progress)",
+            "link": f"/mock/{open_mock.id}",
+        }
+    elif open_attempt is not None:
+        continue_session = {
+            "kind": open_attempt.module,
+            "id": open_attempt.id,
+            "title": f"{open_attempt.module.capitalize()} · {open_attempt.set_id}",
+            "link": f"/{open_attempt.module}/{open_attempt.id}",
+        }
+
+    recommended_next: dict[str, object] | None = None
+    if len(unreviewed_mistakes) > 0:
+        recommended_next = {
+            "kind": "mistakes",
+            "title": f"Review {len(unreviewed_mistakes)} mistake{'s' if len(unreviewed_mistakes) == 1 else ''}",
+            "description": "Revisit missed items from recent practice sessions.",
+            "link": "/dashboard",
+        }
+    else:
+        weakest_mod = min(
+            ("lesen", "hoeren", "schreiben", "sprechen"),
+            key=lambda m: (
+                latest_scores[m] if m in latest_scores and latest_scores[m] is not None else -1.0,
+                counts.get(m, 0),
+            ),
+        )
+        recommended_next = {
+            "kind": "module",
+            "module": weakest_mod,
+            "title": f"Practise {weakest_mod}",
+            "description": "Try a fresh practice set to build steady progress.",
+            "link": "/sprechen" if weakest_mod == "sprechen" else "/",
+        }
 
     return {
         "completed_counts": counts,
         "latest_scaled_scores": latest_scores,
         "unreviewed_mistakes": len(unreviewed_mistakes),
+        "has_history": total_history > 0 or continue_session is not None,
+        "continue_session": continue_session,
+        "last_score": last_score,
+        "recommended_next": recommended_next,
     }
 
 

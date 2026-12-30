@@ -2,15 +2,15 @@
   "id": "bakery_groceries",
   "title": "Buying Bread and Groceries",
   "category": "Daily life",
-  "setting": "Du bist morgens in einer Bäckerei und möchtest Brot und etwas für das Frühstück kaufen.",
+  "setting": "You are in a bakery in the morning buying bread and items for breakfast.",
   "persona": {
-    "role": "Verkäufer / Verkäuferin",
+    "role": "Shop assistant (formal)",
     "register": "Sie",
     "names_female": ["Petra", "Birgit"],
     "names_male": ["Uwe", "Thomas"],
     "names_neutral": ["Chris"]
   },
-  "learner_role": "Kunde / Kundin",
+  "learner_role": "Customer",
   "goals": [
     {"id": "items", "label": "Order bread, rolls, or pastries", "hint_keywords": ["brot", "brötchen", "kuchen", "croissant", "möchte", "hätte gern", "nehme"]},
     {"id": "quantity", "label": "Specify how many or ask for slicing", "hint_keywords": ["zwei", "drei", "vier", "fünf", "sechs", "schneiden", "stück", "halbes"]},
@@ -19,12 +19,12 @@
   "opening_line": "Guten Morgen! Was darf es für Sie sein?",
   "max_learner_turns": 12,
   "hint_phrases": [
-    "Guten Morgen, ich hätte gern ein Vollkornbrot.",
-    "Können Sie das Brot bitte schneiden?",
-    "Und dazu vier Brötchen, bitte.",
-    "Haben Sie auch Käse oder Milch?",
-    "Brauche ich eine Tüte? Ja, bitte.",
-    "Was kostet alles zusammen?"
+    "Guten Morgen, ich hätte gern ein Vollkornbrot. — Good morning, I would like a wholemeal loaf.",
+    "Können Sie das Brot bitte schneiden? — Could you please slice the bread?",
+    "Und dazu vier Brötchen, bitte. — And four bread rolls with that, please.",
+    "Haben Sie auch Käse oder Milch? — Do you also have cheese or milk?",
+    "Brauche ich eine Tüte? Ja, bitte. — Do I need a bag? Yes, please.",
+    "Was kostet alles zusammen? — How much is everything together?"
   ],
   "estimated_minutes": 4,
   "difficulty": "A2",

@@ -628,3 +628,133 @@ def get_unified_history(
     entries.sort(key=lambda item: item["started_at"], reverse=True)
     _ = settings
     return {"items": entries, "count": len(entries)}
+
+
+def get_all_exams_activity(
+    db_factory: sessionmaker[Session],
+    *,
+    display_name: str,
+    user_id: str | None,
+    default_profile_id: str,
+    profiles_map: dict[str, "ExamProfile"],
+) -> dict[str, Any]:
+    """Return activity-only metrics across enrolled exams without combining scores."""
+    from app.db import UserExamRow
+
+    with db_factory() as db:
+        enrolled_rows = []
+        if user_id:
+            enrolled_rows = (
+                db.execute(
+                    select(UserExamRow).where(UserExamRow.user_id == user_id)
+                )
+                .scalars()
+                .all()
+            )
+        if not enrolled_rows:
+            enrolled_ids = [default_profile_id]
+            active_id = default_profile_id
+        else:
+            enrolled_ids = [r.profile_id for r in enrolled_rows]
+            active_id = next(
+                (r.profile_id for r in enrolled_rows if r.is_active),
+                enrolled_ids[0],
+            )
+
+        attempts = (
+            db.execute(
+                select(AttemptRow).where(
+                    AttemptRow.user_display_name == display_name,
+                    AttemptRow.status == "submitted",
+                )
+            )
+            .scalars()
+            .all()
+        )
+        sessions = (
+            db.execute(
+                select(ExamSessionRow).where(
+                    ExamSessionRow.display_name == display_name,
+                    ExamSessionRow.status == "completed",
+                )
+            )
+            .scalars()
+            .all()
+        )
+        mistakes = (
+            db.execute(
+                select(MistakeRow).where(
+                    MistakeRow.user_display_name == display_name,
+                    MistakeRow.reviewed_at.is_(None),
+                )
+            )
+            .scalars()
+            .all()
+        )
+
+    active_dates: set[str] = set()
+    total_seconds = 0.0
+    per_exam_sessions: dict[str, int] = {pid: 0 for pid in enrolled_ids}
+    per_exam_last_date: dict[str, str | None] = {pid: None for pid in enrolled_ids}
+    per_exam_mistakes: dict[str, int] = {pid: 0 for pid in enrolled_ids}
+
+    def _record_item(pid: str, start_dt: datetime, end_dt: datetime | None) -> None:
+        s_utc = _ensure_utc(start_dt)
+        e_utc = _ensure_utc(end_dt) if end_dt else s_utc
+        day = e_utc.date().isoformat()
+        active_dates.add(day)
+        nonlocal total_seconds
+        dur = (e_utc - s_utc).total_seconds()
+        if 0 < dur < 14400:
+            total_seconds += dur
+        per_exam_sessions[pid] = per_exam_sessions.get(pid, 0) + 1
+        prev = per_exam_last_date.get(pid)
+        if prev is None or day > prev:
+            per_exam_last_date[pid] = day
+
+    for att in attempts:
+        _record_item(att.profile_id, att.started_at, att.finished_at)
+    for sess in sessions:
+        _record_item(sess.profile_id, sess.started_at, sess.ended_at)
+    for mk in mistakes:
+        mk_pid = getattr(mk, "profile_id", None) or active_id
+        per_exam_mistakes[mk_pid] = per_exam_mistakes.get(mk_pid, 0) + 1
+
+    today = utc_now().date()
+    streak = 0
+    cursor = today
+    while cursor.isoformat() in active_dates:
+        streak += 1
+        cursor -= timedelta(days=1)
+    if streak == 0 and (today - timedelta(days=1)).isoformat() in active_dates:
+        cursor = today - timedelta(days=1)
+        while cursor.isoformat() in active_dates:
+            streak += 1
+            cursor -= timedelta(days=1)
+
+    last_7_cutoff = (today - timedelta(days=6)).isoformat()
+    active_days_last_7 = sum(1 for d in active_dates if d >= last_7_cutoff)
+
+    exam_summaries = []
+    for pid in dict.fromkeys([*enrolled_ids, *per_exam_sessions.keys()]):
+        prof = profiles_map.get(pid)
+        exam_summaries.append(
+            {
+                "profile_id": pid,
+                "display_name": prof.display_name if prof else pid,
+                "short_label": prof.short_label if prof else pid,
+                "is_active": pid == active_id,
+                "session_count": per_exam_sessions.get(pid, 0),
+                "unreviewed_mistakes": per_exam_mistakes.get(pid, 0),
+                "last_practice_date": per_exam_last_date.get(pid),
+            }
+        )
+
+    return {
+        "streak_days": streak,
+        "active_days_last_7": active_days_last_7,
+        "active_days_total": len(active_dates),
+        "total_practice_minutes": int(round(total_seconds / 60.0)),
+        "session_count": len(attempts) + len(sessions),
+        "exams": exam_summaries,
+    }

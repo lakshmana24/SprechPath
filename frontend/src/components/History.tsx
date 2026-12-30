@@ -61,6 +61,7 @@ export function History({
   const [items, setItems] = useState<UnifiedHistoryItem[]>([]);
   const [kindFilter, setKindFilter] = useState("all");
   const [daysFilter, setDaysFilter] = useState("all");
+  const [scopeFilter, setScopeFilter] = useState<"active" | "all">("active");
   const [loading, setLoading] = useState(true);
   const [loadingId, setLoadingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -70,7 +71,9 @@ export function History({
     setLoading(true);
     setError(null);
 
-    const params = new URLSearchParams({ profile: profileId });
+    const params = new URLSearchParams({
+      profile: scopeFilter === "all" ? "all" : profileId,
+    });
     if (kindFilter !== "all") {
       params.set("kind", kindFilter);
     }
@@ -102,7 +105,7 @@ export function History({
       });
 
     return () => controller.abort();
-  }, [profileId, kindFilter, daysFilter]);
+  }, [profileId, scopeFilter, kindFilter, daysFilter]);
 
   async function handleOpenItem(item: UnifiedHistoryItem) {
     if (!item.link) {
@@ -150,7 +153,16 @@ export function History({
         }
       />
 
-      <Card className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <Card className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <Select
+          label="Exam scope"
+          value={scopeFilter}
+          onValueChange={(v) => setScopeFilter(v === "all" ? "all" : "active")}
+          options={[
+            { value: "active", label: "Active exam only" },
+            { value: "all", label: "All exams" },
+          ]}
+        />
         <Select
           label="Type"
           value={kindFilter}

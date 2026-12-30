@@ -2,15 +2,15 @@
   "id": "part_time_job_interview",
   "title": "Part-Time Job Interview",
   "category": "Work",
-  "setting": "Du hast ein kurzes Vorstellungsgespräch für einen Teilzeitjob in einem Café oder Buchladen.",
+  "setting": "You have a short interview for a part-time job in a café or bookshop.",
   "persona": {
-    "role": "Filialleiter / Filialleiterin",
+    "role": "Store manager (formal)",
     "register": "Sie",
     "names_female": ["Frau Lange", "Frau Peters"],
     "names_male": ["Herr Lange", "Herr Peters"],
     "names_neutral": ["Lange"]
   },
-  "learner_role": "Bewerber / Bewerberin",
+  "learner_role": "Job applicant",
   "goals": [
     {"id": "intro", "label": "Introduce yourself briefly and mention experience", "hint_keywords": ["ich heiße", "arbeite", "gearbeitet", "erfahrung", "studiere", "gerne", "menschen"]},
     {"id": "hours", "label": "Say which days and hours you can work", "hint_keywords": ["stunden", "woche", "montag", "dienstag", "freitag", "samstag", "nachmittag", "vormittag", "zeit"]},
@@ -19,12 +19,12 @@
   "opening_line": "Guten Tag! Danke, dass Sie gekommen sind. Erzählen Sie doch bitte kurz etwas über sich.",
   "max_learner_turns": 14,
   "hint_phrases": [
-    "Guten Tag! Ich studiere hier und suche einen Teilzeitjob.",
-    "Ich habe schon einmal in einem Geschäft gearbeitet.",
-    "Ich kann am Dienstag, Donnerstag und Samstag arbeiten.",
-    "Wie viele Stunden pro Woche sind das?",
-    "Wie viel verdient man pro Stunde?",
-    "Wann kann ich anfangen?"
+    "Guten Tag! Ich studiere hier und suche einen Teilzeitjob. — Good day! I study here and am looking for a part-time job.",
+    "Ich habe schon einmal in einem Geschäft gearbeitet. — I have worked in a shop before.",
+    "Ich kann am Dienstag, Donnerstag und Samstag arbeiten. — I can work on Tuesday, Thursday, and Saturday.",
+    "Wie viele Stunden pro Woche sind das? — How many hours per week is that?",
+    "Wie viel verdient man pro Stunde? — How much does it pay per hour?",
+    "Wann kann ich anfangen? — When can I start?"
   ],
   "estimated_minutes": 6,
   "difficulty": "A2",

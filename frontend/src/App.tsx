@@ -1,10 +1,10 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { AppShell, type SwitcherExamOption } from "./components/AppShell";
 import {
-  LicencesStubPage,
+  LicencesPage,
   PreferencesPage,
-  PrivacyStubPage,
-  ProfileStubPage,
+  PrivacyPage,
+  ProfilePage,
 } from "./components/AccountAndLegalPages";
 import { Consent } from "./components/Consent";
 import { Lobby } from "./components/Lobby";
@@ -644,11 +644,11 @@ export function App() {
           )}
 
           {route.name === "privacy" && (
-            <PrivacyStubPage onBack={() => syncRoute("/")} />
+            <PrivacyPage onBack={() => syncRoute("/")} />
           )}
 
           {route.name === "licences" && (
-            <LicencesStubPage onBack={() => syncRoute("/")} />
+            <LicencesPage onBack={() => syncRoute("/")} />
           )}
 
           {authChecked &&
@@ -709,7 +709,9 @@ export function App() {
               onStartMock={handleStartMock}
               onOpenDashboard={() => syncRoute("/dashboard")}
               onOpenHistory={() => syncRoute("/history")}
+              onOpenMocks={() => syncRoute("/mocks")}
               onOpenSimulations={() => syncRoute("/simulations")}
+              onNavigate={(path) => syncRoute(path)}
             />
           )}
 
@@ -718,6 +720,8 @@ export function App() {
               profileId={activeProfileId}
               profile={activeProfile}
               onStartMock={handleStartMock}
+              onStartSingleModule={handleStartAttempt}
+              onStartSpeakingExam={() => syncRoute("/sprechen")}
               onOpenMock={(id) => syncRoute(`/mock/${id}`)}
             />
           )}
@@ -749,19 +753,42 @@ export function App() {
           )}
 
           {authChecked && user && !showConsentGate && route.name === "about" && (
-            <AboutPage profile={activeProfile} />
+            <AboutPage
+              profile={activeProfile}
+              onNavigate={(path) => syncRoute(path)}
+            />
           )}
 
           {authChecked && user && !showConsentGate && route.name === "profile" && (
-            <ProfileStubPage
-              displayName={user}
+            <ProfilePage
+              authUser={authUser}
+              catalog={catalogData?.catalog ?? null}
+              enrolledIds={enrolledIds.length > 0 ? enrolledIds : [activeProfileId]}
+              activeProfileId={activeProfileId}
+              onUserUpdated={(updated) => {
+                setAuthUser(updated);
+                setUser(updated.display_name);
+              }}
+              onExamsUpdated={(ids, nextActive) => {
+                setEnrolledIds(ids);
+                if (nextActive) {
+                  window.localStorage.setItem(PROFILE_STORAGE_KEY, nextActive);
+                  setSelectedProfileId(nextActive);
+                }
+              }}
               onBack={openHome}
-              onOpenCatalog={() => syncRoute("/select-exam")}
             />
           )}
 
           {authChecked && user && !showConsentGate && route.name === "preferences" && (
-            <PreferencesPage onBack={openHome} />
+            <PreferencesPage
+              authUser={authUser}
+              onUserUpdated={(updated) => {
+                setAuthUser(updated);
+                setUser(updated.display_name);
+              }}
+              onBack={openHome}
+            />
           )}
 
           {authChecked && user && !showConsentGate && route.name === "mock" && activeMock && (

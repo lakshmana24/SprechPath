@@ -2,15 +2,15 @@
   "id": "train_ticket",
   "title": "Buying a Train Ticket",
   "category": "Travel",
-  "setting": "Du stehst am Fahrkartenschalter im Bahnhof und brauchst ein Zugticket für das Wochenende.",
+  "setting": "You are at the station ticket counter and need a train ticket for the weekend.",
   "persona": {
-    "role": "Mitarbeiter / Mitarbeiterin am Schalter",
+    "role": "Ticket clerk (formal)",
     "register": "Sie",
     "names_female": ["Monika", "Andrea"],
     "names_male": ["Martin", "Frank"],
     "names_neutral": ["Pat"]
   },
-  "learner_role": "Reisende / Reisender",
+  "learner_role": "Traveller",
   "goals": [
     {"id": "dest", "label": "Say where and when you want to travel", "hint_keywords": ["nach", "hamburg", "berlin", "münchen", "köln", "samstag", "sonntag", "freitag", "morgen"]},
     {"id": "type", "label": "Choose single or return ticket", "hint_keywords": ["einfach", "hin und zurück", "rückfahrt", "klasse", "zweite"]},
@@ -20,12 +20,12 @@
   "opening_line": "Guten Tag! Wohin möchten Sie reisen?",
   "max_learner_turns": 14,
   "hint_phrases": [
-    "Guten Tag, ich brauche ein Ticket nach Hamburg.",
-    "Ich möchte am Samstagmorgen fahren.",
-    "Hin und zurück, zweite Klasse, bitte.",
-    "Muss ich umsteigen?",
-    "Von welchem Gleis fährt der Zug ab?",
-    "Wie viel kostet die Fahrkarte?"
+    "Guten Tag, ich brauche ein Ticket nach Hamburg. — Good day, I need a ticket to Hamburg.",
+    "Ich möchte am Samstagmorgen fahren. — I would like to travel on Saturday morning.",
+    "Hin und zurück, zweite Klasse, bitte. — Return, second class, please.",
+    "Muss ich umsteigen? — Do I have to change trains?",
+    "Von welchem Gleis fährt der Zug ab? — Which platform does the train leave from?",
+    "Wie viel kostet die Fahrkarte? — How much does the ticket cost?"
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",

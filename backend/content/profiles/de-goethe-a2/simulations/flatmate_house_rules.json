@@ -2,15 +2,15 @@
   "id": "flatmate_house_rules",
   "title": "House Rules with a New Flatmate",
   "category": "Housing",
-  "setting": "Du bist gerade in eine WG eingezogen. Ihr sitzt in der Küche und besprecht die gemeinsamen Regeln.",
+  "setting": "You have just moved into a shared flat and are sitting in the kitchen discussing house rules.",
   "persona": {
-    "role": "Neue/r Mitbewohner/in",
+    "role": "Flatmate (informal)",
     "register": "du",
     "names_female": ["Clara", "Nina", "Julia"],
     "names_male": ["Ben", "Leon", "Max"],
     "names_neutral": ["Robin", "Toni"]
   },
-  "learner_role": "Mitbewohner / Mitbewohnerin",
+  "learner_role": "New flatmate",
   "goals": [
     {"id": "cleaning", "label": "Talk about cleaning kitchen and bathroom", "hint_keywords": ["putzen", "küche", "bad", "sauber", "plan", "müll"]},
     {"id": "quiet", "label": "Mention quiet hours or guests", "hint_keywords": ["ruhe", "laut", "musik", "besuch", "freunde", "gäste", "schlafen"]},
@@ -19,12 +19,12 @@
   "opening_line": "Schön, dass du hier wohnst! Wollen wir kurz über die Regeln in unserer WG sprechen?",
   "max_learner_turns": 14,
   "hint_phrases": [
-    "Ja, das finde ich sehr gut!",
-    "Wie machen wir das mit dem Putzen?",
-    "Ich kann am Wochenende die Küche sauber machen.",
-    "Bitte sag Bescheid, wenn du Freunde einlädst.",
-    "Kaufen wir Milch und Brot zusammen ein?",
-    "Super, dann passt alles für uns beide."
+    "Ja, das finde ich sehr gut! — Yes, I think that is a very good idea!",
+    "Wie machen wir das mit dem Putzen? — How should we handle cleaning?",
+    "Ich kann am Wochenende die Küche sauber machen. — I can clean the kitchen at the weekend.",
+    "Bitte sag Bescheid, wenn du Freunde einlädst. — Please let me know when you invite friends over.",
+    "Kaufen wir Milch und Brot zusammen ein? — Shall we buy milk and bread together?",
+    "Super, dann passt alles für uns beide. — Great, then everything works for both of us."
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",

@@ -1,20 +1,39 @@
 import { useEffect, useState } from "react";
 import type { ModuleSetSummary, ModulesResponse, PublicExamProfile } from "../lib/ws";
-import { Badge, Button, Card, ErrorState, Select, Skeleton, Tooltip, type BadgeTone } from "./ui";
+import {
+  Badge,
+  Button,
+  Card,
+  Dialog,
+  ErrorState,
+  Select,
+  Skeleton,
+  type BadgeTone,
+} from "./ui";
 
 interface OverviewResponse {
-  completed_counts: {
-    lesen: number;
-    hoeren: number;
-    schreiben: number;
-    sprechen: number;
-  };
-  latest_scaled_scores: {
-    lesen: number | null;
-    hoeren: number | null;
-    schreiben: number | null;
-  };
+  completed_counts: Record<string, number>;
+  latest_scaled_scores: Record<string, number | null>;
   unreviewed_mistakes: number;
+  has_history?: boolean;
+  continue_session?: {
+    kind: string;
+    id: string;
+    title: string;
+    link: string;
+  } | null;
+  last_score?: {
+    module: string;
+    score: number;
+    max_score: number;
+  } | null;
+  recommended_next?: {
+    kind: string;
+    module?: string;
+    title: string;
+    description: string;
+    link: string;
+  } | null;
 }
 
 interface LobbyProps {
@@ -31,187 +50,33 @@ interface LobbyProps {
   onStartMock: () => Promise<void>;
   onOpenDashboard: () => void;
   onOpenHistory: () => void;
+  onOpenMocks?: () => void;
   onOpenSimulations?: () => void;
+  onNavigate?: (path: string) => void;
 }
 
-interface WrittenModuleCardProps {
-  module: "lesen" | "hoeren" | "schreiben";
-  title: string;
-  badge: string;
-  description: string;
-  sets: ModuleSetSummary[];
-  allowUnapproved: boolean;
-  loading: boolean;
-  loadError: string | null;
-  onStartAttempt: LobbyProps["onStartAttempt"];
-}
-
-const MODULE_ACCENT: Record<"lesen" | "hoeren" | "schreiben", BadgeTone> = {
-  lesen: "lesen",
-  hoeren: "hoeren",
-  schreiben: "schreiben",
-};
-
-function WrittenModuleCard({
-  module,
-  title,
-  badge,
-  description,
-  sets,
-  allowUnapproved,
-  loading,
-  loadError,
-  onStartAttempt,
-}: WrittenModuleCardProps) {
-  const [selectedSetId, setSelectedSetId] = useState("random");
-  const [mode, setMode] = useState<"practice" | "exam">("practice");
-  const [starting, setStarting] = useState(false);
-  const [startError, setStartError] = useState<string | null>(null);
-
-  const hasPlayable = sets.some((s) => allowUnapproved || s.approved_items > 0);
-  const labelCap =
-    module === "lesen"
-      ? "Lesen"
-      : module === "hoeren"
-        ? "Hören"
-        : "Schreiben";
-
-  async function handleStartClick() {
-    setStarting(true);
-    setStartError(null);
-    try {
-      await onStartAttempt(
-        module,
-        selectedSetId === "random" ? null : selectedSetId,
-        mode,
-      );
-    } catch (err) {
-      setStartError(
-        err instanceof Error
-          ? err.message
-          : `Could not start ${labelCap} session.`,
-      );
-    } finally {
-      setStarting(false);
-    }
+function toneForModule(moduleKey: string, moduleType?: string | null): BadgeTone {
+  if (
+    moduleType === "reading" ||
+    moduleType === "listening" ||
+    moduleType === "writing" ||
+    moduleType === "speaking"
+  ) {
+    return moduleType;
   }
+  if (
+    moduleKey === "lesen" ||
+    moduleKey === "hoeren" ||
+    moduleKey === "schreiben" ||
+    moduleKey === "sprechen"
+  ) {
+    return moduleKey;
+  }
+  return "brand";
+}
 
-  const tone = MODULE_ACCENT[module];
-  const selectOptions = [
-    { value: "random", label: "Random full set" },
-    ...sets.map((s) => {
-      const playable = allowUnapproved || s.approved_items > 0;
-      return {
-        value: s.set_id,
-        label: `${s.set_id} (${s.approved_items}/${s.expected_items}${
-          s.complete ? " ready" : " approved"
-        }${allowUnapproved ? ", dev" : ""})`,
-        disabled: !playable,
-      };
-    }),
-  ];
-
-  return (
-    <article
-      className="rz-card rz-skill-card flex flex-col justify-between p-5"
-      style={{
-        borderTopWidth: 4,
-        borderTopColor: `var(--rz-${tone})`,
-      }}
-    >
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-            {title}
-          </h3>
-          <Badge tone={tone}>{badge}</Badge>
-        </div>
-        <p className="mt-1.5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
-          {description}
-        </p>
-      </div>
-
-      {loading && (
-        <div className="mt-4 space-y-2">
-          <Skeleton height={16} width="50%" />
-          <Skeleton height={44} />
-        </div>
-      )}
-
-      {loadError && (
-        <div className="mt-4">
-          <ErrorState message={loadError} />
-        </div>
-      )}
-
-      {!loading && !loadError && (
-        <div className="mt-4 space-y-3">
-          <div className="grid gap-3 sm:grid-cols-2 2xl:grid-cols-1">
-            <Select
-              label="Set"
-              value={selectedSetId}
-              onValueChange={setSelectedSetId}
-              disabled={!hasPlayable || starting}
-              options={selectOptions}
-            />
-
-            <fieldset className="text-xs font-semibold" style={{ color: "var(--rz-text-secondary)" }}>
-              <legend>Mode</legend>
-              <div className="mt-1.5 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  aria-pressed={mode === "practice"}
-                  onClick={() => setMode("practice")}
-                  className={`rz-btn rz-btn-sm ${
-                    mode === "practice" ? "rz-btn-primary" : "rz-btn-secondary"
-                  }`}
-                >
-                  Practice
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={mode === "exam"}
-                  onClick={() => setMode("exam")}
-                  className={`rz-btn rz-btn-sm ${
-                    mode === "exam" ? "rz-btn-primary" : "rz-btn-secondary"
-                  }`}
-                >
-                  Exam (30m)
-                </button>
-              </div>
-            </fieldset>
-          </div>
-
-          {!hasPlayable && (
-            <p
-              className="rounded-xl border px-3 py-2 text-xs"
-              style={{
-                backgroundColor: "var(--rz-warning-bg)",
-                borderColor: "var(--rz-warning-border)",
-                color: "var(--rz-warning)",
-              }}
-            >
-              No approved {labelCap} items yet. Approve items or set{" "}
-              <code>ALLOW_UNAPPROVED_CONTENT=true</code> in dev.
-            </p>
-          )}
-
-          {startError && <ErrorState message={startError} />}
-
-          <Button
-            variant="secondary"
-            disabled={!hasPlayable || starting}
-            onClick={() => void handleStartClick()}
-            className="w-full"
-          >
-            {starting
-              ? `Starting ${labelCap}...`
-              : `Start ${labelCap} (${mode === "exam" ? "Exam Mode" : "Practice Mode"})`}
-          </Button>
-        </div>
-      )}
-    </article>
-  );
+function isWrittenModule(key: string): key is "lesen" | "hoeren" | "schreiben" {
+  return key === "lesen" || key === "hoeren" || key === "schreiben";
 }
 
 export function Lobby({
@@ -221,20 +86,25 @@ export function Lobby({
   profileLabel = "Active Exam Profile",
   onStartExam,
   onStartAttempt,
-  onStartMock,
   onOpenDashboard,
-  onOpenHistory,
+  onOpenMocks,
   onOpenSimulations,
+  onNavigate,
 }: LobbyProps) {
-  const [lesenSets, setLesenSets] = useState<ModuleSetSummary[]>([]);
-  const [hoerenSets, setHoerenSets] = useState<ModuleSetSummary[]>([]);
-  const [schreibenSets, setSchreibenSets] = useState<ModuleSetSummary[]>([]);
+  const [setsByModule, setSetsByModule] = useState<Record<string, ModuleSetSummary[]>>({});
   const [allowUnapproved, setAllowUnapproved] = useState(false);
   const [modulesLoading, setModulesLoading] = useState(true);
   const [modulesError, setModulesError] = useState<string | null>(null);
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
-  const [startingMock, setStartingMock] = useState(false);
-  const [mockError, setMockError] = useState<string | null>(null);
+  const [streakDays, setStreakDays] = useState<number | null>(null);
+
+  // Module Practice Dialog state (practice mode only on Home).
+  const [dialogModule, setDialogModule] = useState<"lesen" | "hoeren" | "schreiben" | null>(
+    null,
+  );
+  const [selectedSetId, setSelectedSetId] = useState("random");
+  const [starting, setStarting] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -257,15 +127,32 @@ export function Lobby({
           res.ok ? ((await res.json()) as OverviewResponse) : null,
         )
         .catch(() => null),
+      fetch(`/api/progress${qs}`, {
+        signal: controller.signal,
+        credentials: "include",
+      })
+        .then(async (res) =>
+          res.ok
+            ? ((await res.json()) as {
+                streak?: { current_streak_days?: number };
+              })
+            : null,
+        )
+        .catch(() => null),
     ])
-      .then(([modData, overviewData]) => {
-        setLesenSets(modData.modules.lesen ?? []);
-        setHoerenSets(modData.modules.hoeren ?? []);
-        setSchreibenSets(modData.modules.schreiben ?? []);
+      .then(([modData, overviewData, progressData]) => {
+        setSetsByModule({
+          lesen: modData.modules.lesen ?? [],
+          hoeren: modData.modules.hoeren ?? [],
+          schreiben: modData.modules.schreiben ?? [],
+        });
         setAllowUnapproved(Boolean(modData.allow_unapproved));
         setModulesError(null);
         if (overviewData) {
           setOverview(overviewData);
+        }
+        if (progressData?.streak?.current_streak_days !== undefined) {
+          setStreakDays(progressData.streak.current_streak_days);
         }
       })
       .catch((err: unknown) => {
@@ -285,263 +172,268 @@ export function Lobby({
     return () => controller.abort();
   }, [profileId]);
 
-  const totalCompleted = overview
-    ? overview.completed_counts.lesen +
-      overview.completed_counts.hoeren +
-      overview.completed_counts.schreiben +
-      overview.completed_counts.sprechen
-    : 0;
+  const enabledModules = profile
+    ? Object.entries(profile.modules).filter(([, spec]) => spec.enabled)
+    : [];
+  const hasHistory = Boolean(overview?.has_history);
   const unreviewedMistakes = overview?.unreviewed_mistakes ?? 0;
+  const lastScoreText = overview?.last_score
+    ? `${overview.last_score.score}/${overview.last_score.max_score}`
+    : "—";
+
+  const dialogSpec = dialogModule ? profile?.modules[dialogModule] : null;
+  const dialogSets = dialogModule ? setsByModule[dialogModule] ?? [] : [];
+  const dialogHasPlayable = dialogSets.some(
+    (s) => allowUnapproved || s.approved_items > 0,
+  );
+
+  function openModuleDialog(mod: "lesen" | "hoeren" | "schreiben") {
+    setSelectedSetId("random");
+    setStartError(null);
+    setDialogModule(mod);
+  }
+
+  async function handleStartPractice() {
+    if (!dialogModule) return;
+    setStarting(true);
+    setStartError(null);
+    try {
+      await onStartAttempt(
+        dialogModule,
+        selectedSetId === "random" ? null : selectedSetId,
+        "practice",
+      );
+      setDialogModule(null);
+    } catch (err) {
+      setStartError(
+        err instanceof Error ? err.message : "Could not start practice session.",
+      );
+    } finally {
+      setStarting(false);
+    }
+  }
+
+  const go = (path: string) => {
+    if (onNavigate) {
+      onNavigate(path);
+    } else if (path === "/dashboard") {
+      onOpenDashboard();
+    } else if (path === "/mocks" && onOpenMocks) {
+      onOpenMocks();
+    } else if (path === "/simulations" && onOpenSimulations) {
+      onOpenSimulations();
+    }
+  };
 
   return (
-    <section aria-labelledby="lobby-heading" className="rz-enter space-y-6">
-      {/* Warm Studio Hero */}
-      <Card className="p-6 sm:p-7">
-        <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-[1.5fr_1fr]">
-          <div className="space-y-3">
-            <Badge tone="brand">{profileLabel}</Badge>
-            <h2
-              id="lobby-heading"
-              className="text-2xl font-bold tracking-tight sm:text-3xl"
-              style={{ color: "var(--rz-ink)" }}
-            >
-              Welcome back, {displayName}
-            </h2>
-            <p className="max-w-2xl text-sm" style={{ color: "var(--rz-text-muted)" }}>
-              For exams and everyday. Sit a full 4-module mock exam or practise
-              individual skills at your own pace.
-            </p>
-            <div className="flex flex-wrap gap-2.5 pt-1">
-              <Button
-                variant="primary"
-                disabled={startingMock || modulesLoading}
-                onClick={() => {
-                  setMockError(null);
-                  setStartingMock(true);
-                  void onStartMock()
-                    .catch((err: unknown) => {
-                      setMockError(
-                        err instanceof Error
-                          ? err.message
-                          : "Could not start full mock exam.",
-                      );
-                    })
-                    .finally(() => {
-                      setStartingMock(false);
-                    });
-                }}
-              >
-                {startingMock ? "Starting mock..." : "Start Full Mock Exam"}
-              </Button>
-              <Button variant="secondary" onClick={onOpenHistory}>
-                Past speaking reports
-              </Button>
-            </div>
-            {mockError && <ErrorState message={mockError} />}
-          </div>
-
-          {/* Live progress summary (no fake data) */}
-          <div
-            className="space-y-3 rounded-2xl border p-4"
-            style={{
-              backgroundColor: "var(--rz-surface-subtle)",
-              borderColor: "var(--rz-border)",
-            }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className="text-xs font-semibold uppercase tracking-wide"
-                style={{ color: "var(--rz-text-muted)" }}
-              >
-                Your snapshot
-              </span>
-              <Tooltip content="Practice estimate, not an official score">
-                <button
-                  type="button"
-                  className="rounded-full border px-2 py-0.5 text-[11px] font-semibold"
-                  style={{
-                    minHeight: 28,
-                    backgroundColor: "var(--rz-surface)",
-                    borderColor: "var(--rz-border)",
-                    color: "var(--rz-text-muted)",
-                  }}
-                >
-                  Estimate info
-                </button>
-              </Tooltip>
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div>
-                <span style={{ color: "var(--rz-text-muted)" }}>Completed</span>
-                <p
-                  className="mt-0.5 text-lg font-bold"
-                  style={{
-                    color: "var(--rz-ink)",
-                    fontFamily: "var(--rz-font-mono)",
-                  }}
-                >
-                  {overview ? totalCompleted : "—"}
-                </p>
-              </div>
-              <div>
-                <span style={{ color: "var(--rz-text-muted)" }}>Mistake bank</span>
-                <p
-                  className="mt-0.5 text-lg font-bold"
-                  style={{
-                    color: "var(--rz-ink)",
-                    fontFamily: "var(--rz-font-mono)",
-                  }}
-                >
-                  {overview ? unreviewedMistakes : "—"}
-                </p>
-              </div>
-              <div>
-                <span style={{ color: "var(--rz-text-muted)" }}>Lesen</span>
-                <p className="font-semibold" style={{ fontFamily: "var(--rz-font-mono)" }}>
-                  {overview?.latest_scaled_scores.lesen !== null &&
-                  overview?.latest_scaled_scores.lesen !== undefined
-                    ? `${overview.latest_scaled_scores.lesen}/25`
-                    : "—"}
-                </p>
-              </div>
-              <div>
-                <span style={{ color: "var(--rz-text-muted)" }}>Hören</span>
-                <p className="font-semibold" style={{ fontFamily: "var(--rz-font-mono)" }}>
-                  {overview?.latest_scaled_scores.hoeren !== null &&
-                  overview?.latest_scaled_scores.hoeren !== undefined
-                    ? `${overview.latest_scaled_scores.hoeren}/25`
-                    : "—"}
-                </p>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button variant="secondary" size="sm" onClick={onOpenDashboard}>
-                Open Progress Dashboard
-              </Button>
-              {unreviewedMistakes > 0 && (
-                <Button variant="ghost" size="sm" onClick={onOpenDashboard}>
-                  Review mistakes ({unreviewedMistakes})
-                </Button>
-              )}
-            </div>
-          </div>
-        </div>
-      </Card>
-
-      {/* Four Skills Grid */}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
-        <WrittenModuleCard
-          module="lesen"
-          title={
-            profile?.modules.lesen
-              ? `${profile.modules.lesen.display_name || profile.modules.lesen.label} (Parts 1–${profile.modules.lesen.parts})`
-              : "Reading"
-          }
-          badge={
-            profile?.modules.lesen
-              ? `${profile.modules.lesen.timer_minutes}m · ${profile.modules.lesen.expected_items} items · /${profile.modules.lesen.max_scaled} pts`
-              : "30m · /25 pts"
-          }
-          description={
-            profile?.modules.lesen?.description ||
-            "Timed or untimed reading tasks from the active exam profile."
-          }
-          sets={lesenSets}
-          allowUnapproved={allowUnapproved}
-          loading={modulesLoading}
-          loadError={modulesError}
-          onStartAttempt={onStartAttempt}
-        />
-
-        <WrittenModuleCard
-          module="hoeren"
-          title={
-            profile?.modules.hoeren
-              ? `${profile.modules.hoeren.display_name || profile.modules.hoeren.label} (Parts 1–${profile.modules.hoeren.parts})`
-              : "Listening"
-          }
-          badge={
-            profile?.modules.hoeren
-              ? `${profile.modules.hoeren.timer_minutes}m · ${profile.modules.hoeren.expected_items} items · /${profile.modules.hoeren.max_scaled} pts`
-              : "30m · /25 pts"
-          }
-          description={
-            profile?.modules.hoeren?.description ||
-            "Listening clips with exam-mode play limits from the active profile."
-          }
-          sets={hoerenSets}
-          allowUnapproved={allowUnapproved}
-          loading={modulesLoading}
-          loadError={modulesError}
-          onStartAttempt={onStartAttempt}
-        />
-
-        <WrittenModuleCard
-          module="schreiben"
-          title={
-            profile?.modules.schreiben
-              ? `${profile.modules.schreiben.display_name || profile.modules.schreiben.label} (Parts 1–${profile.modules.schreiben.parts})`
-              : "Writing"
-          }
-          badge={
-            profile?.modules.schreiben
-              ? `${profile.modules.schreiben.timer_minutes}m · ${profile.modules.schreiben.expected_items} tasks · /${profile.modules.schreiben.max_scaled} pts`
-              : "30m · /25 pts"
-          }
-          description={
-            profile?.modules.schreiben?.description ||
-            "Guided writing tasks with deterministic checks and rubric feedback."
-          }
-          sets={schreibenSets}
-          allowUnapproved={allowUnapproved}
-          loading={modulesLoading}
-          loadError={modulesError}
-          onStartAttempt={onStartAttempt}
-        />
-
-        <article
-          className="rz-card rz-skill-card flex flex-col justify-between p-5"
-          style={{
-            borderTopWidth: 4,
-            borderTopColor: "var(--rz-sprechen)",
-          }}
+    <section aria-labelledby="home-heading" className="rz-enter space-y-6">
+      {/* Header with active-exam chip and conditional greeting */}
+      <div className="space-y-2">
+        <Badge tone="brand">{profileLabel}</Badge>
+        <h2
+          id="home-heading"
+          className="text-2xl font-bold tracking-tight sm:text-3xl"
+          style={{ color: "var(--rz-ink)" }}
         >
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-                {profile?.modules.sprechen
-                  ? `${profile.modules.sprechen.display_name || profile.modules.sprechen.label} (Speaking)`
-                  : "Speaking"}
-              </h3>
-              <Badge tone="sprechen">
-                ~{profile?.modules.sprechen?.timer_minutes ?? 15}m · Voice + Transcript
-              </Badge>
-            </div>
-            <p className="mt-1.5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
-              {profile?.modules.sprechen?.description ||
-                "Paired speaking practice with live transcript and typed fallback."}
-            </p>
-            <div
-              className="mt-3 rounded-xl border px-3 py-2 text-xs"
-              style={{
-                backgroundColor: "var(--rz-sprechen-bg)",
-                borderColor: "var(--rz-sprechen-border)",
-                color: "var(--rz-sprechen)",
-              }}
-            >
-              Chrome or Edge gives live speech preview; typed text fallback is
-              always ready inside the room.
-            </div>
-          </div>
-
-          <Button variant="primary" onClick={onStartExam} className="mt-4 w-full">
-            Start Sprechen Exam
-          </Button>
-        </article>
+          {hasHistory
+            ? `Welcome back, ${displayName}`
+            : `Welcome, ${displayName}`}
+        </h2>
       </div>
 
-      {/* Bottom Pair: Mock Exams & Simulations */}
+      {/* One-line progress strip linking to Dashboard */}
+      <button
+        type="button"
+        onClick={onOpenDashboard}
+        className="rz-card flex w-full flex-wrap items-center justify-between gap-3 px-5 py-3.5 text-left text-sm transition-colors"
+      >
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+          <span>
+            <span style={{ color: "var(--rz-text-muted)" }}>Streak: </span>
+            <strong
+              style={{
+                color: "var(--rz-ink)",
+                fontFamily: "var(--rz-font-mono)",
+              }}
+            >
+              {streakDays !== null ? `${streakDays}d` : "—"}
+            </strong>
+          </span>
+          <span>
+            <span style={{ color: "var(--rz-text-muted)" }}>Last score: </span>
+            <strong
+              style={{
+                color: "var(--rz-ink)",
+                fontFamily: "var(--rz-font-mono)",
+              }}
+            >
+              {lastScoreText}
+            </strong>
+          </span>
+          <span>
+            <span style={{ color: "var(--rz-text-muted)" }}>Mistakes due: </span>
+            <strong
+              style={{
+                color: "var(--rz-ink)",
+                fontFamily: "var(--rz-font-mono)",
+              }}
+            >
+              {overview ? unreviewedMistakes : "—"}
+            </strong>
+          </span>
+        </div>
+        <span
+          className="text-xs font-semibold"
+          style={{ color: "var(--rz-brand-text)" }}
+        >
+          View Dashboard →
+        </span>
+      </button>
+
+      {/* Continue (only if unfinished session exists) + Recommended next */}
+      <div
+        className={`grid grid-cols-1 gap-4 ${
+          overview?.continue_session ? "md:grid-cols-2" : ""
+        }`}
+      >
+        {overview?.continue_session && (
+          <Card accent="brand" className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <Badge tone="brand">Continue where you left off</Badge>
+              <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+                {overview.continue_session.title}
+              </h3>
+            </div>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={() => go(overview.continue_session!.link)}
+            >
+              Resume
+            </Button>
+          </Card>
+        )}
+
+        {overview?.recommended_next && (
+          <Card className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <Badge tone="neutral">Recommended next</Badge>
+              <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+                {overview.recommended_next.title}
+              </h3>
+              <p className="text-xs" style={{ color: "var(--rz-text-muted)" }}>
+                {overview.recommended_next.description}
+              </p>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => {
+                const rec = overview.recommended_next!;
+                if (rec.kind === "mistakes") {
+                  onOpenDashboard();
+                } else if (rec.module && isWrittenModule(rec.module)) {
+                  openModuleDialog(rec.module);
+                } else {
+                  onStartExam();
+                }
+              }}
+            >
+              Start
+            </Button>
+          </Card>
+        )}
+      </div>
+
+      {modulesError && <ErrorState message={modulesError} />}
+
+      {/* One card per module of the active profile (practice mode only) */}
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
+        {modulesLoading &&
+          [1, 2, 3, 4].map((n) => (
+            <Card key={n} className="space-y-3">
+              <Skeleton height={20} width="60%" />
+              <Skeleton height={14} width="90%" />
+              <Skeleton height={40} />
+            </Card>
+          ))}
+
+        {!modulesLoading &&
+          enabledModules.map(([key, spec]) => {
+            const tone = toneForModule(key, spec.type);
+            const title = spec.display_name || spec.label;
+            const meta =
+              spec.type === "speaking"
+                ? `~${spec.timer_minutes}m · Practice`
+                : `${spec.parts} parts · ${spec.expected_items} items`;
+            return (
+              <button
+                key={key}
+                type="button"
+                onClick={() => {
+                  if (isWrittenModule(key)) {
+                    openModuleDialog(key);
+                  } else {
+                    onStartExam();
+                  }
+                }}
+                className="rz-card rz-skill-card flex flex-col justify-between p-5 text-left"
+                style={{
+                  borderTopWidth: 4,
+                  borderTopColor: `var(--rz-${tone})`,
+                }}
+              >
+                <div className="w-full space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+                      {title}
+                    </h3>
+                    <Badge tone={tone}>{meta}</Badge>
+                  </div>
+                  <p className="text-sm" style={{ color: "var(--rz-text-muted)" }}>
+                    {spec.description || "Practice mode from the active exam profile."}
+                  </p>
+                </div>
+                <span
+                  className="mt-4 inline-flex text-xs font-semibold"
+                  style={{ color: "var(--rz-brand-text)" }}
+                >
+                  Open practice →
+                </span>
+              </button>
+            );
+          })}
+      </div>
+
+      {/* Mock Exams & Simulations cards */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div
+          className="rz-card flex flex-wrap items-center justify-between gap-4 p-5"
+          style={{
+            backgroundColor: "var(--rz-mock-bg)",
+            borderColor: "var(--rz-mock-border)",
+          }}
+        >
+          <div className="space-y-1">
+            <Badge tone="mock">
+              Mock Exams · {profile?.scoring.total_max ?? 100} pts
+            </Badge>
+            <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+              Mock Exams
+            </h3>
+            <p className="text-xs" style={{ color: "var(--rz-text-secondary)" }}>
+              Full timed mock exams or single-module exam rehearsals.
+            </p>
+          </div>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => (onOpenMocks ? onOpenMocks() : go("/mocks"))}
+          >
+            Open Mock Exams
+          </Button>
+        </div>
+
         <div
           className="rz-card flex flex-wrap items-center justify-between gap-4 p-5"
           style={{
@@ -552,40 +444,91 @@ export function Lobby({
           <div className="space-y-1">
             <Badge tone="sim">Simulations · Ungraded</Badge>
             <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-              Everyday Situations
+              Simulations
             </h3>
             <p className="text-xs" style={{ color: "var(--rz-text-secondary)" }}>
-              Real-life speaking practice with goals and optional hint phrases.
+              Everyday speaking practice with goals and hint phrases.
             </p>
           </div>
-          {onOpenSimulations && (
-            <Button variant="secondary" size="sm" onClick={onOpenSimulations}>
-              Explore
-            </Button>
-          )}
-        </div>
-
-        <div
-          className="rz-card flex flex-wrap items-center justify-between gap-4 p-5"
-          style={{
-            backgroundColor: "var(--rz-mock-bg)",
-            borderColor: "var(--rz-mock-border)",
-          }}
-        >
-          <div className="space-y-1">
-            <Badge tone="mock">Mock Exams · 100 pts</Badge>
-            <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-              Full Exam Rehearsal
-            </h3>
-            <p className="text-xs" style={{ color: "var(--rz-text-secondary)" }}>
-              Lesen, Hören, Schreiben, and Sprechen in sequence with breaks.
-            </p>
-          </div>
-          <Button variant="secondary" size="sm" onClick={onOpenDashboard}>
-            View progress
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() =>
+              onOpenSimulations ? onOpenSimulations() : go("/simulations")
+            }
+          >
+            Explore
           </Button>
         </div>
       </div>
+
+      {/* Radix Dialog for choosing a set (practice mode only) */}
+      <Dialog
+        open={dialogModule !== null}
+        onOpenChange={(open) => {
+          if (!open) setDialogModule(null);
+        }}
+        title={
+          dialogSpec
+            ? `Practise ${dialogSpec.display_name || dialogSpec.label}`
+            : "Start practice"
+        }
+        description="Choose a set to begin an untimed practice session."
+      >
+        <div className="space-y-4">
+          <Select
+            label="Set"
+            value={selectedSetId}
+            onValueChange={setSelectedSetId}
+            disabled={!dialogHasPlayable || starting}
+            options={[
+              { value: "random", label: "Random full set" },
+              ...dialogSets.map((s) => {
+                const playable = allowUnapproved || s.approved_items > 0;
+                return {
+                  value: s.set_id,
+                  label: `${s.set_id} (${s.approved_items}/${s.expected_items}${
+                    s.complete ? " ready" : " approved"
+                  }${allowUnapproved ? ", dev" : ""})`,
+                  disabled: !playable,
+                };
+              }),
+            ]}
+          />
+
+          {!dialogHasPlayable && (
+            <p
+              className="rounded-xl border px-3 py-2 text-xs"
+              style={{
+                backgroundColor: "var(--rz-warning-bg)",
+                borderColor: "var(--rz-warning-border)",
+                color: "var(--rz-warning)",
+              }}
+            >
+              No approved sets are available yet for this module.
+            </p>
+          )}
+
+          {startError && <ErrorState message={startError} />}
+
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button
+              variant="ghost"
+              disabled={starting}
+              onClick={() => setDialogModule(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!dialogHasPlayable || starting}
+              onClick={() => void handleStartPractice()}
+            >
+              {starting ? "Starting..." : "Start practice"}
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </section>
   );
 }

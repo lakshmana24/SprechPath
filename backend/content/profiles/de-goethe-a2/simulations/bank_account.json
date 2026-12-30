@@ -2,15 +2,15 @@
   "id": "bank_account",
   "title": "Opening a Bank Account",
   "category": "Daily life",
-  "setting": "Du hast einen Termin in einer Bankfiliale und möchtest ein Girokonto eröffnen.",
+  "setting": "You have an appointment at a bank branch to open a current account.",
   "persona": {
-    "role": "Bankberater / Bankberaterin",
+    "role": "Bank adviser (formal)",
     "register": "Sie",
     "names_female": ["Frau Becker", "Frau Neumann"],
     "names_male": ["Herr Becker", "Herr Neumann"],
     "names_neutral": ["Becker"]
   },
-  "learner_role": "Neukunde / Neukundin",
+  "learner_role": "New customer",
   "goals": [
     {"id": "open", "label": "State that you want to open a bank account", "hint_keywords": ["konto", "girokonto", "eröffnen", "brauche", "möchte"]},
     {"id": "fees", "label": "Ask about monthly fees or card costs", "hint_keywords": ["kosten", "kostet", "gebühr", "monat", "karte", "kostenlos"]},
@@ -20,12 +20,12 @@
   "opening_line": "Guten Tag und willkommen bei unserer Bank! Wie kann ich Ihnen heute helfen?",
   "max_learner_turns": 14,
   "hint_phrases": [
-    "Guten Tag, ich möchte gern ein Girokonto eröffnen.",
-    "Kostet das Konto etwas pro Monat?",
-    "Welche Dokumente brauche ich dafür?",
-    "Gibt es auch Online-Banking mit einer App?",
-    "Wann bekomme ich meine Bankkarte?",
-    "Vielen Dank für die Informationen!"
+    "Guten Tag, ich möchte gern ein Girokonto eröffnen. — Good day, I would like to open a current account.",
+    "Kostet das Konto etwas pro Monat? — Does the account cost anything per month?",
+    "Welche Dokumente brauche ich dafür? — Which documents do I need for that?",
+    "Gibt es auch Online-Banking mit einer App? — Is there also online banking with an app?",
+    "Wann bekomme ich meine Bankkarte? — When will I receive my bank card?",
+    "Vielen Dank für die Informationen! — Thank you very much for the information!"
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",

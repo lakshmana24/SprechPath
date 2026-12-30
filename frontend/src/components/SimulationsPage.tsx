@@ -187,7 +187,7 @@ export function SimulationsPage({
                   className="text-xs font-medium"
                   style={{ color: "var(--rz-text-secondary)" }}
                 >
-                  Role: {sc.persona_role} ({sc.register}) · {sc.goals.length} goals
+                  Role: {sc.persona_role} · {sc.goals.length} goals
                 </p>
               </div>
 
@@ -203,6 +203,14 @@ export function SimulationsPage({
               </div>
             </Card>
           ))}
+
+          {/* Future Environment feature card: label + Coming soon badge only */}
+          <Card className="flex items-center justify-between gap-3">
+            <span className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+              Environment
+            </span>
+            <Badge tone="neutral">Coming soon</Badge>
+          </Card>
         </div>
       )}
     </div>

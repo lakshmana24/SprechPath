@@ -101,6 +101,7 @@ from app.mock_exam import (
     start_mock_exam,
 )
 from app.progress import (
+    get_all_exams_activity,
     get_mistake_retry_set,
     get_progress_dashboard,
     get_unified_history,
@@ -1091,6 +1092,45 @@ def create_app(
             },
         }
 
+    class UserProfileUpdateRequest(BaseModel):
+        display_name: str | None = Field(default=None, min_length=1, max_length=64)
+        avatar_id: str | None = Field(default=None, min_length=1, max_length=32)
+        timezone: str | None = Field(default=None, min_length=1, max_length=64)
+
+    @application.patch("/api/user/profile")
+    async def update_user_profile_route(
+        payload: UserProfileUpdateRequest,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Update the signed-in user's display name, avatar preset, or saved timezone."""
+        if not user.user_id:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Account profile editing requires a registered account.",
+            )
+        from app.db import UserRow as _UserRow
+
+        db_factory = request.app.state.db_session_factory
+        with db_factory() as db:
+            row = db.get(_UserRow, user.user_id)
+            if row is None:
+                raise HTTPException(status_code=404, detail="User not found.")
+            if payload.display_name is not None:
+                clean_name = payload.display_name.strip()
+                if not clean_name:
+                    raise HTTPException(
+                        status_code=422, detail="Display name cannot be blank."
+                    )
+                row.display_name = clean_name
+            if payload.avatar_id is not None:
+                row.avatar_id = payload.avatar_id.strip()
+            if payload.timezone is not None:
+                row.timezone = payload.timezone.strip() or "UTC"
+            db.commit()
+            db.refresh(row)
+            return _user_payload(row)
+
     @application.get("/api/user/exams")
     async def list_user_exams_route(
         request: Request,
@@ -1637,6 +1677,24 @@ def create_app(
             )
         return payload
 
+    @application.get("/api/progress/all")
+    async def get_progress_all_route(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return activity-only summary across all enrolled exams (never combining scores)."""
+        db_factory = request.app.state.db_session_factory
+        default_pid = application.state.default_profile.id
+        profiles_map: dict[str, ExamProfile] = application.state.profiles
+        return await asyncio.to_thread(
+            get_all_exams_activity,
+            db_factory,
+            display_name=user.display_name,
+            user_id=user.user_id,
+            default_profile_id=default_pid,
+            profiles_map=profiles_map,
+        )
+
     @application.get("/api/progress")
     async def get_progress_route(
         request: Request,
@@ -1705,7 +1763,11 @@ def create_app(
         """Return unified history across attempts, speaking sessions, mocks, and simulations."""
         current_cfg: Settings = request.app.state.settings
         db_factory = request.app.state.db_session_factory
-        active_profile = _resolve_profile(profile)
+        active_profile = (
+            None
+            if profile and profile.strip().lower() == "all"
+            else _resolve_profile(profile)
+        )
         safe_days = max(1, min(days, 3650)) if days is not None else None
         return await asyncio.to_thread(
             get_unified_history,

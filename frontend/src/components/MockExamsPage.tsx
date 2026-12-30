@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
-import type { PublicExamProfile } from "../lib/ws";
-import { Badge, Button, Card, EmptyState, ErrorState, PageHeader, Skeleton } from "./ui";
+import type { ModuleSetSummary, ModulesResponse, PublicExamProfile } from "../lib/ws";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  ErrorState,
+  PageHeader,
+  Select,
+  Skeleton,
+  type BadgeTone,
+} from "./ui";
 
 interface MockHistoryEntry {
   id: string;
@@ -18,37 +28,89 @@ interface MockExamsPageProps {
   profileId: string;
   profile: PublicExamProfile | null;
   onStartMock: () => Promise<void>;
+  onStartSingleModule?: (
+    module: "lesen" | "hoeren" | "schreiben",
+    setId: string | null,
+    mode: "exam",
+  ) => Promise<void>;
+  onStartSpeakingExam?: () => void;
   onOpenMock: (mockId: string) => void;
+}
+
+function isWrittenModule(key: string): key is "lesen" | "hoeren" | "schreiben" {
+  return key === "lesen" || key === "hoeren" || key === "schreiben";
+}
+
+function accentFor(key: string, type?: string | null): BadgeTone {
+  if (
+    type === "reading" ||
+    type === "listening" ||
+    type === "writing" ||
+    type === "speaking"
+  ) {
+    return type;
+  }
+  if (
+    key === "lesen" ||
+    key === "hoeren" ||
+    key === "schreiben" ||
+    key === "sprechen"
+  ) {
+    return key;
+  }
+  return "mock";
 }
 
 export function MockExamsPage({
   profileId,
   profile,
   onStartMock,
+  onStartSingleModule,
+  onStartSpeakingExam,
   onOpenMock,
 }: MockExamsPageProps) {
   const [mocks, setMocks] = useState<MockHistoryEntry[]>([]);
+  const [setsByModule, setSetsByModule] = useState<Record<string, ModuleSetSummary[]>>({});
+  const [allowUnapproved, setAllowUnapproved] = useState(false);
+  const [selectedSetByMod, setSelectedSetByMod] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
+  const [startingMod, setStartingMod] = useState<string | null>(null);
   const [startError, setStartError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     setLoading(true);
     setError(null);
-    fetch(
-      `/api/history?profile=${encodeURIComponent(profileId)}&kind=mock`,
-      { signal: controller.signal, credentials: "include" },
-    )
-      .then(async (res) => {
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status}`);
-        }
+    const qs = encodeURIComponent(profileId);
+    Promise.all([
+      fetch(`/api/history?profile=${qs}&kind=mock`, {
+        signal: controller.signal,
+        credentials: "include",
+      }).then(async (res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return (await res.json()) as { items: MockHistoryEntry[] };
+      }),
+      fetch(`/api/modules?profile=${qs}`, {
+        signal: controller.signal,
+        credentials: "include",
       })
-      .then((data) => {
-        setMocks(data.items ?? []);
+        .then(async (res) =>
+          res.ok ? ((await res.json()) as ModulesResponse) : null,
+        )
+        .catch(() => null),
+    ])
+      .then(([histData, modData]) => {
+        setMocks(histData.items ?? []);
+        if (modData) {
+          setSetsByModule({
+            lesen: modData.modules.lesen ?? [],
+            hoeren: modData.modules.hoeren ?? [],
+            schreiben: modData.modules.schreiben ?? [],
+          });
+          setAllowUnapproved(Boolean(modData.allow_unapproved));
+        }
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
@@ -59,7 +121,7 @@ export function MockExamsPage({
     return () => controller.abort();
   }, [profileId]);
 
-  async function handleStart() {
+  async function handleStartFull() {
     setStarting(true);
     setStartError(null);
     try {
@@ -70,6 +132,26 @@ export function MockExamsPage({
       );
     } finally {
       setStarting(false);
+    }
+  }
+
+  async function handleStartSingle(mod: "lesen" | "hoeren" | "schreiben") {
+    if (!onStartSingleModule) return;
+    setStartingMod(mod);
+    setStartError(null);
+    try {
+      const chosen = selectedSetByMod[mod] ?? "random";
+      await onStartSingleModule(
+        mod,
+        chosen === "random" ? null : chosen,
+        "exam",
+      );
+    } catch (err) {
+      setStartError(
+        err instanceof Error ? err.message : "Could not start module exam.",
+      );
+    } finally {
+      setStartingMod(null);
     }
   }
 
@@ -84,51 +166,161 @@ export function MockExamsPage({
       <PageHeader
         badge={profile?.display_name ?? "Mock Exams"}
         badgeTone="mock"
-        title="Full Mock Exams"
-        description="Complete all exam modules in sequence with break screens, server-enforced timers, play-count limits, and a combined practice estimate."
-        actions={
-          <Button variant="primary" disabled={starting} onClick={() => void handleStart()}>
-            {starting ? "Starting mock..." : "Start full mock"}
-          </Button>
-        }
+        title="Mock Exams"
+        description="Sit a full mock exam under timed rules, or practise a single module with exam timers and play limits."
       />
 
-      {startError && <ErrorState title="Could not start mock" message={startError} />}
+      {startError && <ErrorState title="Could not start exam" message={startError} />}
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {modules.map(([key, spec]) => (
-          <Card
-            key={key}
-            accent={
-              key === "lesen" ||
-              key === "hoeren" ||
-              key === "schreiben" ||
-              key === "sprechen"
-                ? key
-                : "mock"
-            }
-          >
-            <p className="text-sm font-bold" style={{ color: "var(--rz-ink)" }}>
-              {spec.display_name || spec.label}
+      {/* Option 1: Full mock exam */}
+      <Card accent="mock" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <Badge tone="mock">Option 1 · Full exam</Badge>
+            <h2 className="text-lg font-bold" style={{ color: "var(--rz-ink)" }}>
+              Full mock exam
+            </h2>
+            <p className="text-sm" style={{ color: "var(--rz-text-secondary)" }}>
+              Complete all {modules.length} modules in sequence with break screens,
+              server-enforced timers, play-count limits, and a combined practice
+              estimate (~{profile?.mock_exam?.estimated_minutes ?? 105} min).
             </p>
-            <p
-              className="mt-1 text-xs"
+          </div>
+          <Button
+            variant="primary"
+            disabled={starting}
+            onClick={() => void handleStartFull()}
+          >
+            {starting ? "Starting mock..." : "Start full mock exam"}
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {modules.map(([key, spec]) => (
+            <div
+              key={key}
+              className="rounded-xl border p-3 text-xs"
               style={{
-                color: "var(--rz-text-muted)",
-                fontFamily: "var(--rz-font-mono)",
+                backgroundColor: "var(--rz-surface-subtle)",
+                borderColor: "var(--rz-border)",
               }}
             >
-              {spec.timer_minutes} min · /{spec.max_scaled} pts
-            </p>
-            {spec.description && (
-              <p className="mt-1.5 text-xs" style={{ color: "var(--rz-text-secondary)" }}>
-                {spec.description}
+              <p className="font-bold" style={{ color: "var(--rz-ink)" }}>
+                {spec.display_name || spec.label}
               </p>
-            )}
-          </Card>
-        ))}
+              <p
+                className="mt-0.5"
+                style={{
+                  color: "var(--rz-text-muted)",
+                  fontFamily: "var(--rz-font-mono)",
+                }}
+              >
+                {spec.timer_minutes} min · /{spec.max_scaled} pts
+              </p>
+            </div>
+          ))}
+        </div>
+      </Card>
+
+      {/* Option 2: Single module (timed exam rules) */}
+      <section className="space-y-3">
+        <div>
+          <Badge tone="neutral">Option 2 · Timed module</Badge>
+          <h2 className="mt-1.5 text-lg font-bold" style={{ color: "var(--rz-ink)" }}>
+            Single module (exam rules)
+          </h2>
+          <p className="text-sm" style={{ color: "var(--rz-text-muted)" }}>
+            One module at a time with official-style timer and audio play limits.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
+          {modules.map(([key, spec]) => {
+            const tone = accentFor(key, spec.type);
+            const isWritten = isWrittenModule(key);
+            const sets = isWritten ? setsByModule[key] ?? [] : [];
+            const hasPlayable =
+              !isWritten || sets.some((s) => allowUnapproved || s.approved_items > 0);
+            const label = spec.display_name || spec.label;
+
+            return (
+              <Card
+                key={key}
+                accent={
+                  tone === "reading" ||
+                  tone === "listening" ||
+                  tone === "writing" ||
+                  tone === "speaking" ||
+                  tone === "lesen" ||
+                  tone === "hoeren" ||
+                  tone === "schreiben" ||
+                  tone === "sprechen"
+                    ? tone
+                    : "mock"
+                }
+                className="flex flex-col justify-between gap-4"
+              >
+                <div className="space-y-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+                      {label}
+                    </h3>
+                    <Badge tone={tone}>
+                      {spec.timer_minutes}m · /{spec.max_scaled} pts
+                    </Badge>
+                  </div>
+                  {spec.description && (
+                    <p className="text-xs" style={{ color: "var(--rz-text-secondary)" }}>
+                      {spec.description}
+                    </p>
+                  )}
+                  {isWritten && (
+                    <Select
+                      label="Set"
+                      value={selectedSetByMod[key] ?? "random"}
+                      onValueChange={(v) =>
+                        setSelectedSetByMod((prev) => ({ ...prev, [key]: v }))
+                      }
+                      disabled={!hasPlayable || startingMod === key}
+                      options={[
+                        { value: "random", label: "Random full set" },
+                        ...sets.map((s) => ({
+                          value: s.set_id,
+                          label: `${s.set_id} (${s.approved_items}/${s.expected_items})`,
+                          disabled: !(allowUnapproved || s.approved_items > 0),
+                        })),
+                      ]}
+                    />
+                  )}
+                </div>
+
+                {isWritten ? (
+                  <Button
+                    variant="secondary"
+                    disabled={!hasPlayable || startingMod === key}
+                    onClick={() => void handleStartSingle(key)}
+                    className="w-full"
+                  >
+                    {startingMod === key
+                      ? `Starting ${label}...`
+                      : `Start ${label} (timed)`}
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    onClick={() => onStartSpeakingExam?.()}
+                    className="w-full"
+                  >
+                    Start {label} (exam)
+                  </Button>
+                )}
+              </Card>
+            );
+          })}
+        </div>
       </section>
 
+      {/* Scoring & pass rule card */}
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -151,6 +343,7 @@ export function MockExamsPage({
         </div>
       </Card>
 
+      {/* Past mock exams */}
       <section className="space-y-3">
         <h2 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
           Past mock exams
@@ -167,8 +360,8 @@ export function MockExamsPage({
             title="No mock exams yet"
             description="Start your first full mock exam to track combined readiness over time."
             action={
-              <Button variant="primary" disabled={starting} onClick={() => void handleStart()}>
-                Start full mock
+              <Button variant="primary" disabled={starting} onClick={() => void handleStartFull()}>
+                Start full mock exam
               </Button>
             }
           />
