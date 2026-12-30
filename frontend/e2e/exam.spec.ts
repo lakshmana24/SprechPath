@@ -298,7 +298,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
       .getByRole("navigation", { name: "Primary navigation" })
       .getByRole("link", { name: "Mock Exams" })
       .click();
-    await page.getByRole("button", { name: "Start full mock exam" }).click();
+    await page.getByRole("button", { name: "Start full mock exam" }).first().click();
 
     await expect(
       page.getByRole("heading", { name: /4-Module Practice Simulation/i }),
