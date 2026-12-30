@@ -19,7 +19,7 @@ export function AboutPage() {
         badge="About"
         badgeTone="brand"
         title="Rumzhi"
-        description="For exams and everyday — structured practice across reading, listening, writing, and speaking."
+        description="For exams and everyday — structured practice across reading, listening, writing, and speaking modules."
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -29,20 +29,20 @@ export function AboutPage() {
           </h2>
           <ul className="space-y-1.5 text-sm" style={{ color: "var(--rz-text-secondary)" }}>
             <li>
-              <Badge tone="lesen" className="mr-1.5">Lesen</Badge>
-              Timed or untimed reading across articles, notices, emails, and ad matching.
+              <Badge tone="reading" className="mr-1.5">Reading</Badge>
+              Timed or untimed reading tasks defined by the active exam profile.
             </li>
             <li>
-              <Badge tone="hoeren" className="mr-1.5">Hören</Badge>
+              <Badge tone="listening" className="mr-1.5">Listening</Badge>
               Listening clips with authentic play limits in exam and mock modes.
             </li>
             <li>
-              <Badge tone="schreiben" className="mr-1.5">Schreiben</Badge>
-              Short SMS and email tasks with word-count, register, and rubric feedback.
+              <Badge tone="writing" className="mr-1.5">Writing</Badge>
+              Short writing tasks with word-count, register, and rubric feedback.
             </li>
             <li>
-              <Badge tone="sprechen" className="mr-1.5">Sprechen</Badge>
-              Paired Examiner and Partner speaking with live transcript and typed fallback.
+              <Badge tone="speaking" className="mr-1.5">Speaking</Badge>
+              Paired speaking practice with live transcript and typed fallback.
             </li>
           </ul>
         </Card>
@@ -52,13 +52,13 @@ export function AboutPage() {
             Scoring, estimates &amp; notices
           </h2>
           <p className="text-sm" style={{ color: "var(--rz-text-secondary)" }}>
-            Lesen and Hören are scored deterministically against approved answer keys.
-            Schreiben and Sprechen feedback uses AI rubric estimates.{" "}
+            Objective modules are scored deterministically against approved answer keys.
+            Open-ended writing and speaking feedback uses AI rubric estimates.{" "}
             <strong>Pronunciation is not assessed in this version.</strong>
           </p>
           <p className="text-xs" style={{ color: "var(--rz-text-muted)" }}>
             Practice estimate only, not an official result. Rumzhi is not affiliated
-            with, endorsed by, or connected to the Goethe-Institut or telc.
+            with, endorsed by, or connected to any official exam provider.
           </p>
           <p className="text-xs font-semibold" style={{ color: "var(--rz-text-secondary)" }}>
             Adults (18+) only. By using this application you confirm you are 18 years

@@ -237,7 +237,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
 
     await page.getByRole("button", { name: /Type instead|Show text input/i }).click();
     await page
-      .getByPlaceholder(/Type your German answer or question/i)
+      .getByPlaceholder(/Type your answer or question/i)
       .fill("Guten Tag! Ich heiße Anna und komme aus Berlin.");
     await page.getByRole("button", { name: "Send" }).click();
 
@@ -340,12 +340,14 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     // Full Mock Sprechen renders the animated gender-matched Examiner & Partner stage.
     await expect(page.getByTestId("stage-character-examiner")).toBeVisible();
     await expect(page.getByTestId("stage-character-partner")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Vorstellung", exact: true })).toBeVisible();
+    await page.waitForTimeout(350);
     await expectNoSeriousA11yViolations(page, "Full Mock Sprechen Stage");
 
     await expect(page.getByRole("button", { name: /Type instead|Show text input/i })).toBeVisible();
     await page.getByRole("button", { name: /Type instead|Show text input/i }).click();
     await page
-      .getByPlaceholder(/Type your German answer or question/i)
+      .getByPlaceholder(/Type your answer or question/i)
       .fill("Hallo, ich heiße Anna und wohne in München.");
     await page.getByRole("button", { name: "Send" }).click();
     await expect(
@@ -578,7 +580,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
 
     // Send a typed learner turn
     await page
-      .getByPlaceholder("Type your reply in German...")
+      .getByPlaceholder("Type your reply in the target language...")
       .fill("Guten Tag! Ich möchte bitte eine Suppe.");
     await page.getByRole("button", { name: "Send" }).click();
     await expect(page.getByText("Guten Tag! Ich möchte bitte eine Suppe.")).toBeVisible();

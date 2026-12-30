@@ -1,4 +1,4 @@
-"""Pure-Python multi-speaker WAV stitching and caching for Hören audio clips."""
+"""Pure-Python multi-speaker WAV stitching and caching for listening audio clips."""
 
 from array import array
 import hashlib

@@ -1,4 +1,4 @@
-"""Deterministic checks and strict LLM evaluation for Goethe A2 Schreiben tasks."""
+"""Deterministic checks and strict LLM evaluation for writing module tasks."""
 
 import json
 import logging
@@ -45,7 +45,7 @@ class ContentPointVerdict(BaseModel):
 
 
 class CriterionScore(BaseModel):
-    """Single Goethe A2 writing criterion score (0.0 to 2.5 raw points)."""
+    """Single writing criterion score (0.0 to 2.5 raw points)."""
 
     grade: Literal["A", "B", "C", "D", "E"]
     score: float = Field(ge=0.0, le=2.5)
@@ -53,7 +53,7 @@ class CriterionScore(BaseModel):
 
 
 class SchreibenCriteria(BaseModel):
-    """Four A2 writing criteria summing to 10.0 raw points per task."""
+    """Four writing criteria summing to 10.0 raw points per task."""
 
     task_fulfilment: CriterionScore
     coherence: CriterionScore

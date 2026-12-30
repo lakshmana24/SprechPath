@@ -62,7 +62,7 @@ class VoiceSpec:
 
 @dataclass(frozen=True, slots=True)
 class AssignedRoleVoice:
-    """Voice and persona details assigned to one Sprechen role."""
+    """Voice and persona details assigned to one speaking role."""
 
     role: Literal["examiner", "partner"]
     voice_id: str | None
@@ -74,7 +74,7 @@ class AssignedRoleVoice:
 
 @dataclass(frozen=True, slots=True)
 class SpeakingVoiceAssignment:
-    """Deterministic voice + persona assignment for one Sprechen session."""
+    """Deterministic voice + persona assignment for one speaking session."""
 
     seed: int
     examiner: AssignedRoleVoice
@@ -304,7 +304,7 @@ def assign_speaking_voices(
 
 
 def hoeren_clip_id_for_teil(set_id: str, teil: int, item_id: str) -> str:
-    """Return canonical Hören audio clip ID (shared per dialogue in Teil 2 and Teil 4)."""
+    """Return canonical listening audio clip ID (shared per dialogue in Part 2 and Part 4)."""
     if teil == 2:
         return f"hoeren_{set_id}_t2"
     if teil == 4:
@@ -319,14 +319,14 @@ def assign_hoeren_voices(
     *,
     seed: int | None = None,
 ) -> dict[str, Any]:
-    """Assign random Piper voices per Hören clip obeying distinct-dialogue & gender rules."""
+    """Assign random Piper voices per listening clip obeying distinct-dialogue & gender rules."""
     actual_seed = seed if seed is not None else secrets.randbits(32)
     rng = random.Random(actual_seed)
     enabled_voices = sorted((v for v in pool if v.enabled), key=lambda v: v.id)
     clips: dict[str, dict[str, Any]] = {}
 
     if not enabled_voices:
-        logger.warning("No enabled Piper voices for Hören; clips will use browser fallback.")
+        logger.warning("No enabled Piper voices for listening clips; using browser fallback.")
 
     def _pick_for_speaker(
         target_gender: str,

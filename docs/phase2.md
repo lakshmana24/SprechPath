@@ -1,3 +1,5 @@
+> **Historical record:** This document describes the first exam profile (`de-goethe-a2`) and product state at the end of Phase 2; see `README.md` for the current profile-agnostic platform overview.
+
 # SprechPath — Current Project State (Phase 2 & Phase 3 Baseline)
 
 **Date:** 2026-12-23  

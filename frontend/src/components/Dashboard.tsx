@@ -222,7 +222,7 @@ export function Dashboard({
                 {data.streak.current_streak_days === 1 ? "" : "s"} streak
               </p>
               <p className="mt-0.5 text-xs text-slate-600">
-                Short, regular sessions help A2 vocabulary stick.
+                Short, regular sessions help vocabulary stick.
               </p>
             </div>
             <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">

@@ -1,4 +1,4 @@
-"""Pydantic schemas, A2 readability/grammar checks, and approval-gated loader for Lesen, Hören, and Schreiben."""
+"""Pydantic schemas, readability/grammar checks, and approval-gated loader for exam module content."""
 
 import json
 import re

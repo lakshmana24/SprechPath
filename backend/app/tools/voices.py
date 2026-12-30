@@ -62,7 +62,7 @@ def main(argv: list[str] | None = None) -> int:
 
     sub.add_parser("list", help="List discovered Piper voices and config metadata")
     p_aud = sub.add_parser(
-        "audition", help="Synthesize one A2 sample WAV per voice into audio_cache/audition/"
+        "audition", help="Synthesize one sample WAV per voice into audio_cache/audition/"
     )
     p_aud.add_argument("--text", default=AUDITION_SENTENCE)
 

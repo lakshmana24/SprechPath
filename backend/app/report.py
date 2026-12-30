@@ -19,7 +19,7 @@ logger = logging.getLogger("rumzhi.report")
 
 PRACTICE_DISCLAIMER = (
     "Practice estimate, not an official result. "
-    "Rumzhi is not affiliated with the Goethe-Institut or telc."
+    "Rumzhi is not affiliated with any official exam provider."
 )
 PRONUNCIATION_NOT_ASSESSED = "Not assessed in this version"
 LOW_TALK_SHARE_NOTE = (
@@ -54,7 +54,7 @@ class RubricScore(BaseModel):
 
 
 class MistakeItem(BaseModel):
-    """Single learner mistake with correction and brief explanation."""
+    """Single user mistake with correction and brief explanation."""
 
     mistake: str = Field(min_length=1, max_length=200)
     correction: str = Field(min_length=1, max_length=200)

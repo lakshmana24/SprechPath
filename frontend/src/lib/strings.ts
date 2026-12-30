@@ -8,7 +8,7 @@ export const UI_STRINGS = {
   loginSubtitle:
     "For exams and everyday · Skill practice · Full mocks · Real-life simulations",
   disclaimerShort:
-    "Practice estimate only, not an official result. Not affiliated with Goethe-Institut or telc.",
+    "Practice estimate only, not an official result. Not affiliated with any official exam provider.",
   pronunciationNote: "Pronunciation is not assessed in this version.",
   loadingSession: "Loading...",
   genericBackHome: "Back to home",

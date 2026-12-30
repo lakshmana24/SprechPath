@@ -1,4 +1,4 @@
-"""Attempt lifecycle, deterministic Lesen scoring, and mistake-bank recording."""
+"""Attempt lifecycle, deterministic module scoring, and mistake-bank recording."""
 
 from collections import Counter
 from datetime import timezone

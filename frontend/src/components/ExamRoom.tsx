@@ -59,7 +59,7 @@ const MIC_STATE_META: Record<
     badgeClass: "border-slate-300 bg-slate-100 text-slate-700",
   },
   listening: {
-    label: "Listening (speak German)",
+    label: "Listening (speak now)",
     badgeClass: "border-emerald-300 bg-emerald-50 text-emerald-900",
   },
   speaking: {
@@ -134,7 +134,7 @@ export function ExamRoom({
   );
   const [micMuted, setMicMuted] = useState(false);
   const [ttsMuted, setTtsMuted] = useState(false);
-  const [missingGermanVoice, setMissingGermanVoice] = useState(false);
+  const [missingTargetVoice, setMissingTargetVoice] = useState(false);
   const [voiceInfo, setVoiceInfo] = useState<SessionVoiceInfo | null>(null);
   const [ttsFallbackNotice, setTtsFallbackNotice] = useState<string | null>(
     null,
@@ -188,8 +188,8 @@ export function ExamRoom({
         setBotSpeaking(false);
         setActiveBotRole(null);
       },
-      onVoicesReady: (hasGerman) => {
-        setMissingGermanVoice(!hasGerman);
+      onVoicesReady: (hasTargetVoice) => {
+        setMissingTargetVoice(!hasTargetVoice);
       },
       onAudioFallback: (reason) => {
         setTtsFallbackNotice(reason);
@@ -598,11 +598,11 @@ export function ExamRoom({
         </div>
       )}
 
-      {!allPiperActive && (!ttsSupported || missingGermanVoice) && (
+      {!allPiperActive && (!ttsSupported || missingTargetVoice) && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
           {!ttsSupported
             ? "Browser speech output is unavailable here; bot replies are shown in the transcript."
-            : "No German (de-DE) system voice was detected; browser fallback will use your system default voice."}
+            : `No system voice for ${ttsVoiceLang} was detected; browser fallback will use your system default voice.`}
         </div>
       )}
 
@@ -764,7 +764,7 @@ export function ExamRoom({
               className="flex flex-col gap-3 sm:flex-row"
             >
               <label htmlFor="exam-text-input" className="sr-only">
-                Type your German response
+                Type your response
               </label>
               <input
                 id="exam-text-input"
@@ -772,7 +772,7 @@ export function ExamRoom({
                 value={draftText}
                 onChange={(e) => setDraftText(e.target.value)}
                 disabled={waitingBot || connectionDropped || part === "LOBBY"}
-                placeholder="Type your German answer or question..."
+                placeholder="Type your answer or question..."
                 maxLength={1000}
                 className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-700 focus:outline-none focus:ring-2 focus:ring-slate-400 disabled:bg-slate-100"
               />

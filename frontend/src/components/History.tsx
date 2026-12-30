@@ -142,7 +142,7 @@ export function History({
         badge="History"
         badgeTone="brand"
         title="Unified History"
-        description="Every Lesen, Hören, Schreiben attempt, Sprechen session, full mock, and simulation in one timeline."
+        description="Every module attempt, speaking session, full mock, and simulation in one timeline."
         actions={
           <Button variant="secondary" size="sm" onClick={onBackToLobby}>
             Back to home

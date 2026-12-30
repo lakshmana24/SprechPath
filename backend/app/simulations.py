@@ -315,7 +315,7 @@ class SimulationSession:
         )
 
     async def handle_user_turn(self, user_text: str) -> SimulationStepResult:
-        """Process one learner turn, update goals, and generate persona response."""
+        """Process one user turn, update goals, and generate persona response."""
         clean = user_text.strip()
         if self.finished or not clean:
             return SimulationStepResult(
@@ -424,12 +424,12 @@ async def generate_simulation_report(
         )
 
     if not has_user:
-        return _fallback("No learner turns were recorded in this practice conversation.")
+        return _fallback("No user turns were recorded in this practice conversation.")
 
     transcript = "\n".join(f"{spk}: {txt}" for _, spk, txt in turns[-40:])
     goals_desc = json.dumps(goals_list, ensure_ascii=False)
     sys_prompt = (
-        "You are a supportive CEFR A2 German speaking coach reviewing a real-life roleplay. "
+        "You are a supportive speaking coach reviewing a real-life roleplay. "
         "This is ungraded practice: NEVER include numeric scores or pass/fail verdicts. "
         "Transcript comes from STT: NEVER flag punctuation, spelling, word spacing, or capitalization. "
         "Respond ONLY with valid JSON matching the exact schema."

@@ -62,6 +62,10 @@ export function IconButton({
 export type BadgeTone =
   | "neutral"
   | "brand"
+  | "reading"
+  | "listening"
+  | "writing"
+  | "speaking"
   | "lesen"
   | "hoeren"
   | "schreiben"
@@ -82,6 +86,26 @@ const BADGE_STYLES: Record<BadgeTone, { bg: string; fg: string; border: string }
     bg: "var(--rz-brand-soft)",
     fg: "var(--rz-brand-soft-text)",
     border: "var(--rz-brand-border)",
+  },
+  reading: {
+    bg: "var(--rz-lesen-bg)",
+    fg: "var(--rz-lesen)",
+    border: "var(--rz-lesen-border)",
+  },
+  listening: {
+    bg: "var(--rz-hoeren-bg)",
+    fg: "var(--rz-hoeren)",
+    border: "var(--rz-hoeren-border)",
+  },
+  writing: {
+    bg: "var(--rz-schreiben-bg)",
+    fg: "var(--rz-schreiben)",
+    border: "var(--rz-schreiben-border)",
+  },
+  speaking: {
+    bg: "var(--rz-sprechen-bg)",
+    fg: "var(--rz-sprechen)",
+    border: "var(--rz-sprechen-border)",
   },
   lesen: {
     bg: "var(--rz-lesen-bg)",

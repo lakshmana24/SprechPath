@@ -1,4 +1,4 @@
-"""Goethe-Zertifikat A2 content bank schema, talk-share tracker, and async exam state machine."""
+"""Speaking content bank schema, talk-share tracker, and async exam state machine."""
 
 import json
 import logging
@@ -102,7 +102,7 @@ class Teil3Scenario(BaseModel):
 
 
 class CardBank(BaseModel):
-    """Validated Goethe-Zertifikat A2 original card bank."""
+    """Validated speaking card bank."""
 
     teil1_sets: list[Teil1Set] = Field(min_length=12)
     teil2_topics: list[Teil2Topic] = Field(min_length=10)
@@ -315,7 +315,7 @@ def passes_language_check(
     max_sentence_words: int,
     max_sentences: int,
 ) -> bool:
-    """Return True if reply obeys A2 brevity limits."""
+    """Return True if reply obeys the active profile brevity limits."""
     words = text.split()
     if not words or len(words) > max_words:
         return False
@@ -356,7 +356,7 @@ def trim_to_limits(text: str, *, max_words: int, max_sentences: int) -> str:
 
 
 class ExamSession:
-    """Async deterministic state machine driving a mock Goethe-Zertifikat A2 speaking exam."""
+    """Async deterministic state machine driving a mock speaking exam."""
 
     def __init__(
         self,

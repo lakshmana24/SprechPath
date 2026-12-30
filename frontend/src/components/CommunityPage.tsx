@@ -7,7 +7,7 @@ export function CommunityPage() {
         badge="Coming soon"
         badgeTone="neutral"
         title="Community"
-        description="A future space for practising with other adult learners."
+        description="A future space for practising with other users."
       />
 
       <Card>

@@ -741,14 +741,14 @@ export function SimulationRoom({
           <Card className="space-y-3">
             <form onSubmit={handleSendText} className="flex flex-wrap gap-2">
               <label htmlFor="sim-text-input" className="sr-only">
-                Type your reply in German
+                Type your reply
               </label>
               <input
                 id="sim-text-input"
                 type="text"
                 value={textDraft}
                 onChange={(e) => setTextDraft(e.target.value)}
-                placeholder="Type your reply in German..."
+                placeholder="Type your reply in the target language..."
                 className="rz-input flex-1"
               />
               <Button type="submit" variant="primary" disabled={!textDraft.trim()}>

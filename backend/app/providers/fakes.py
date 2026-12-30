@@ -35,7 +35,7 @@ def _write_tone_wav(out_path: Path, *, duration_ms: int = 180, freq_hz: int = 33
 
 
 class FakeSTTProvider:
-    """Deterministic STT returning realistic Goethe A2 German text."""
+    """Deterministic STT returning a sample target-language utterance."""
 
     async def transcribe(
         self,
@@ -49,7 +49,7 @@ class FakeSTTProvider:
 
 
 class FakeLLMProvider:
-    """Deterministic LLM returning A2 dialogue lines, Schreiben evaluations, or ExamReport JSON."""
+    """Deterministic LLM returning short dialogue lines, writing evaluations, or ExamReport JSON."""
 
     async def generate(
         self,
@@ -88,7 +88,7 @@ class FakeLLMProvider:
                     "Vielen Dank für Ihre Hilfe!",
                 ],
                 "summary": (
-                    "You kept the conversation clear and polite at A2 level. "
+                    "You kept the conversation clear and polite. "
                     "Practise the useful phrases below for even more confidence."
                 ),
             }

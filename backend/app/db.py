@@ -174,7 +174,7 @@ class AttemptRow(Base):
 
 
 class MistakeRow(Base):
-    """Persisted learner mistake item for mistake-bank review."""
+    """Persisted user mistake item for mistake-bank review."""
 
     __tablename__ = "mistakes"
 
@@ -196,7 +196,7 @@ class MistakeRow(Base):
 
 
 class MockExamRow(Base):
-    """Persisted full 4-module Goethe A2 mock exam (no audio columns)."""
+    """Persisted full multi-module mock exam (no audio columns)."""
 
     __tablename__ = "mock_exams"
 

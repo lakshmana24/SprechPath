@@ -30,7 +30,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
           Vorstellung
         </h3>
         <p className="mt-1 text-sm text-slate-700">
-          Introduce yourself in simple German:
+          Introduce yourself in simple sentences:
         </p>
         <ul className="mt-3 space-y-2">
           {intro.prompts.map((item) => (
@@ -61,7 +61,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
           </span>
         </div>
         <p className="mt-1 text-xs text-slate-500">
-          Tap or press Enter on any card to flip for A2 question starters.
+          Tap or press Enter on any card to flip for question starters.
         </p>
 
         <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -100,7 +100,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
                   </div>
 
                   <div className="rz-flip-face rz-flip-back flex flex-col justify-center rounded-lg border border-sky-300 bg-sky-50 p-3 text-xs text-sky-900">
-                    <span className="font-semibold">A2 Tip ({keyword})</span>
+                    <span className="font-semibold">Tip ({keyword})</span>
                     <span className="mt-0.5">
                       Wann / Wo / Wie oft ...? (du-Form)
                     </span>
@@ -129,7 +129,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
             onClick={() => toggleFlip(`t2-${t2.prompt}`)}
             className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
           >
-            {flipped ? "Show topic" : "Flip for A2 structure hint"}
+            {flipped ? "Show topic" : "Flip for structure hint"}
           </button>
         </div>
 
@@ -153,7 +153,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
             </div>
 
             <div className="rz-flip-face rz-flip-back rounded-lg border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
-              <p className="font-semibold">Speaking Structure Hint (A2)</p>
+              <p className="font-semibold">Speaking Structure Hint</p>
               <p className="mt-1">
                 Start with a greeting/intro, cover each keyword in 1–2 short
                 sentences (Präsens / Perfekt), and finish with a brief summary.
@@ -225,7 +225,7 @@ export function Cards({ part, card, talkShare }: CardsProps) {
             </div>
 
             <div className="rz-flip-face rz-flip-back rounded-lg border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
-              <p className="font-semibold">A2 Planning Starters (du / Sie)</p>
+              <p className="font-semibold">Planning Starters</p>
               <ul className="mt-2 list-disc space-y-1 pl-4">
                 <li>
                   <em>Hast du am Freitag um ... Uhr Zeit?</em>

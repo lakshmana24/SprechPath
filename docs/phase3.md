@@ -1,3 +1,5 @@
+> **Historical record:** This document describes the first exam profile (`de-goethe-a2`) and product state at the end of Phase 3; see `README.md` for the current profile-agnostic platform overview.
+
 # Rumzhi — Phase 3 Summary & Architecture
 
 **Date:** 2026-12-24  

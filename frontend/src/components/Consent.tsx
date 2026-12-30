@@ -45,7 +45,7 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
       >
         <li>
           <strong>Adults (18+) only:</strong> This practice suite is intended for
-          adult learners.
+          adult users.
         </li>
         <li>
           <strong>No raw audio stored:</strong> Rumzhi never saves user audio
@@ -61,7 +61,7 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
         <li>
           <strong>Practice estimate only:</strong> Scores and feedback are
           unofficial estimates. Pronunciation is not assessed in this version.
-          Rumzhi is not affiliated with the Goethe-Institut or telc.
+          Rumzhi is not affiliated with any official exam provider.
         </li>
       </ul>
 

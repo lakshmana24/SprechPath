@@ -127,7 +127,7 @@ class LoginRequest(BaseModel):
 
 
 class StartAttemptRequest(BaseModel):
-    """Request payload to start a Lesen/Hören/Schreiben attempt."""
+    """Request payload to start a reading, listening, or writing attempt."""
 
     module: ModuleName
     set_id: str | None = None
@@ -148,7 +148,7 @@ class AnswersPayload(BaseModel):
 
 
 class SchreibenEvaluateRequest(BaseModel):
-    """Request payload to evaluate one Schreiben task response."""
+    """Request payload to evaluate one writing task response."""
 
     task_id: str = Field(min_length=1, max_length=64)
     text: str = Field(default="", max_length=4000)

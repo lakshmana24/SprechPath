@@ -1,4 +1,4 @@
-"""Full 4-module Goethe A2 mock exam orchestration and Sprechen /25 mapping."""
+"""Full multi-module mock exam orchestration and oral module score mapping."""
 
 import json
 from typing import TYPE_CHECKING, Any
@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 
 PRACTICE_DISCLAIMER = (
     "Practice estimate only, not an official result. "
-    "Rumzhi is not affiliated with the Goethe-Institut or telc. "
-    "Sprechen is a rough estimate and pronunciation is not assessed in this version."
+    "Rumzhi is not affiliated with any official exam provider. "
+    "The speaking score is a rough estimate and pronunciation is not assessed in this version."
 )
 
 

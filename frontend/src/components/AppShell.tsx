@@ -205,7 +205,7 @@ export function AppShell({
         <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-2">
           <span>
             Practice estimate only, not an official result. Not affiliated with
-            Goethe-Institut or telc.
+            any official exam provider.
           </span>
           <span className="font-medium">For exams and everyday</span>
         </div>

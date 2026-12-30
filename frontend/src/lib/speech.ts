@@ -172,7 +172,7 @@ export class BotSpeaker {
   private currentAudio: HTMLAudioElement | null = null;
   private watchdogTimer: number | null = null;
   private onDrain: (() => void) | null = null;
-  private readonly onVoicesReady?: (hasGerman: boolean) => void;
+  private readonly onVoicesReady?: (hasTargetVoice: boolean) => void;
   private readonly onAudioFallback?: (reason: string) => void;
   private readonly handleVoicesChanged = () => {
     this.refreshVoices();
@@ -181,7 +181,7 @@ export class BotSpeaker {
   constructor(options?: {
     lang?: string;
     onDrain?: () => void;
-    onVoicesReady?: (hasGerman: boolean) => void;
+    onVoicesReady?: (hasTargetVoice: boolean) => void;
     onAudioFallback?: (reason: string) => void;
   }) {
     this.lang = options?.lang ?? "de-DE";
@@ -203,11 +203,11 @@ export class BotSpeaker {
       return false;
     }
     this.voices = window.speechSynthesis.getVoices();
-    const german = this.getGermanVoices();
+    const matching = this.getTargetLanguageVoices();
     if (this.voices.length > 0) {
-      this.onVoicesReady?.(german.length > 0);
+      this.onVoicesReady?.(matching.length > 0);
     }
-    return german.length > 0;
+    return matching.length > 0;
   }
 
   enqueue(item: BotSpeechItem): void {
@@ -251,8 +251,8 @@ export class BotSpeaker {
     }
   }
 
-  private getGermanVoices(): SpeechSynthesisVoice[] {
-    const targetPrefix = this.lang.split("-")[0]?.toLowerCase() ?? "de";
+  private getTargetLanguageVoices(): SpeechSynthesisVoice[] {
+    const targetPrefix = this.lang.split("-")[0]?.toLowerCase() ?? "en";
     const exact = this.voices.filter(
       (v) => v.lang.toLowerCase() === this.lang.toLowerCase(),
     );
@@ -263,14 +263,14 @@ export class BotSpeaker {
   }
 
   private pickVoice(role: "examiner" | "partner"): SpeechSynthesisVoice | null {
-    const german = this.getGermanVoices();
-    if (german.length === 0) {
+    const matching = this.getTargetLanguageVoices();
+    if (matching.length === 0) {
       return null;
     }
     if (role === "examiner") {
-      return german[0] ?? null;
+      return matching[0] ?? null;
     }
-    return german[1] ?? german[0] ?? null;
+    return matching[1] ?? matching[0] ?? null;
   }
 
   private stopCurrentAudio(): void {

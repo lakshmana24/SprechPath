@@ -1,7 +1,7 @@
 [project]
 name = "rumzhi-backend"
 version = "0.1.0"
-description = "Backend for Rumzhi Goethe-Zertifikat A2 practice suite"
+description = "Backend for the Rumzhi multi-language exam and everyday practice platform"
 requires-python = ">=3.12"
 
 [tool.pytest.ini_options]

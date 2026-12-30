@@ -241,7 +241,7 @@ export function DesignShowcase() {
                 </Tooltip>
               </div>
               <div className="flex flex-wrap gap-2">
-                <Badge tone="brand">Goethe-Zertifikat A2</Badge>
+                <Badge tone="brand">Active exam profile</Badge>
                 <Badge tone="lesen">Lesen</Badge>
                 <Badge tone="hoeren">Hören</Badge>
                 <Badge tone="schreiben">Schreiben</Badge>
