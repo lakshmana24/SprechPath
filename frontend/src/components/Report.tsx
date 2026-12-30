@@ -49,7 +49,7 @@ export function Report({
             onClick={onBackToLobby}
             className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
           >
-            Back to lobby
+            Back to Home
           </button>
         </div>
       </div>

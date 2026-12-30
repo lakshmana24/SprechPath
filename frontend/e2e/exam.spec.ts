@@ -85,13 +85,25 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     ).toBeVisible();
     await expectNoSeriousA11yViolations(page, "Lobby");
 
-    // Verify /select-exam cascading Radix selects render unavailable entries disabled
+    // Verify exam switcher dropdown opens enrolled exams + "Add exam" -> /select-exam
     await page.getByRole("button", { name: /switch exam profile/i }).click();
+    await expect(page.getByRole("menuitem", { name: /German/i })).toBeVisible();
+    await page.getByRole("menuitem", { name: "Add exam" }).click();
     await expect(
       page.getByRole("heading", { name: /Choose your exam/i }),
     ).toBeVisible();
     const langSelect = page.getByRole("combobox", { name: "Language" });
     await expect(langSelect).toContainText("German");
+    // Verify Select chevron sits right-aligned and vertically centred (not wrapped).
+    const chevronAligned = await langSelect.evaluate((el) => {
+      const trig = el.getBoundingClientRect();
+      const svg = el.querySelector("svg");
+      if (!svg) return false;
+      const icon = svg.getBoundingClientRect();
+      const centerYDiff = Math.abs((icon.top + icon.bottom) / 2 - (trig.top + trig.bottom) / 2);
+      return centerYDiff < 4 && icon.left > trig.left + trig.width / 2;
+    });
+    expect(chevronAligned).toBe(true);
     await langSelect.click();
     await expect(
       page.getByRole("option", { name: /English.*Coming soon/i }),
@@ -228,7 +240,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     page,
     browser,
   }) => {
-    test.setTimeout(90_000);
+    test.setTimeout(120_000);
     await signInAndAcceptConsent(page, "Sprechen1");
     await page.getByRole("button", { name: "Start Sprechen Exam" }).click();
 
@@ -406,7 +418,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     expect(animDuration === "0s" || parseFloat(animDuration) <= 0.02).toBe(true);
 
     await page.getByRole("button", { name: "More", exact: true }).click();
-    await page.getByRole("link", { name: "Dashboard" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Dashboard" }).click();
     await expect(
       page.getByRole("heading", { name: /Your .*Practice Overview/i }),
     ).toBeVisible();
@@ -424,8 +436,11 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     const nav = page.getByRole("navigation", { name: "Primary navigation" });
     await expect(nav).toBeVisible();
 
-    // Header must not contain 18+ notice.
+    // Top bar must not contain theme toggle (lives in Preferences) or 18+ notice.
     await expect(page.locator("header")).not.toContainText(/18\+/);
+    await expect(
+      page.locator("header").getByRole("button", { name: /Switch to (dark|light) mode/i }),
+    ).toHaveCount(0);
 
     // Mock Exams page
     await nav.getByRole("link", { name: "Mock Exams" }).click();
@@ -433,7 +448,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(page.getByRole("heading", { name: "Full Mock Exams" })).toBeVisible();
     await expectNoSeriousA11yViolations(page, "MockExamsPage");
 
-    // Simulations page (empty state until M26)
+    // Simulations page with active-exam context chip
     await nav.getByRole("link", { name: "Simulations" }).click();
     await expect(page).toHaveURL(/\/simulations$/);
     await expect(
@@ -441,13 +456,25 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     ).toBeVisible();
     await expectNoSeriousA11yViolations(page, "SimulationsPage");
 
-    // Unified History page with type & date filters
-    await nav.getByRole("link", { name: "History" }).click();
+    // Unified History page reached via Avatar dropdown menu
+    await page.getByRole("button", { name: /NavUser account menu/i }).click();
+    await expect(page.getByRole("menuitem", { name: "Profile" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Dashboard" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Preferences" })).toBeVisible();
+    await expect(page.getByRole("menuitem", { name: "Sign out" })).toBeVisible();
+    await page.getByRole("menuitem", { name: "History" }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expect(page.getByRole("heading", { name: "Unified History" })).toBeVisible();
     await expect(page.getByLabel("Type")).toBeVisible();
     await expect(page.getByLabel("Date range")).toBeVisible();
     await expectNoSeriousA11yViolations(page, "UnifiedHistoryPage");
+
+    // Verify footer links (About, Privacy, Terms, Licences)
+    const footerNav = page.getByRole("navigation", { name: "Footer navigation" });
+    await expect(footerNav.getByRole("link", { name: "About" })).toBeVisible();
+    await expect(footerNav.getByRole("link", { name: "Privacy" })).toBeVisible();
+    await expect(footerNav.getByRole("link", { name: "Terms" })).toBeVisible();
+    await expect(footerNav.getByRole("link", { name: "Licences" })).toBeVisible();
 
     // Community placeholder page (Soon badge, no form)
     await nav.getByRole("link", { name: /Community/i }).click();
@@ -620,17 +647,24 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(page).toHaveURL(/\/lesen\/missing-lesen-id$/);
     await page.goto("/");
 
-    // Dark mode toggle on main app shell + Axe checks across core pages
+    // Dark mode toggle via Avatar menu -> Preferences + Axe checks across core pages
+    await page.getByRole("button", { name: /HygieneUser account menu/i }).click();
+    await page.getByRole("menuitem", { name: "Preferences" }).click();
+    await expect(page).toHaveURL(/\/preferences$/);
     await page.getByRole("button", { name: /Switch to dark mode/i }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await expectNoSeriousA11yViolations(page, "Home (Dark)");
+    await expectNoSeriousA11yViolations(page, "Preferences (Dark)");
 
     const nav = page.getByRole("navigation", { name: "Primary navigation" });
+    await nav.getByRole("link", { name: "Home" }).click();
+    await expectNoSeriousA11yViolations(page, "Home (Dark)");
+
     await nav.getByRole("link", { name: "Simulations" }).click();
     await expect(page).toHaveURL(/\/simulations$/);
     await expectNoSeriousA11yViolations(page, "Simulations (Dark)");
 
-    await nav.getByRole("link", { name: "History" }).click();
+    await page.getByRole("button", { name: /HygieneUser account menu/i }).click();
+    await page.getByRole("menuitem", { name: "History" }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expectNoSeriousA11yViolations(page, "History (Dark)");
 

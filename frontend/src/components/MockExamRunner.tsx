@@ -206,7 +206,7 @@ export function MockExamRunner({
               onClick={onExitLobby}
               className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
             >
-              Pause &amp; return to lobby
+              Pause &amp; return to Home
             </button>
           </div>
         </div>
@@ -251,7 +251,7 @@ export function MockExamRunner({
               onClick={onExitLobby}
               className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
             >
-              Pause &amp; return to lobby
+              Pause &amp; return to Home
             </button>
           </div>
         </div>
@@ -294,7 +294,7 @@ export function MockExamRunner({
               onClick={onExitLobby}
               className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-800 hover:bg-slate-100"
             >
-              Pause &amp; return to lobby
+              Pause &amp; return to Home
             </button>
           </div>
         </div>
@@ -476,7 +476,7 @@ export function MockExamRunner({
               onClick={onExitLobby}
               className="min-h-[44px] rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white hover:bg-slate-800"
             >
-              Back to Lobby
+              Back to Home
             </button>
           </div>
         </div>

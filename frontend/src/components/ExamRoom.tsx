@@ -647,7 +647,7 @@ export function ExamRoom({
                 onClick={onExitLobby}
                 className="rounded-lg border border-rose-300 bg-white px-3 py-1 text-xs font-semibold text-rose-900 hover:bg-rose-100 focus:outline-none focus:ring-2 focus:ring-rose-400"
               >
-                Back to lobby
+                Back to Home
               </button>
             </div>
           )}
@@ -853,7 +853,7 @@ export function ExamRoom({
             }}
             className="rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
           >
-            Back to lobby
+            Back to Home
           </button>
         </div>
       )}

@@ -1,5 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
-import { AppShell } from "./components/AppShell";
+import { AppShell, type SwitcherExamOption } from "./components/AppShell";
+import {
+  LicencesStubPage,
+  PreferencesPage,
+  PrivacyStubPage,
+  ProfileStubPage,
+} from "./components/AccountAndLegalPages";
 import { Consent } from "./components/Consent";
 import { Lobby } from "./components/Lobby";
 import { Login, type AuthUserSummary } from "./components/Login";
@@ -79,8 +85,24 @@ interface HealthResponse {
 }
 
 const PROFILE_STORAGE_KEY = "rumzhi_profile_id";
-const SPLASH_MIN_MS = 1900;
-const SPLASH_EXIT_MS = 300;
+const SPLASH_MIN_MS = 950;
+const SPLASH_EXIT_MS = 220;
+
+function isSplashDisabled(): boolean {
+  if (prefersReducedMotion()) {
+    return true;
+  }
+  if (import.meta.env.VITE_DISABLE_SPLASH === "1") {
+    return true;
+  }
+  if (typeof window === "undefined") {
+    return true;
+  }
+  if (window.localStorage.getItem("rumzhi_no_splash") === "1") {
+    return true;
+  }
+  return new URLSearchParams(window.location.search).get("noSplash") === "1";
+}
 
 function getInitialRoute(): AppRoute {
   const legacyPath = hashToPath(window.location.hash);
@@ -98,15 +120,16 @@ export function App() {
   const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [splashMinDone, setSplashMinDone] = useState<boolean>(() =>
-    prefersReducedMotion(),
+    isSplashDisabled(),
   );
   const [splashMounted, setSplashMounted] = useState<boolean>(
-    () => !prefersReducedMotion(),
+    () => !isSplashDisabled(),
   );
   const [consentAccepted, setConsentAccepted] = useState<boolean>(
     () => window.sessionStorage.getItem("rumzhi_consent") === "accepted",
   );
   const [catalogData, setCatalogData] = useState<CatalogResponse | null>(null);
+  const [enrolledIds, setEnrolledIds] = useState<string[]>([]);
   const [selectedProfileId, setSelectedProfileId] = useState<string>(
     () => window.localStorage.getItem(PROFILE_STORAGE_KEY) || "",
   );
@@ -141,6 +164,26 @@ export function App() {
       setSelectedProfileId(data.default_profile_id);
     }
     return data;
+  }, []);
+
+  const loadUserExams = useCallback(async (signal?: AbortSignal) => {
+    try {
+      const res = await fetch("/api/user/exams", {
+        signal,
+        credentials: "include",
+      });
+      if (!res.ok) {
+        return null;
+      }
+      const data = (await res.json()) as {
+        active_profile_id: string;
+        exams: { profile_id: string; is_active: boolean }[];
+      };
+      setEnrolledIds((data.exams ?? []).map((e) => e.profile_id));
+      return data;
+    } catch {
+      return null;
+    }
   }, []);
 
   const syncRoute = useCallback((path: string, replace = false) => {
@@ -191,6 +234,7 @@ export function App() {
           const me = (await meRes.json()) as AuthUserSummary;
           setUser(me.display_name);
           setAuthUser(me);
+          void loadUserExams(controller.signal);
           if (me.id && !me.needs_terms_acceptance) {
             setConsentAccepted(true);
             window.sessionStorage.setItem("rumzhi_consent", "accepted");
@@ -221,7 +265,7 @@ export function App() {
 
     void boot();
     return () => controller.abort();
-  }, [loadCatalog, syncRoute]);
+  }, [loadCatalog, loadUserExams, syncRoute]);
 
   useEffect(() => {
     if (splashMinDone) {
@@ -233,17 +277,13 @@ export function App() {
     return () => window.clearTimeout(timer);
   }, [splashMinDone]);
 
-  const showSplash = !authChecked || !splashMinDone;
+  const showSplash = !splashMinDone;
 
   useEffect(() => {
-    if (showSplash) {
-      setSplashMounted(true);
+    if (showSplash || !splashMounted) {
       return;
     }
-    if (!splashMounted) {
-      return;
-    }
-    const exitDelay = prefersReducedMotion() ? 0 : SPLASH_EXIT_MS;
+    const exitDelay = isSplashDisabled() ? 0 : SPLASH_EXIT_MS;
     const timer = window.setTimeout(() => {
       setSplashMounted(false);
     }, exitDelay);
@@ -369,7 +409,7 @@ export function App() {
   ) {
     setUser(loggedInUser.display_name);
     setAuthUser(loggedInUser);
-    const loaded = await loadCatalog();
+    const [loaded] = await Promise.all([loadCatalog(), loadUserExams()]);
     if (loggedInUser.needs_terms_acceptance) {
       setConsentAccepted(false);
       return;
@@ -398,6 +438,7 @@ export function App() {
     });
     setUser(null);
     setAuthUser(null);
+    setEnrolledIds([]);
     setActiveReport(null);
     setReportLoadError(null);
     setActiveAttempt(null);
@@ -437,13 +478,18 @@ export function App() {
   function handleProfileSelected(profileId: string) {
     window.localStorage.setItem(PROFILE_STORAGE_KEY, profileId);
     setSelectedProfileId(profileId);
+    setEnrolledIds((prev) =>
+      prev.includes(profileId) ? prev : [...prev, profileId],
+    );
     void fetch("/api/user/exams/active", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       credentials: "include",
       body: JSON.stringify({ profile_id: profileId, set_active: true }),
     }).catch(() => undefined);
-    syncRoute("/");
+    if (route.name === "select-exam") {
+      syncRoute("/");
+    }
   }
 
   function openHome() {
@@ -551,15 +597,19 @@ export function App() {
     (Boolean(authUser?.needs_terms_acceptance) || !consentAccepted) &&
     route.name !== "about" &&
     route.name !== "community" &&
-    route.name !== "terms";
+    route.name !== "terms" &&
+    route.name !== "privacy" &&
+    route.name !== "licences";
 
-  if (!authChecked) {
-    return (
-      <TooltipProvider>
-        <LoadingSplash fullscreen />
-      </TooltipProvider>
-    );
-  }
+  const enrolledExams: SwitcherExamOption[] = catalogData
+    ? (enrolledIds.length > 0 ? enrolledIds : [activeProfileId])
+        .filter((pid) => Boolean(catalogData.profiles[pid]))
+        .map((pid) => ({
+          id: pid,
+          label: catalogData.profiles[pid]!.short_label,
+          active: pid === activeProfileId,
+        }))
+    : [];
 
   return (
     <TooltipProvider>
@@ -568,7 +618,10 @@ export function App() {
         route={route}
         onNavigate={(path) => syncRoute(path)}
         user={user}
+        avatarId={authUser?.avatar_id ?? null}
         profileLabel={activeProfile?.short_label ?? null}
+        enrolledExams={enrolledExams}
+        onSelectExam={handleProfileSelected}
         disclaimerText={
           activeProfile?.disclaimer_text ??
           activeProfile?.non_affiliation_notice ??
@@ -586,11 +639,23 @@ export function App() {
           className="rz-enter"
         >
 
-          {authChecked && route.name === "terms" && (
+          {route.name === "terms" && (
             <TermsPage onBack={() => syncRoute("/")} />
           )}
 
-          {authChecked && !user && route.name !== "terms" && (
+          {route.name === "privacy" && (
+            <PrivacyStubPage onBack={() => syncRoute("/")} />
+          )}
+
+          {route.name === "licences" && (
+            <LicencesStubPage onBack={() => syncRoute("/")} />
+          )}
+
+          {authChecked &&
+            !user &&
+            route.name !== "terms" &&
+            route.name !== "privacy" &&
+            route.name !== "licences" && (
             <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center">
               <div className="rz-card w-full max-w-2xl p-6 sm:p-10">
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: "var(--rz-ink)" }}>
@@ -660,6 +725,7 @@ export function App() {
           {authChecked && user && !showConsentGate && route.name === "simulations" && (
             <SimulationsPage
               profileId={activeProfileId}
+              profileLabel={activeProfile?.display_name ?? null}
               onStartScenario={(scenarioId) =>
                 syncRoute(`/simulations/${encodeURIComponent(scenarioId)}`)
               }
@@ -684,6 +750,18 @@ export function App() {
 
           {authChecked && user && !showConsentGate && route.name === "about" && (
             <AboutPage profile={activeProfile} />
+          )}
+
+          {authChecked && user && !showConsentGate && route.name === "profile" && (
+            <ProfileStubPage
+              displayName={user}
+              onBack={openHome}
+              onOpenCatalog={() => syncRoute("/select-exam")}
+            />
+          )}
+
+          {authChecked && user && !showConsentGate && route.name === "preferences" && (
+            <PreferencesPage onBack={openHome} />
           )}
 
           {authChecked && user && !showConsentGate && route.name === "mock" && activeMock && (

@@ -5,6 +5,7 @@
  */
 
 import * as DialogPrimitive from "@radix-ui/react-dialog";
+import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import * as SelectPrimitive from "@radix-ui/react-select";
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import * as TooltipPrimitive from "@radix-ui/react-tooltip";
@@ -120,10 +121,10 @@ export function Select({
       >
         <SelectPrimitive.Trigger
           id={selectId}
-          className="rz-input rz-select-trigger flex w-full items-center justify-between gap-2 text-left"
+          className="rz-input rz-select-trigger w-full text-left"
           style={{ cursor: disabled ? "not-allowed" : "pointer" }}
         >
-          <span className="truncate">
+          <span className="min-w-0 flex-1 truncate">
             <SelectPrimitive.Value placeholder={placeholder ?? "Select..."} />
           </span>
           <SelectPrimitive.Icon
@@ -286,5 +287,89 @@ export function Tooltip({ content, children }: TooltipProps) {
         </TooltipPrimitive.Content>
       </TooltipPrimitive.Portal>
     </TooltipPrimitive.Root>
+  );
+}
+
+/* ---- DropdownMenu (@radix-ui/react-dropdown-menu) ---- */
+
+export interface DropdownMenuProps {
+  trigger: ReactNode;
+  children: ReactNode;
+  align?: "start" | "center" | "end";
+}
+
+export function DropdownMenu({
+  trigger,
+  children,
+  align = "end",
+}: DropdownMenuProps) {
+  return (
+    <DropdownMenuPrimitive.Root>
+      <DropdownMenuPrimitive.Trigger asChild>
+        {trigger}
+      </DropdownMenuPrimitive.Trigger>
+      <DropdownMenuPrimitive.Portal>
+        <DropdownMenuPrimitive.Content
+          align={align}
+          sideOffset={8}
+          className="rz-dropdown-content min-w-[220px] rounded-xl border p-1.5 outline-none"
+          style={{
+            backgroundColor: "var(--rz-surface)",
+            color: "var(--rz-ink)",
+            borderColor: "var(--rz-border)",
+            boxShadow: "var(--rz-shadow-lg)",
+            zIndex: "calc(var(--rz-z-dialog) + 10)",
+          }}
+        >
+          {children}
+        </DropdownMenuPrimitive.Content>
+      </DropdownMenuPrimitive.Portal>
+    </DropdownMenuPrimitive.Root>
+  );
+}
+
+export interface DropdownMenuItemProps {
+  children: ReactNode;
+  onSelect: () => void;
+  disabled?: boolean;
+  danger?: boolean;
+}
+
+export function DropdownMenuItem({
+  children,
+  onSelect,
+  disabled = false,
+  danger = false,
+}: DropdownMenuItemProps) {
+  return (
+    <DropdownMenuPrimitive.Item
+      disabled={disabled}
+      onSelect={onSelect}
+      className={`rz-dropdown-item flex min-h-[40px] cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium outline-none ${
+        danger ? "rz-dropdown-item-danger" : ""
+      }`}
+    >
+      {children}
+    </DropdownMenuPrimitive.Item>
+  );
+}
+
+export function DropdownMenuLabel({ children }: { children: ReactNode }) {
+  return (
+    <DropdownMenuPrimitive.Label
+      className="px-3 py-2 text-xs font-semibold"
+      style={{ color: "var(--rz-text-secondary)" }}
+    >
+      {children}
+    </DropdownMenuPrimitive.Label>
+  );
+}
+
+export function DropdownMenuSeparator() {
+  return (
+    <DropdownMenuPrimitive.Separator
+      className="my-1 h-px"
+      style={{ backgroundColor: "var(--rz-border)" }}
+    />
   );
 }

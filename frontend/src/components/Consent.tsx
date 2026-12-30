@@ -103,7 +103,7 @@ export function Consent({ displayName, onAccept }: ConsentProps) {
             variant="primary"
             disabled={!confirmedAdult || !confirmedNotice}
           >
-            Continue to exam lobby
+            Continue to Home
           </Button>
         </div>
       </form>

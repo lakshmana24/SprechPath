@@ -1,9 +1,19 @@
 import { useState, type ReactNode } from "react";
 import type { AppRoute } from "../lib/router";
-import { Badge, BrandWordmark, Button, Dialog, ThemeToggle } from "./ui";
+import {
+  Avatar,
+  Badge,
+  BrandWordmark,
+  Button,
+  Dialog,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+} from "./ui";
 
 interface NavItem {
-  key: "home" | "mocks" | "simulations" | "dashboard" | "history" | "community" | "about";
+  key: "home" | "mocks" | "simulations" | "community" | "about";
   label: string;
   href: string;
   soon?: boolean;
@@ -13,11 +23,22 @@ const NAV_ITEMS: NavItem[] = [
   { key: "home", label: "Home", href: "/" },
   { key: "mocks", label: "Mock Exams", href: "/mocks" },
   { key: "simulations", label: "Simulations", href: "/simulations" },
-  { key: "dashboard", label: "Dashboard", href: "/dashboard" },
-  { key: "history", label: "History", href: "/history" },
   { key: "community", label: "Community", href: "/community", soon: true },
   { key: "about", label: "About", href: "/about" },
 ];
+
+const FOOTER_LINKS = [
+  { label: "About", href: "/about" },
+  { label: "Privacy", href: "/privacy" },
+  { label: "Terms", href: "/terms" },
+  { label: "Licences", href: "/licences" },
+];
+
+export interface SwitcherExamOption {
+  id: string;
+  label: string;
+  active: boolean;
+}
 
 function isNavActive(route: AppRoute, key: NavItem["key"]): boolean {
   if (key === "home") {
@@ -26,9 +47,6 @@ function isNavActive(route: AppRoute, key: NavItem["key"]): boolean {
   if (key === "mocks") {
     return route.name === "mocks" || route.name === "mock";
   }
-  if (key === "history") {
-    return route.name === "history" || route.name === "report";
-  }
   return route.name === key;
 }
 
@@ -36,7 +54,10 @@ interface AppShellProps {
   route: AppRoute;
   onNavigate: (path: string) => void;
   user: string | null;
+  avatarId?: string | null;
   profileLabel?: string | null;
+  enrolledExams?: SwitcherExamOption[];
+  onSelectExam?: (profileId: string) => void;
   disclaimerText?: string | null;
   healthText?: string | null;
   healthError?: string | null;
@@ -46,11 +67,33 @@ interface AppShellProps {
   children: ReactNode;
 }
 
+function ChevronDownIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="shrink-0"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
 export function AppShell({
   route,
   onNavigate,
   user,
+  avatarId,
   profileLabel,
+  enrolledExams = [],
+  onSelectExam,
   disclaimerText,
   healthText,
   healthError,
@@ -160,28 +203,114 @@ export function AppShell({
               </Badge>
             )}
 
-            {user && !distractionFree && profileLabel && onSwitchProfile && (
-              <button
-                type="button"
-                onClick={onSwitchProfile}
-                aria-label={`${profileLabel} (switch exam profile)`}
-                title="Switch exam profile"
-                className="rz-btn rz-btn-secondary rz-btn-sm hidden md:inline-flex"
+            {user && !distractionFree && profileLabel && (
+              <DropdownMenu
+                align="end"
+                trigger={
+                  <button
+                    type="button"
+                    aria-label={`${profileLabel} (switch exam profile)`}
+                    className="rz-btn rz-btn-secondary rz-btn-sm hidden md:inline-flex"
+                  >
+                    <span className="max-w-[200px] truncate">{profileLabel}</span>
+                    <ChevronDownIcon />
+                  </button>
+                }
               >
-                {profileLabel}
-              </button>
+                <DropdownMenuLabel>Your exams</DropdownMenuLabel>
+                {enrolledExams.length > 0 ? (
+                  enrolledExams.map((exam) => (
+                    <DropdownMenuItem
+                      key={exam.id}
+                      onSelect={() => {
+                        if (onSelectExam) {
+                          onSelectExam(exam.id);
+                        }
+                      }}
+                    >
+                      <span className="truncate">{exam.label}</span>
+                      {exam.active && (
+                        <span
+                          aria-label="Active exam"
+                          className="shrink-0 text-xs font-bold"
+                          style={{ color: "var(--rz-brand-text)" }}
+                        >
+                          ✓
+                        </span>
+                      )}
+                    </DropdownMenuItem>
+                  ))
+                ) : (
+                  <DropdownMenuItem
+                    disabled
+                    onSelect={() => undefined}
+                  >
+                    <span>{profileLabel}</span>
+                  </DropdownMenuItem>
+                )}
+                {onSwitchProfile && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem onSelect={onSwitchProfile}>
+                      <span>Add exam</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenu>
             )}
 
-            <ThemeToggle compact />
-
-            {user && onLogout && (
-              <button
-                type="button"
-                onClick={onLogout}
-                className="rz-btn rz-btn-secondary rz-btn-sm hidden sm:inline-flex"
+            {user && (
+              <DropdownMenu
+                align="end"
+                trigger={
+                  <button
+                    type="button"
+                    aria-label={`${user} account menu`}
+                    className="flex min-h-[40px] items-center gap-2 rounded-full border px-2 py-1 text-xs font-semibold transition-colors"
+                    style={{
+                      backgroundColor: "var(--rz-surface)",
+                      borderColor: "var(--rz-border-strong)",
+                      color: "var(--rz-ink)",
+                    }}
+                  >
+                    <Avatar avatarId={avatarId} size={28} decorative />
+                    <span className="hidden max-w-[110px] truncate sm:inline">
+                      {user}
+                    </span>
+                    <ChevronDownIcon />
+                  </button>
+                }
               >
-                Sign out ({user})
-              </button>
+                <DropdownMenuLabel>
+                  <div className="flex items-center gap-2.5">
+                    <Avatar avatarId={avatarId} size={32} decorative />
+                    <span className="truncate text-sm font-bold" style={{ color: "var(--rz-ink)" }}>
+                      {user}
+                    </span>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={() => go("/profile")}>
+                  <span>Profile</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => go("/dashboard")}>
+                  <span>Dashboard</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => go("/history")}>
+                  <span>History</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => go("/preferences")}>
+                  <span>Preferences</span>
+                </DropdownMenuItem>
+                {onLogout && (
+                  <>
+                    <DropdownMenuSeparator />
+                    <DropdownMenuItem danger onSelect={onLogout}>
+                      <span>Sign out</span>
+                    </DropdownMenuItem>
+                  </>
+                )}
+              </DropdownMenu>
             )}
           </div>
         </div>
@@ -204,12 +333,30 @@ export function AppShell({
           color: "var(--rz-text-muted)",
         }}
       >
-        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-2">
+        <div className="mx-auto flex w-full max-w-[1680px] flex-wrap items-center justify-between gap-3">
           <span>
             {disclaimerText ||
               "Practice estimate only, not an official result. Not affiliated with any official exam provider."}
           </span>
-          <span className="font-medium">For exams and everyday</span>
+          <div className="flex flex-wrap items-center gap-4">
+            <span className="font-medium">For exams and everyday</span>
+            <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-3">
+              {FOOTER_LINKS.map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go(item.href);
+                  }}
+                  className="font-semibold underline-offset-2 hover:underline"
+                  style={{ color: "var(--rz-text-secondary)" }}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
         </div>
       </footer>
 
@@ -312,6 +459,24 @@ export function AppShell({
                 );
               })}
 
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                {[
+                  { label: "Profile", href: "/profile" },
+                  { label: "Dashboard", href: "/dashboard" },
+                  { label: "History", href: "/history" },
+                  { label: "Preferences", href: "/preferences" },
+                ].map((item) => (
+                  <Button
+                    key={item.href}
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => go(item.href)}
+                  >
+                    {item.label}
+                  </Button>
+                ))}
+              </div>
+
               {profileLabel && onSwitchProfile && (
                 <Button
                   variant="secondary"
@@ -320,7 +485,7 @@ export function AppShell({
                     onSwitchProfile();
                   }}
                 >
-                  Switch profile ({profileLabel})
+                  Add exam ({profileLabel})
                 </Button>
               )}
 

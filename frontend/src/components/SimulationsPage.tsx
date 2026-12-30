@@ -12,6 +12,7 @@ import {
 
 interface SimulationsPageProps {
   profileId: string;
+  profileLabel?: string | null;
   onStartScenario: (scenarioId: string) => void;
 }
 
@@ -27,6 +28,7 @@ const CATEGORIES: ("All" | SimCategory)[] = [
 
 export function SimulationsPage({
   profileId,
+  profileLabel,
   onStartScenario,
 }: SimulationsPageProps) {
   const [scenarios, setScenarios] = useState<SimulationScenario[]>([]);
@@ -78,7 +80,7 @@ export function SimulationsPage({
   return (
     <div className="rz-enter space-y-6">
       <PageHeader
-        badge="Simulations"
+        badge={profileLabel ?? "Simulations"}
         badgeTone="sim"
         title="Everyday Speaking Simulations"
         description="Ungraded real-life speaking scenarios with an AI persona, clear communicative goals, optional hint phrases, and plain-language feedback."

@@ -91,6 +91,7 @@ export default defineConfig({
         VITE_PORT: String(frontendPort),
         VITE_API_PROXY_TARGET: `http://127.0.0.1:${backendPort}`,
         VITE_WS_PROXY_TARGET: `ws://127.0.0.1:${backendPort}`,
+        VITE_DISABLE_SPLASH: "1",
       },
     },
   ],

@@ -206,7 +206,7 @@ export function Dashboard({
           onClick={onBackToLobby}
           className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100"
         >
-          Back to Lobby
+          Back to Home
         </button>
       </div>
 
@@ -315,7 +315,7 @@ export function Dashboard({
             </h3>
             {data.recent_mocks.length === 0 ? (
               <p className="mt-2 text-sm text-slate-600">
-                No completed 4-module mock exams yet. Start one from the Lobby.
+                No completed 4-module mock exams yet. Start one from Home.
               </p>
             ) : (
               <div className="mt-3 space-y-2.5">

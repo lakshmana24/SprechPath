@@ -14,11 +14,17 @@ export {
 } from "./Primitives";
 export {
   Dialog,
+  DropdownMenu,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   Select,
   Tabs,
   Tooltip,
   TooltipProvider,
   type DialogProps,
+  type DropdownMenuItemProps,
+  type DropdownMenuProps,
   type SelectOption,
   type SelectProps,
   type TabItem,

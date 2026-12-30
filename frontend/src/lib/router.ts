@@ -9,7 +9,11 @@ export type AppRoute =
   | { name: "history" }
   | { name: "community" }
   | { name: "about" }
+  | { name: "privacy" }
   | { name: "terms" }
+  | { name: "licences" }
+  | { name: "profile" }
+  | { name: "preferences" }
   | { name: "lesen"; id: string }
   | { name: "hoeren"; id: string }
   | { name: "schreiben"; id: string }
@@ -57,7 +61,11 @@ export function parseRoute(pathname: string): AppRoute {
   if (normalized === "/history") return { name: "history" };
   if (normalized === "/community") return { name: "community" };
   if (normalized === "/about") return { name: "about" };
+  if (normalized === "/privacy") return { name: "privacy" };
   if (normalized === "/terms") return { name: "terms" };
+  if (normalized === "/licences") return { name: "licences" };
+  if (normalized === "/profile") return { name: "profile" };
+  if (normalized === "/preferences") return { name: "preferences" };
   if (normalized === "/sprechen") return { name: "sprechen" };
 
   const segments = normalized.split("/").filter(Boolean);
@@ -97,8 +105,16 @@ export function routeToPath(route: AppRoute): string {
       return "/community";
     case "about":
       return "/about";
+    case "privacy":
+      return "/privacy";
     case "terms":
       return "/terms";
+    case "licences":
+      return "/licences";
+    case "profile":
+      return "/profile";
+    case "preferences":
+      return "/preferences";
     case "lesen":
       return `/lesen/${encodeURIComponent(route.id)}`;
     case "hoeren":

@@ -14,7 +14,11 @@ describe("router", () => {
     expect(parseRoute("/history")).toEqual({ name: "history" });
     expect(parseRoute("/community")).toEqual({ name: "community" });
     expect(parseRoute("/about")).toEqual({ name: "about" });
+    expect(parseRoute("/privacy")).toEqual({ name: "privacy" });
     expect(parseRoute("/terms")).toEqual({ name: "terms" });
+    expect(parseRoute("/licences")).toEqual({ name: "licences" });
+    expect(parseRoute("/profile")).toEqual({ name: "profile" });
+    expect(parseRoute("/preferences")).toEqual({ name: "preferences" });
     expect(parseRoute("/lesen/abc-123")).toEqual({ name: "lesen", id: "abc-123" });
     expect(parseRoute("/mock/m-1")).toEqual({ name: "mock", id: "m-1" });
     expect(parseRoute("/report/r-9")).toEqual({ name: "report", id: "r-9" });

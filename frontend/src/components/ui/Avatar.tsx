@@ -166,10 +166,12 @@ export function Avatar({
   avatarId,
   size = 36,
   className = "",
+  decorative = false,
 }: {
   avatarId?: string | null;
   size?: number;
   className?: string;
+  decorative?: boolean;
 }) {
   const spec =
     PRESET_AVATARS.find((a) => a.id === avatarId) ?? PRESET_AVATARS[0]!;
@@ -178,8 +180,9 @@ export function Avatar({
       width={size}
       height={size}
       viewBox="0 0 48 48"
-      role="img"
-      aria-label={spec.label}
+      role={decorative ? undefined : "img"}
+      aria-label={decorative ? undefined : spec.label}
+      aria-hidden={decorative ? "true" : undefined}
       className={`shrink-0 rounded-full ${className}`}
       style={{
         backgroundColor: spec.bg,

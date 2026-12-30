@@ -251,10 +251,11 @@ body {
   color: var(--rz-brand-text);
 }
 
-/* Calligraphic stroke-draw loading splash (rumழி) */
+/* Calligraphic stroke-draw loading splash (rumழி) — ~1s, non-blocking */
 .rz-splash-overlay {
   opacity: 1;
-  transition: opacity 280ms var(--rz-ease-out);
+  pointer-events: none;
+  transition: opacity 220ms var(--rz-ease-out);
 }
 
 .rz-splash-exiting {
@@ -275,7 +276,7 @@ body {
   stroke-linejoin: round;
   stroke-dasharray: 320;
   stroke-dashoffset: 320;
-  animation: rz-splash-draw 2.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+  animation: rz-splash-draw 0.95s cubic-bezier(0.45, 0, 0.25, 1) forwards;
 }
 
 .rz-splash-latin {
@@ -288,7 +289,7 @@ body {
   font-family: var(--rz-font-wordmark-tamil);
   stroke: var(--rz-brand-text);
   --rz-splash-fill: var(--rz-brand-text);
-  animation-delay: 0.25s;
+  animation-delay: 0.12s;
 }
 
 @keyframes rz-splash-draw {
@@ -296,24 +297,15 @@ body {
     stroke-dashoffset: 320;
     fill-opacity: 0;
   }
-  52% {
+  58% {
     stroke-dashoffset: 0;
     fill: var(--rz-splash-fill);
     fill-opacity: 0;
-  }
-  72% {
-    stroke-dashoffset: 0;
-    fill: var(--rz-splash-fill);
-    fill-opacity: 1;
-  }
-  88% {
-    stroke-dashoffset: 0;
-    fill: var(--rz-splash-fill);
-    fill-opacity: 1;
   }
   100% {
-    stroke-dashoffset: -320;
-    fill-opacity: 0;
+    stroke-dashoffset: 0;
+    fill: var(--rz-splash-fill);
+    fill-opacity: 1;
   }
 }
 
@@ -321,29 +313,21 @@ body {
   stroke: var(--rz-brand-text);
   stroke-dasharray: 260;
   stroke-dashoffset: 260;
-  animation: rz-splash-underline-draw 2.2s ease-in-out infinite;
+  animation: rz-splash-underline-draw 0.95s ease-out forwards;
 }
 
 @keyframes rz-splash-underline-draw {
   0%,
-  10% {
+  12% {
     stroke-dashoffset: 260;
     opacity: 0;
   }
-  15% {
+  20% {
     opacity: 1;
-  }
-  60% {
-    stroke-dashoffset: 0;
-    opacity: 1;
-  }
-  88% {
-    stroke-dashoffset: 0;
-    opacity: 0.7;
   }
   100% {
-    stroke-dashoffset: -260;
-    opacity: 0;
+    stroke-dashoffset: 0;
+    opacity: 1;
   }
 }
 
@@ -382,9 +366,40 @@ textarea:focus-visible,
   border: 1px solid var(--rz-border);
 }
 
+.rz-input.rz-select-trigger,
+.rz-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
 .rz-select-trigger[data-disabled] {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+.rz-dropdown-item {
+  color: var(--rz-ink);
+}
+
+.rz-dropdown-item[data-highlighted] {
+  background-color: var(--rz-brand-soft);
+  color: var(--rz-brand-soft-text);
+}
+
+.rz-dropdown-item[data-disabled] {
+  color: var(--rz-text-muted);
+  cursor: not-allowed;
+}
+
+.rz-dropdown-item-danger {
+  color: var(--rz-danger);
+}
+
+.rz-dropdown-item-danger[data-highlighted] {
+  background-color: var(--rz-danger-bg);
+  color: var(--rz-danger);
 }
 
 .rz-select-item {
