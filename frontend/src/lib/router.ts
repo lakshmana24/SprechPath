@@ -9,6 +9,7 @@ export type AppRoute =
   | { name: "history" }
   | { name: "community" }
   | { name: "about" }
+  | { name: "terms" }
   | { name: "lesen"; id: string }
   | { name: "hoeren"; id: string }
   | { name: "schreiben"; id: string }
@@ -56,6 +57,7 @@ export function parseRoute(pathname: string): AppRoute {
   if (normalized === "/history") return { name: "history" };
   if (normalized === "/community") return { name: "community" };
   if (normalized === "/about") return { name: "about" };
+  if (normalized === "/terms") return { name: "terms" };
   if (normalized === "/sprechen") return { name: "sprechen" };
 
   const segments = normalized.split("/").filter(Boolean);
@@ -95,6 +97,8 @@ export function routeToPath(route: AppRoute): string {
       return "/community";
     case "about":
       return "/about";
+    case "terms":
+      return "/terms";
     case "lesen":
       return `/lesen/${encodeURIComponent(route.id)}`;
     case "hoeren":

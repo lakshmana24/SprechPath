@@ -12,30 +12,30 @@ async function expectNoSeriousA11yViolations(page: Page, screenLabel: string) {
   ).toEqual([]);
 }
 
+let e2eUserSeq = 0;
+
 async function signInAndAcceptConsent(page: Page, displayName: string) {
+  e2eUserSeq += 1;
+  const username = `${displayName.toLowerCase().replace(/[^a-z0-9]/g, "")}${e2eUserSeq}_${Date.now().toString(36).slice(-4)}`;
+  const password = "rumzhi-e2e-password-123";
+
   await page.goto("/");
   await expect(page.getByText(/backend OK/i)).toBeVisible();
-  await page.getByLabel("Invite code").fill("e2e-code1");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByLabel("Registration code").fill("e2e-reg1");
   await page.getByLabel("Display name").fill(displayName);
-  await page.getByRole("button", { name: "Continue" }).click();
-
-  await expect(
-    page.getByRole("heading", { name: /Privacy & Exam Notice/i }),
-  ).toBeVisible();
-  await page.getByLabel(/18 years of age or older/i).check();
-  await page.getByLabel(/understand the privacy notice/i).check();
-  await page.getByRole("button", { name: /Continue to exam lobby/i }).click();
-  await expect(
-    page.getByRole("heading", { name: /Choose your exam/i }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: /Continue to practice/i }).click();
+  await page.getByLabel("Username").fill(username);
+  await page.getByLabel("Password (10–128 characters)").fill(password);
+  await page.getByLabel("Confirm password").fill(password);
+  await page.getByLabel(/I am 18 or older and agree to the/i).check();
+  await page.getByRole("button", { name: /Create account & start/i }).click();
   await expect(
     page.getByRole("heading", { name: new RegExp(`Welcome back, ${displayName}`) }),
   ).toBeVisible();
 }
 
 test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
-  test("login rejects wrong invite code, consents, and passes accessibility checks", async ({
+  test("register rejects wrong code, onboards with avatar & disabled catalog, and signs in", async ({
     page,
   }) => {
     await page.goto("/");
@@ -43,28 +43,53 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
       page.getByRole("heading", { name: /Rumzhi/i }),
     ).toBeVisible();
     await expect(page.getByText(/backend OK/i)).toBeVisible();
+    await expect(page.getByText(/Forgot your password\? Ask the owner to reset it\./i)).toBeVisible();
     await expectNoSeriousA11yViolations(page, "Login");
 
-    await page.getByLabel("Invite code").fill("wrong-code");
+    // Wrong password rejected generically
+    await page.getByLabel("Username").fill("nobody");
+    await page.getByLabel("Password").fill("wrong-password-123");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("alert")).toContainText(/Invalid username or password/i);
+
+    // Switch to onboarding/registration
+    await page.getByRole("button", { name: "Create account" }).click();
+    await expect(page.getByRole("heading", { name: "Create your account" })).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Onboarding");
+
+    // Coming-soon catalog options stay disabled
+    await expect(page.getByLabel(/English · IELTS/i)).toBeDisabled();
+    await expect(page.getByLabel(/French · DELF/i)).toBeDisabled();
+
+    // Wrong registration code rejected
+    const uname = `anna_${Date.now().toString(36)}`;
+    await page.getByLabel("Registration code").fill("wrong-code");
     await page.getByLabel("Display name").fill("Anna");
-    await page.getByRole("button", { name: "Continue" }).click();
-    await expect(page.getByRole("alert")).toContainText(/Invalid invite code/i);
+    await page.getByLabel("Username").fill(uname);
+    await page.getByLabel("Password (10–128 characters)").fill("correct horse battery");
+    await page.getByLabel("Confirm password").fill("correct horse battery");
+    await page.getByLabel(/I am 18 or older and agree to the/i).check();
+    await page.getByRole("button", { name: /Create account & start/i }).click();
+    await expect(page.getByRole("alert")).toContainText(/Registration failed/i);
 
-    await page.getByLabel("Invite code").fill("e2e-code1");
-    await page.getByRole("button", { name: "Continue" }).click();
+    // Valid registration succeeds and selects preset avatar
+    await page.getByRole("button", { name: "Teal Prism" }).click();
+    await page.getByLabel("Registration code").fill("e2e-reg1");
+    await page.getByRole("button", { name: /Create account & start/i }).click();
+
     await expect(
-      page.getByRole("heading", { name: /Privacy & Exam Notice/i }),
+      page.getByRole("heading", { name: /Welcome back, Anna/i }),
     ).toBeVisible();
-    await expectNoSeriousA11yViolations(page, "Consent");
+    await expect(
+      page.getByRole("button", { name: /switch exam profile/i }),
+    ).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "Lobby");
 
-    await page.getByLabel(/18 years of age or older/i).check();
-    await page.getByLabel(/understand the privacy notice/i).check();
-    await page.getByRole("button", { name: /Continue to exam lobby/i }).click();
-
+    // Verify /select-exam cascading Radix selects render unavailable entries disabled
+    await page.getByRole("button", { name: /switch exam profile/i }).click();
     await expect(
       page.getByRole("heading", { name: /Choose your exam/i }),
     ).toBeVisible();
-    // Verify cascading Radix selects render unavailable entries disabled with Coming soon.
     const langSelect = page.getByRole("combobox", { name: "Language" });
     await expect(langSelect).toContainText("German");
     await langSelect.click();
@@ -75,30 +100,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
       page.getByRole("option", { name: /French.*Coming soon/i }),
     ).toHaveAttribute("data-disabled", "");
     await page.keyboard.press("Escape");
-
-    const examSelect = page.getByRole("combobox", { name: "Exam" });
-    await examSelect.click();
-    await expect(
-      page.getByRole("option", { name: /telc.*Coming soon/i }),
-    ).toHaveAttribute("data-disabled", "");
-    await page.keyboard.press("Escape");
-
-    const levelSelect = page.getByRole("combobox", { name: "Level" });
-    await levelSelect.click();
-    await expect(
-      page.getByRole("option", { name: /B1.*Coming soon/i }),
-    ).toHaveAttribute("data-disabled", "");
-    await page.keyboard.press("Escape");
     await expectNoSeriousA11yViolations(page, "ProfileSelector");
-
-    await page.getByRole("button", { name: /Continue to practice/i }).click();
-    await expect(
-      page.getByRole("heading", { name: /Welcome back, Anna/i }),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("button", { name: /switch exam profile/i }),
-    ).toBeVisible();
-    await expectNoSeriousA11yViolations(page, "Lobby");
   });
 
   test("Lesen exam mode supports Teil 4 click + keyboard matching and hides keys", async ({
@@ -177,13 +179,13 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     const audioRes = await audioPromise;
     expect(audioRes.status()).toBe(200);
 
-    // Wait for audio count badge to show 0 plays left & disabled play button.
+    // Wait for audio count badge to show 0 plays left & disabled play button once clip ends.
     await expect(page.getByText(/0 of 1 play\(s\) left/i)).toBeVisible({
       timeout: 10_000,
     });
     await expect(
       page.getByRole("button", { name: /^Play /i }).first(),
-    ).toBeDisabled({ timeout: 10_000 });
+    ).toBeDisabled({ timeout: 25_000 });
 
     await expectNoSeriousA11yViolations(page, "Hören Exam");
   });

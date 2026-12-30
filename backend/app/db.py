@@ -67,12 +67,82 @@ class Base(DeclarativeBase):
     """Declarative base for Rumzhi SQLAlchemy models."""
 
 
+class UserRow(Base):
+    """Registered user account (username/password with Argon2id; no email or photo)."""
+
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("role IN ('owner', 'user')", name="ck_users_role"),
+        UniqueConstraint("username_lower", name="uq_users_username_lower"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    username: Mapped[str] = mapped_column(String(40), nullable=False)
+    username_lower: Mapped[str] = mapped_column(
+        String(40), index=True, nullable=False
+    )
+    password_hash: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    needs_password: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    display_name: Mapped[str] = mapped_column(String(64), nullable=False)
+    avatar_id: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="avatar-01"
+    )
+    timezone: Mapped[str] = mapped_column(String(64), nullable=False, default="UTC")
+    role: Mapped[str] = mapped_column(String(16), nullable=False, default="user")
+    terms_version_accepted: Mapped[str | None] = mapped_column(
+        String(16), nullable=True
+    )
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    age_confirmed: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    last_login_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
+class AuthSessionRow(Base):
+    """Server-side login session (stores SHA-256 hash of opaque token, never raw token)."""
+
+    __tablename__ = "auth_sessions"
+
+    id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        index=True,
+        nullable=False,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    last_seen_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    expires_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    revoked_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+
+
 class ExamSessionRow(Base):
     """Persisted metadata for one mock speaking exam session."""
 
     __tablename__ = "sessions"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str | None] = mapped_column(
+        String(36), index=True, nullable=True
+    )
     profile_id: Mapped[str] = mapped_column(
         String(64), index=True, nullable=False, default="de-goethe-a2"
     )
@@ -150,6 +220,9 @@ class AttemptRow(Base):
     )
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str | None] = mapped_column(
+        String(36), index=True, nullable=True
+    )
     profile_id: Mapped[str] = mapped_column(
         String(64), index=True, nullable=False, default="de-goethe-a2"
     )
@@ -180,6 +253,9 @@ class MistakeRow(Base):
     __tablename__ = "mistakes"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str | None] = mapped_column(
+        String(36), index=True, nullable=True
+    )
     user_display_name: Mapped[str] = mapped_column(
         String(64), index=True, nullable=False
     )
@@ -202,6 +278,9 @@ class MockExamRow(Base):
     __tablename__ = "mock_exams"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    user_id: Mapped[str | None] = mapped_column(
+        String(36), index=True, nullable=True
+    )
     profile_id: Mapped[str] = mapped_column(
         String(64), index=True, nullable=False, default="de-goethe-a2"
     )

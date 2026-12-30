@@ -2,7 +2,8 @@ import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { AppShell } from "./components/AppShell";
 import { Consent } from "./components/Consent";
 import { Lobby } from "./components/Lobby";
-import { Login } from "./components/Login";
+import { Login, type AuthUserSummary } from "./components/Login";
+import { TermsPage } from "./components/TermsPage";
 import { BrandWordmark, LoadingSplash, TooltipProvider } from "./components/ui";
 import { prefersReducedMotion } from "./lib/motion";
 import { UI_STRINGS } from "./lib/strings";
@@ -77,10 +78,6 @@ interface HealthResponse {
   env: string;
 }
 
-interface MeResponse {
-  display_name: string;
-}
-
 const PROFILE_STORAGE_KEY = "rumzhi_profile_id";
 const SPLASH_MIN_MS = 1900;
 const SPLASH_EXIT_MS = 300;
@@ -98,6 +95,7 @@ export function App() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [healthError, setHealthError] = useState<string | null>(null);
   const [user, setUser] = useState<string | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUserSummary | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [splashMinDone, setSplashMinDone] = useState<boolean>(() =>
     prefersReducedMotion(),
@@ -187,12 +185,21 @@ export function App() {
           setHealthError(`HTTP ${healthRes.status}`);
         }
 
+        const loaded = await loadCatalog(controller.signal);
+
         if (meRes.ok) {
-          const me = (await meRes.json()) as MeResponse;
+          const me = (await meRes.json()) as AuthUserSummary;
           setUser(me.display_name);
-          const loaded = await loadCatalog(controller.signal);
+          setAuthUser(me);
+          if (me.id && !me.needs_terms_acceptance) {
+            setConsentAccepted(true);
+            window.sessionStorage.setItem("rumzhi_consent", "accepted");
+          } else if (me.needs_terms_acceptance) {
+            setConsentAccepted(false);
+          }
           const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
           if (
+            !me.needs_terms_acceptance &&
             window.sessionStorage.getItem("rumzhi_consent") === "accepted" &&
             loaded &&
             (!stored || !loaded.profiles[stored]) &&
@@ -356,10 +363,23 @@ export function App() {
     }
   }, [user, route.name, activeProfile]);
 
-  async function handleLoginSuccess(displayName: string) {
-    setUser(displayName);
+  async function handleLoginSuccess(
+    loggedInUser: AuthUserSummary,
+    chosenProfileId?: string,
+  ) {
+    setUser(loggedInUser.display_name);
+    setAuthUser(loggedInUser);
     const loaded = await loadCatalog();
-    if (!consentAccepted) {
+    if (loggedInUser.needs_terms_acceptance) {
+      setConsentAccepted(false);
+      return;
+    }
+    setConsentAccepted(true);
+    window.sessionStorage.setItem("rumzhi_consent", "accepted");
+    if (chosenProfileId && loaded?.profiles[chosenProfileId]) {
+      window.localStorage.setItem(PROFILE_STORAGE_KEY, chosenProfileId);
+      setSelectedProfileId(chosenProfileId);
+      syncRoute("/");
       return;
     }
     const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
@@ -372,11 +392,12 @@ export function App() {
   }
 
   async function handleLogout() {
-    await fetch("/api/logout", {
+    await fetch("/api/auth/logout", {
       method: "POST",
       credentials: "include",
     });
     setUser(null);
+    setAuthUser(null);
     setActiveReport(null);
     setReportLoadError(null);
     setActiveAttempt(null);
@@ -389,6 +410,21 @@ export function App() {
   function handleConsentAccepted() {
     window.sessionStorage.setItem("rumzhi_consent", "accepted");
     setConsentAccepted(true);
+    if (authUser?.id && authUser.needs_terms_acceptance) {
+      void fetch("/api/auth/accept-terms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ accepted_terms_and_age: true }),
+      })
+        .then(async (res) => {
+          if (res.ok) {
+            const updated = (await res.json()) as AuthUserSummary;
+            setAuthUser(updated);
+          }
+        })
+        .catch(() => undefined);
+    }
     const stored = window.localStorage.getItem(PROFILE_STORAGE_KEY);
     if (stored && catalogData?.profiles[stored]) {
       setSelectedProfileId(stored);
@@ -512,9 +548,10 @@ export function App() {
   const showConsentGate =
     authChecked &&
     user &&
-    !consentAccepted &&
+    (Boolean(authUser?.needs_terms_acceptance) || !consentAccepted) &&
     route.name !== "about" &&
-    route.name !== "community";
+    route.name !== "community" &&
+    route.name !== "terms";
 
   if (!authChecked) {
     return (
@@ -549,7 +586,11 @@ export function App() {
           className="rz-enter"
         >
 
-          {authChecked && !user && (
+          {authChecked && route.name === "terms" && (
+            <TermsPage onBack={() => syncRoute("/")} />
+          )}
+
+          {authChecked && !user && route.name !== "terms" && (
             <div className="flex min-h-[calc(100vh-11rem)] items-center justify-center">
               <div className="rz-card w-full max-w-2xl p-6 sm:p-10">
                 <h1 className="text-2xl font-bold tracking-tight sm:text-3xl" style={{ color: "var(--rz-ink)" }}>
@@ -558,7 +599,11 @@ export function App() {
                 <p className="mt-2 text-sm font-medium" style={{ color: "var(--rz-text-muted)" }}>
                   {UI_STRINGS.loginSubtitle}
                 </p>
-                <Login onSuccess={(displayName) => void handleLoginSuccess(displayName)} />
+                <Login
+                  catalog={catalogData?.catalog ?? null}
+                  onSuccess={(u, pid) => void handleLoginSuccess(u, pid)}
+                  onOpenTerms={() => syncRoute("/terms")}
+                />
               </div>
             </div>
           )}

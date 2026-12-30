@@ -98,6 +98,7 @@ ALLOWLIST_FILES = {
     "backend/app/tools/content.py",
     "backend/app/voices.py",
     # Profile-specific backend tests & fixtures
+    "backend/tests/test_accounts.py",
     "backend/tests/test_cards.py",
     "backend/tests/test_content_lint_and_hardening.py",
     "backend/tests/test_content_pipeline.py",

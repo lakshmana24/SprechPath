@@ -67,6 +67,8 @@ export default defineConfig({
         FAKE_PROVIDERS: "true",
         ALLOW_UNAPPROVED_CONTENT: "true",
         INVITE_CODES: "e2e-code1,e2e-code2",
+        REGISTRATION_CODES: "e2e-reg1,e2e-reg2",
+        TERMS_VERSION: "1",
         SECRET_KEY: "e2e-secret-key",
         MAX_CONCURRENT_SESSIONS: "3",
         LOGIN_RATE_LIMIT_MAX_ATTEMPTS: "100",

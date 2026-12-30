@@ -39,17 +39,28 @@ from app.hoeren_audio import synthesize_hoeren_clip
 from app.auth import (
     LoginRateLimiter,
     SessionUser,
+    cookie_secure_for_request,
+    create_server_session,
     create_session_token,
     get_client_ip,
     get_current_user,
     get_websocket_user,
+    hash_password,
+    require_owner,
+    revoke_server_session,
+    validate_password,
+    validate_prod_secrets,
+    validate_username,
     verify_invite_code,
+    verify_password,
+    verify_registration_code,
 )
 from app.config import Settings, get_settings, resolve_repo_path
 from app.content_bank import ModuleName, list_modules_summary
 from app.db import (
     AttemptRow,
     MockExamRow,
+    UserRow,
     create_db_engine,
     create_exam_session,
     create_session_factory,
@@ -65,6 +76,7 @@ from app.db import (
     remove_user_exam,
     save_report_and_finish_session,
     set_active_user_exam,
+    utc_now,
 )
 from app.profiles import (
     ExamProfile,
@@ -124,10 +136,38 @@ from app.voices import (
 
 
 class LoginRequest(BaseModel):
-    """Request payload for invite-code login."""
+    """Legacy request payload for invite-code login (non-prod only)."""
 
     invite_code: str = Field(min_length=1, max_length=128)
     display_name: str = Field(min_length=1, max_length=40)
+
+
+class AccountLoginRequest(BaseModel):
+    """Username and password login request payload."""
+
+    username: str = Field(min_length=1, max_length=40)
+    password: str = Field(min_length=1, max_length=128)
+
+
+class AccountRegisterRequest(BaseModel):
+    """Registration + first-time onboarding request payload."""
+
+    registration_code: str = Field(min_length=1, max_length=128)
+    username: str = Field(min_length=3, max_length=40)
+    password: str = Field(min_length=10, max_length=128)
+    password_confirm: str = Field(min_length=10, max_length=128)
+    display_name: str = Field(min_length=1, max_length=40)
+    avatar_id: str = Field(default="avatar-01", min_length=1, max_length=32)
+    enrolled_profiles: list[str] = Field(min_length=1)
+    active_profile_id: str = Field(min_length=1, max_length=64)
+    accepted_terms_and_age: bool = False
+    timezone: str = Field(default="UTC", max_length=64)
+
+
+class AcceptTermsRequest(BaseModel):
+    """Payload confirming renewed terms acceptance."""
+
+    accepted_terms_and_age: bool = False
 
 
 class StartAttemptRequest(BaseModel):
@@ -502,6 +542,8 @@ def create_app(
     if cfg.fake_providers and cfg.app_env.strip().lower() == "prod":
         raise RuntimeError("FAKE_PROVIDERS=true is forbidden when APP_ENV=prod.")
 
+    validate_prod_secrets(cfg)
+
     if cfg.app_env not in ("dev", "test") and cfg.secret_key == "change-me":
         logger.warning(
             "Default SECRET_KEY is active outside dev/test; set a strong key in .env"
@@ -639,13 +681,348 @@ def create_app(
         """Return service health status for readiness checks."""
         return {"status": "ok", "message": "backend OK", "env": cfg.app_env}
 
+    def _user_payload(u: SessionUser) -> dict[str, object]:
+        return {
+            "id": u.user_id,
+            "username": u.username,
+            "display_name": u.display_name,
+            "avatar_id": u.avatar_id,
+            "timezone": u.timezone,
+            "role": u.role,
+            "terms_version_accepted": u.terms_version_accepted,
+            "terms_version_current": cfg.terms_version,
+            "needs_terms_acceptance": (
+                u.user_id is not None
+                and u.terms_version_accepted != cfg.terms_version
+            ),
+        }
+
+    @application.post("/api/auth/register")
+    async def register_account(
+        payload: AccountRegisterRequest,
+        request: Request,
+        response: Response,
+    ) -> dict[str, object]:
+        """Register a new user account with registration code and onboarding details."""
+        from uuid import uuid4 as _uuid4
+        from sqlalchemy import select as _select
+
+        rate_limiter: LoginRateLimiter = request.app.state.login_rate_limiter
+        client_ip = get_client_ip(request)
+        allowed_ip, retry_after = rate_limiter.check_and_record(f"reg:ip:{client_ip}")
+        if not allowed_ip:
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many registration attempts. Please wait and try again.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
+        if not verify_registration_code(
+            payload.registration_code, cfg.registration_codes
+        ):
+            logger.info("Rejected invalid registration code attempt from ip=%s", client_ip)
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Registration failed. Please check your registration code.",
+            )
+
+        if not payload.accepted_terms_and_age:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="You must confirm that you are 18 or older and agree to the Terms.",
+            )
+
+        clean_username = payload.username.strip()
+        ok_user, user_msg = validate_username(clean_username)
+        if not ok_user:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=user_msg,
+            )
+
+        if payload.password != payload.password_confirm:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Passwords do not match.",
+            )
+
+        ok_pw, pw_msg = validate_password(payload.password, clean_username)
+        if not ok_pw:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=pw_msg,
+            )
+
+        clean_display = payload.display_name.strip()
+        if not clean_display:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Display name cannot be blank.",
+            )
+
+        # Ensure enrolled profiles are available and active profile is inside them.
+        valid_enrolled: list[str] = []
+        for pid in payload.enrolled_profiles:
+            prof = _resolve_profile(pid)
+            if prof.id not in valid_enrolled:
+                valid_enrolled.append(prof.id)
+        active_pid = payload.active_profile_id.strip()
+        if active_pid not in valid_enrolled:
+            active_prof = _resolve_profile(active_pid)
+            valid_enrolled.append(active_prof.id)
+            active_pid = active_prof.id
+
+        username_lower = clean_username.lower()
+        db_factory = request.app.state.db_session_factory
+        pw_hash = hash_password(payload.password)
+        now = utc_now()
+        user_id = str(_uuid4())
+        tz_name = (payload.timezone or "UTC").strip()[:64] or "UTC"
+        avatar_id = (payload.avatar_id or "avatar-01").strip()[:32] or "avatar-01"
+
+        def _create_user_sync() -> None:
+            with db_factory() as db:
+                existing = db.execute(
+                    _select(UserRow).where(UserRow.username_lower == username_lower)
+                ).scalar_one_or_none()
+                if existing is not None:
+                    raise FileExistsError("Username is already taken.")
+                db.add(
+                    UserRow(
+                        id=user_id,
+                        username=clean_username,
+                        username_lower=username_lower,
+                        password_hash=pw_hash,
+                        needs_password=False,
+                        display_name=clean_display,
+                        avatar_id=avatar_id,
+                        timezone=tz_name,
+                        role="user",
+                        terms_version_accepted=cfg.terms_version,
+                        terms_accepted_at=now,
+                        age_confirmed=True,
+                        created_at=now,
+                        last_login_at=now,
+                    )
+                )
+                db.commit()
+
+        try:
+            await asyncio.to_thread(_create_user_sync)
+        except FileExistsError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="That username is already taken.",
+            ) from exc
+
+        for pid in valid_enrolled:
+            await asyncio.to_thread(
+                enroll_user_exam,
+                db_factory,
+                user_id=clean_display,
+                profile_id=pid,
+                set_active=(pid == active_pid),
+                default_profile_id=application.state.default_profile.id,
+            )
+
+        raw_token = await asyncio.to_thread(
+            create_server_session, db_factory, user_id=user_id, settings=cfg
+        )
+        response.set_cookie(
+            key=cfg.session_cookie_name,
+            value=raw_token,
+            max_age=cfg.session_max_age_seconds,
+            httponly=True,
+            samesite="lax",
+            secure=cookie_secure_for_request(request, cfg),
+            path="/",
+        )
+        session_user = SessionUser(
+            user_id=user_id,
+            username=clean_username,
+            display_name=clean_display,
+            avatar_id=avatar_id,
+            timezone=tz_name,
+            role="user",
+            terms_version_accepted=cfg.terms_version,
+        )
+        logger.info("User registered (username=%s)", clean_username)
+        return _user_payload(session_user)
+
+    @application.post("/api/auth/login")
+    async def account_login(
+        payload: AccountLoginRequest,
+        request: Request,
+        response: Response,
+    ) -> dict[str, object]:
+        """Authenticate with username and Argon2id password with per-IP & per-username limits."""
+        from sqlalchemy import select as _select
+
+        rate_limiter: LoginRateLimiter = request.app.state.login_rate_limiter
+        client_ip = get_client_ip(request)
+        uname_lower = payload.username.strip().lower()
+
+        allowed_ip, retry_ip = rate_limiter.check_and_record(f"login:ip:{client_ip}")
+        allowed_user, retry_user = rate_limiter.check_and_record(
+            f"login:user:{uname_lower}"
+        )
+        if not allowed_ip or not allowed_user:
+            retry_after = max(retry_ip, retry_user)
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many login attempts. Please wait and try again.",
+                headers={"Retry-After": str(retry_after)},
+            )
+
+        db_factory = request.app.state.db_session_factory
+
+        def _fetch_user() -> UserRow | None:
+            with db_factory() as db:
+                return db.execute(
+                    _select(UserRow).where(UserRow.username_lower == uname_lower)
+                ).scalar_one_or_none()
+
+        user_row = await asyncio.to_thread(_fetch_user)
+        if (
+            user_row is None
+            or user_row.needs_password
+            or not verify_password(payload.password, user_row.password_hash)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid username or password.",
+            )
+
+        def _touch_login() -> None:
+            with db_factory() as db:
+                row = db.get(UserRow, user_row.id)
+                if row is not None:
+                    row.last_login_at = utc_now()
+                    db.commit()
+
+        await asyncio.to_thread(_touch_login)
+        raw_token = await asyncio.to_thread(
+            create_server_session, db_factory, user_id=user_row.id, settings=cfg
+        )
+        response.set_cookie(
+            key=cfg.session_cookie_name,
+            value=raw_token,
+            max_age=cfg.session_max_age_seconds,
+            httponly=True,
+            samesite="lax",
+            secure=cookie_secure_for_request(request, cfg),
+            path="/",
+        )
+        session_user = SessionUser(
+            user_id=user_row.id,
+            username=user_row.username,
+            display_name=user_row.display_name,
+            avatar_id=user_row.avatar_id,
+            timezone=user_row.timezone,
+            role=user_row.role,
+            terms_version_accepted=user_row.terms_version_accepted,
+        )
+        logger.info("User signed in (username=%s)", user_row.username)
+        return _user_payload(session_user)
+
+    @application.post("/api/auth/logout")
+    async def account_logout(request: Request, response: Response) -> dict[str, str]:
+        """Invalidate server-side session and clear auth cookie."""
+        token = request.cookies.get(cfg.session_cookie_name, "")
+        if token:
+            await asyncio.to_thread(
+                revoke_server_session,
+                request.app.state.db_session_factory,
+                raw_token=token,
+            )
+        response.delete_cookie(key=cfg.session_cookie_name, path="/")
+        return {"status": "ok"}
+
+    @application.post("/api/auth/accept-terms")
+    async def accept_terms_route(
+        payload: AcceptTermsRequest,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Record acceptance of the current TERMS_VERSION for a signed-in user."""
+        if not payload.accepted_terms_and_age:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail="Please confirm that you are 18 or older and agree to the Terms.",
+            )
+        if user.user_id is None:
+            return _user_payload(user)
+
+        db_factory = request.app.state.db_session_factory
+
+        def _update_terms() -> None:
+            with db_factory() as db:
+                row = db.get(UserRow, user.user_id)
+                if row is not None:
+                    row.terms_version_accepted = cfg.terms_version
+                    row.terms_accepted_at = utc_now()
+                    row.age_confirmed = True
+                    db.commit()
+
+        await asyncio.to_thread(_update_terms)
+        updated = SessionUser(
+            user_id=user.user_id,
+            username=user.username,
+            display_name=user.display_name,
+            avatar_id=user.avatar_id,
+            timezone=user.timezone,
+            role=user.role,
+            terms_version_accepted=cfg.terms_version,
+        )
+        return _user_payload(updated)
+
+    @application.get("/api/auth/me")
+    async def auth_me(user: SessionUser = Depends(get_current_user)) -> dict[str, object]:
+        """Return full authenticated user identity and terms status."""
+        return _user_payload(user)
+
+    @application.get("/api/owner/users")
+    async def owner_list_users(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Owner-only user listing (never exposes password hashes or codes)."""
+        require_owner(user)
+        from sqlalchemy import select as _select
+
+        db_factory = request.app.state.db_session_factory
+
+        def _list() -> list[dict[str, object]]:
+            with db_factory() as db:
+                rows = db.execute(_select(UserRow).order_by(UserRow.created_at)).scalars().all()
+                return [
+                    {
+                        "id": r.id,
+                        "username": r.username,
+                        "display_name": r.display_name,
+                        "role": r.role,
+                        "needs_password": bool(r.needs_password),
+                        "last_login_at": (
+                            r.last_login_at.isoformat() if r.last_login_at else None
+                        ),
+                    }
+                    for r in rows
+                ]
+
+        return {"users": await asyncio.to_thread(_list)}
+
     @application.post("/api/login")
     async def login(
         payload: LoginRequest,
         request: Request,
         response: Response,
     ) -> dict[str, str]:
-        """Validate invite code, enforce per-IP rate limit, and set signed session cookie."""
+        """Legacy invite-code sign-in (disabled in prod; kept for non-prod test compatibility)."""
+        if cfg.app_env.strip().lower() == "prod":
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Use /api/auth/login in production.",
+            )
         rate_limiter: LoginRateLimiter = request.app.state.login_rate_limiter
         client_ip = get_client_ip(request)
         allowed, retry_after = rate_limiter.check_and_record(client_ip)
@@ -678,29 +1055,33 @@ def create_app(
             max_age=cfg.session_max_age_seconds,
             httponly=True,
             samesite="lax",
-            secure=cfg.cookie_secure,
+            secure=cookie_secure_for_request(request, cfg),
             path="/",
         )
         logger.info("User signed in (display_name=%s)", clean_name)
         return {"display_name": clean_name}
 
     @application.post("/api/logout")
-    async def logout(response: Response) -> dict[str, str]:
-        """Clear the session cookie."""
+    async def logout(request: Request, response: Response) -> dict[str, str]:
+        """Invalidate server-side session (if present) and clear session cookie."""
+        token = request.cookies.get(cfg.session_cookie_name, "")
+        if token:
+            await asyncio.to_thread(
+                revoke_server_session,
+                request.app.state.db_session_factory,
+                raw_token=token,
+            )
         response.delete_cookie(key=cfg.session_cookie_name, path="/")
         return {"status": "ok"}
 
     @application.get("/api/me")
-    async def me(user: SessionUser = Depends(get_current_user)) -> dict[str, str]:
-        """Return the currently authenticated user's display name."""
-        return {"display_name": user.display_name}
+    async def me(user: SessionUser = Depends(get_current_user)) -> dict[str, object]:
+        """Return the currently authenticated user's profile summary."""
+        return _user_payload(user)
 
     @application.get("/api/catalog")
-    async def catalog_route(
-        user: SessionUser = Depends(get_current_user),
-    ) -> dict[str, object]:
-        """Return language/exam/level catalog and public metadata for available profiles."""
-        _ = user
+    async def catalog_route() -> dict[str, object]:
+        """Return public language/exam/level catalog and metadata for onboarding & selectors."""
         profiles_map: dict[str, ExamProfile] = application.state.profiles
         return {
             "default_profile_id": application.state.default_profile.id,

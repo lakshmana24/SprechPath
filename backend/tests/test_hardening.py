@@ -55,12 +55,31 @@ def test_prod_logging_suppresses_transcript_text_at_info(
         app_env="prod",
         secret_key="strong-prod-secret",
         invite_codes=["code1"],
+        registration_codes=["prod-test-reg-code"],
         groq_api_key="gsk_fake_never_logged",
         database_url=db_url,
         log_transcripts_at_info=True,
     )
     app = create_app(cfg, llm_provider=GroqLLMRouter(cfg, client=mock_http))
-    client = _login(app)
+    # Legacy /api/login is disabled in APP_ENV=prod; register via M32 account flow.
+    client = TestClient(app)
+    default_profile_id = client.get("/api/catalog").json()["default_profile_id"]
+    reg = client.post(
+        "/api/auth/register",
+        json={
+            "registration_code": "prod-test-reg-code",
+            "username": "lukas.test",
+            "password": "secure passphrase here",
+            "password_confirm": "secure passphrase here",
+            "display_name": "Lukas",
+            "avatar_id": "avatar-01",
+            "enrolled_profiles": [default_profile_id],
+            "active_profile_id": default_profile_id,
+            "accepted_terms_and_age": True,
+            "timezone": "UTC",
+        },
+    )
+    assert reg.status_code == 200
 
     with client.websocket_connect("/ws/exam") as ws:
         assert ws.receive_json()["part"] == "LOBBY"

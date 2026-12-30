@@ -40,8 +40,12 @@ class Settings(BaseSettings):
     invite_codes: Annotated[list[str], NoDecode] = Field(
         default_factory=lambda: ["code1", "code2", "code3"]
     )
+    registration_codes: Annotated[list[str], NoDecode] = Field(
+        default_factory=lambda: ["reg-code1", "reg-code2"]
+    )
+    terms_version: str = "1"
     session_cookie_name: str = "rumzhi_session"
-    session_max_age_seconds: int = 86400
+    session_max_age_seconds: int = 2592000
     cookie_secure: bool = False
     login_rate_limit_max_attempts: int = 10
     login_rate_limit_window_seconds: int = 60
@@ -173,6 +177,7 @@ class Settings(BaseSettings):
 
     @field_validator(
         "invite_codes",
+        "registration_codes",
         "llm_models",
         "cors_origins",
         "a2_banned_patterns",

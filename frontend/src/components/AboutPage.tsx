@@ -108,10 +108,11 @@ export function AboutPage({ profile = null }: { profile?: PublicExamProfile | nu
               What is stored
             </p>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
-              <li>Display name (from your invite session)</li>
+              <li>Username, display name, avatar choice, and saved timezone</li>
+              <li>Argon2id-hashed password (never plain text)</li>
               <li>Written answers, scores, and mistake-bank entries</li>
               <li>Text transcripts and feedback reports for speaking sessions</li>
-              <li>Browser preferences (theme and selected exam profile)</li>
+              <li>Preferences (theme and enrolled exam profiles)</li>
             </ul>
           </div>
           <div>
@@ -119,9 +120,9 @@ export function AboutPage({ profile = null }: { profile?: PublicExamProfile | nu
               What is not stored
             </p>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-xs">
-              <li>Raw microphone audio recordings are never saved in the database</li>
+              <li>Raw microphone audio recordings are never stored</li>
+              <li>No email addresses or billing information</li>
               <li>No third-party analytics, ads, or social tracking cookies</li>
-              <li>No passwords, email addresses, or billing information</li>
             </ul>
           </div>
         </div>

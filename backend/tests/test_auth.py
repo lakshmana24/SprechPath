@@ -38,7 +38,7 @@ def test_login_valid_invite_sets_cookie_and_allows_me() -> None:
 
     me = client.get("/api/me")
     assert me.status_code == 200
-    assert me.json() == {"display_name": "Anna"}
+    assert me.json()["display_name"] == "Anna"
 
 
 def test_login_rejects_wrong_invite_code() -> None:
