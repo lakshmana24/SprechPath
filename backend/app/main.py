@@ -1693,6 +1693,7 @@ def create_app(
             user_id=user.user_id,
             default_profile_id=default_pid,
             profiles_map=profiles_map,
+            tz_name=user.timezone,
         )
 
     @application.get("/api/progress")
@@ -1711,6 +1712,7 @@ def create_app(
             current_cfg,
             display_name=user.display_name,
             profile=active_profile,
+            tz_name=user.timezone,
         )
 
     @application.get("/api/mistakes/retry")

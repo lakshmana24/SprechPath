@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatDateTimeInZone, formatDurationSeconds } from "../lib/time";
 import type { SessionReportRecord } from "../lib/ws";
 import {
   Badge,
@@ -21,6 +22,7 @@ export interface UnifiedHistoryItem {
   status: string;
   started_at: string;
   finished_at: string | null;
+  duration_seconds?: number | null;
   score: number | null;
   max_score: number | null;
   passed: boolean | null;
@@ -29,6 +31,7 @@ export interface UnifiedHistoryItem {
 
 interface HistoryProps {
   profileId: string;
+  timeZone?: string | null;
   onBackToLobby: () => void;
   onNavigate?: (path: string) => void;
   onOpenReport: (record: SessionReportRecord) => void;
@@ -54,6 +57,7 @@ const KIND_LABEL: Record<UnifiedHistoryItem["kind"], string> = {
 
 export function History({
   profileId,
+  timeZone,
   onBackToLobby,
   onNavigate,
   onOpenReport,
@@ -242,7 +246,10 @@ export function History({
                       fontFamily: "var(--rz-font-mono)",
                     }}
                   >
-                    {new Date(item.started_at).toLocaleString()}
+                    {formatDateTimeInZone(item.started_at, timeZone)}
+                    {item.duration_seconds
+                      ? ` · ${formatDurationSeconds(item.duration_seconds)}`
+                      : ""}
                     {item.score !== null && item.max_score !== null
                       ? ` · ${item.score} / ${item.max_score} pts`
                       : ""}

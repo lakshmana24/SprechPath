@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { formatDateTimeInZone } from "../lib/time";
 import { UI_STRINGS } from "../lib/strings";
 import type {
   MistakeRetryItem,
@@ -30,6 +31,7 @@ interface DashboardProps {
   profileId: string;
   profile?: PublicExamProfile | null;
   profileLabel?: string;
+  timeZone?: string | null;
   onBackToLobby: () => void;
   onOpenMock: (mockId: string) => void;
 }
@@ -91,6 +93,7 @@ export function Dashboard({
   profileId,
   profile = null,
   profileLabel,
+  timeZone,
   onBackToLobby,
   onOpenMock,
 }: DashboardProps) {
@@ -474,9 +477,10 @@ export function Dashboard({
                         </span>
                       </p>
                       <p className="mt-0.5 text-xs text-slate-600">
-                        {mk.finished_at
-                          ? new Date(mk.finished_at).toLocaleString()
-                          : new Date(mk.started_at).toLocaleString()}
+                        {formatDateTimeInZone(
+                          mk.finished_at || mk.started_at,
+                          timeZone,
+                        )}
                         {mk.breakdown
                           ? ` · Written ${mk.breakdown.written_total}/75 · Oral ${mk.breakdown.oral_total}/25`
                           : ""}

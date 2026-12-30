@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { formatDateTimeInZone } from "../lib/time";
 import type { ModuleSetSummary, ModulesResponse, PublicExamProfile } from "../lib/ws";
 import {
   Badge,
@@ -27,6 +28,7 @@ interface MockHistoryEntry {
 interface MockExamsPageProps {
   profileId: string;
   profile: PublicExamProfile | null;
+  timeZone?: string | null;
   onStartMock: () => Promise<void>;
   onStartSingleModule?: (
     module: "lesen" | "hoeren" | "schreiben",
@@ -64,6 +66,7 @@ function accentFor(key: string, type?: string | null): BadgeTone {
 export function MockExamsPage({
   profileId,
   profile,
+  timeZone,
   onStartMock,
   onStartSingleModule,
   onStartSpeakingExam,
@@ -376,7 +379,7 @@ export function MockExamsPage({
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
-                      {new Date(m.started_at).toLocaleString()}
+                      {formatDateTimeInZone(m.started_at, timeZone)}
                     </span>
                     <Badge
                       tone={

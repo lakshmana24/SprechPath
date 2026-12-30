@@ -719,6 +719,7 @@ export function App() {
             <MockExamsPage
               profileId={activeProfileId}
               profile={activeProfile}
+              timeZone={authUser?.timezone}
               onStartMock={handleStartMock}
               onStartSingleModule={handleStartAttempt}
               onStartSpeakingExam={() => syncRoute("/sprechen")}
@@ -820,6 +821,7 @@ export function App() {
                 profileId={activeProfileId}
                 profile={activeProfile}
                 profileLabel={activeProfile?.display_name}
+                timeZone={authUser?.timezone}
                 onBackToLobby={openHome}
                 onOpenMock={(id) => syncRoute(`/mock/${id}`)}
               />
@@ -887,6 +889,7 @@ export function App() {
           {authChecked && user && !showConsentGate && route.name === "history" && (
             <History
               profileId={activeProfileId}
+              timeZone={authUser?.timezone}
               onBackToLobby={openHome}
               onNavigate={(path) => syncRoute(path)}
               onOpenReport={handleOpenStoredReport}

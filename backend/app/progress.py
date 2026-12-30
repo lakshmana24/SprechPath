@@ -24,6 +24,13 @@ from app.db import (
     utc_now,
 )
 from app.mock_exam import map_sprechen_report_to_25
+from app.time_utils import (
+    compute_duration_seconds,
+    compute_timezone_streak,
+    ensure_utc,
+    local_date,
+    to_utc_iso,
+)
 
 if TYPE_CHECKING:
     from app.profiles import ExamProfile
@@ -63,6 +70,7 @@ def get_progress_dashboard(
     *,
     display_name: str,
     profile: "ExamProfile | None" = None,
+    tz_name: str = "UTC",
 ) -> dict[str, Any]:
     """Aggregate per-skill timelines, recent mock exams, gentle streak, and mistake bank."""
     profile_id = profile.id if profile is not None else None
@@ -132,17 +140,20 @@ def get_progress_dashboard(
         "schreiben": [],
         "sprechen": [],
     }
-    active_dates: list[date] = []
+    active_timestamps: list[datetime] = []
 
     for att in attempts:
-        active_dates.append(att.started_at.date())
+        active_timestamps.append(ensure_utc(att.finished_at or att.started_at))
         if att.module in skills:
             skills[att.module].append(
                 {
                     "attempt_id": att.id,
                     "set_id": att.set_id,
                     "mode": att.mode,
-                    "date": (att.finished_at or att.started_at).isoformat(),
+                    "date": to_utc_iso(att.finished_at or att.started_at),
+                    "duration_seconds": compute_duration_seconds(
+                        att.started_at, att.finished_at
+                    ),
                     "raw_score": att.raw_score,
                     "scaled_score": att.scaled_score,
                     "max_scaled": 25.0,
@@ -150,13 +161,16 @@ def get_progress_dashboard(
             )
 
     for sess, rep in speaking_rows:
-        active_dates.append(sess.started_at.date())
+        active_timestamps.append(ensure_utc(sess.ended_at or sess.started_at))
         rep_json = json.loads(rep.json)
         mapped = map_sprechen_report_to_25(rep_json, settings, profile=profile)
         skills["sprechen"].append(
             {
                 "session_id": sess.id,
-                "date": (sess.ended_at or sess.started_at).isoformat(),
+                "date": to_utc_iso(sess.ended_at or sess.started_at),
+                "duration_seconds": compute_duration_seconds(
+                    sess.started_at, sess.ended_at
+                ),
                 "scaled_score": mapped["scaled_score"],
                 "max_scaled": mapped["max_scaled"],
                 "task_fulfilment": mapped["task_fulfilment_score"],
@@ -168,8 +182,8 @@ def get_progress_dashboard(
     recent_mocks = [
         {
             "mock_id": m.id,
-            "started_at": m.started_at.isoformat(),
-            "finished_at": m.finished_at.isoformat() if m.finished_at else None,
+            "started_at": to_utc_iso(m.started_at),
+            "finished_at": to_utc_iso(m.finished_at),
             "total_score": m.total_score,
             "passed": m.passed,
             "breakdown": json.loads(m.breakdown_json) if m.breakdown_json else None,
@@ -185,7 +199,7 @@ def get_progress_dashboard(
             "user_answer": mk.user_answer,
             "correct_answer": mk.correct_answer,
             "rationale": mk.rationale,
-            "created_at": mk.created_at.isoformat(),
+            "created_at": to_utc_iso(mk.created_at),
         }
         for mk in mistakes
     ]
@@ -195,13 +209,13 @@ def get_progress_dashboard(
         counts_by_module[mk.module] = counts_by_module.get(mk.module, 0) + 1
 
     for srow in sim_rows:
-        active_dates.append(srow.started_at.date())
+        active_timestamps.append(ensure_utc(srow.ended_at or srow.started_at))
 
     recent_simulations = [
         {
             "session_id": srow.id,
             "scenario_id": srow.scenario_id,
-            "date": (srow.ended_at or srow.started_at).isoformat(),
+            "date": to_utc_iso(srow.ended_at or srow.started_at),
         }
         for srow in sim_rows[:10]
     ]
@@ -213,7 +227,7 @@ def get_progress_dashboard(
             "recent": recent_simulations,
         },
         "recent_mocks": recent_mocks,
-        "streak": _compute_gentle_streak(active_dates),
+        "streak": compute_timezone_streak(active_timestamps, tz_name=tz_name),
         "mistakes": {
             "total_unreviewed": len(mistake_list),
             "by_module": counts_by_module,
@@ -528,9 +542,10 @@ def get_unified_history(
                         "title": f"{att.module.capitalize()} · {att.set_id}",
                         "mode": att.mode,
                         "status": att.status,
-                        "started_at": att.started_at.isoformat(),
-                        "finished_at": (
-                            att.finished_at.isoformat() if att.finished_at else None
+                        "started_at": to_utc_iso(att.started_at),
+                        "finished_at": to_utc_iso(att.finished_at),
+                        "duration_seconds": compute_duration_seconds(
+                            att.started_at, att.finished_at
                         ),
                         "score": att.scaled_score,
                         "max_score": (
@@ -577,9 +592,10 @@ def get_unified_history(
                         "title": sim_title,
                         "mode": "simulation" if item_kind == "simulation" else "exam",
                         "status": sess.status,
-                        "started_at": sess.started_at.isoformat(),
-                        "finished_at": (
-                            sess.ended_at.isoformat() if sess.ended_at else None
+                        "started_at": to_utc_iso(sess.started_at),
+                        "finished_at": to_utc_iso(sess.ended_at),
+                        "duration_seconds": compute_duration_seconds(
+                            sess.started_at, sess.ended_at
                         ),
                         "score": None,
                         "max_score": (
@@ -602,6 +618,35 @@ def get_unified_history(
                 ts = _ensure_utc(mock.finished_at or mock.started_at)
                 if cutoff is not None and ts < cutoff:
                     continue
+                # Measure mock duration as the sum of module durations (excluding breaks).
+                module_secs = 0
+                has_dur = False
+                for aid in (
+                    mock.lesen_attempt_id,
+                    mock.hoeren_attempt_id,
+                    mock.schreiben_attempt_id,
+                ):
+                    if not aid:
+                        continue
+                    a_row = db.get(AttemptRow, aid)
+                    d_sec = (
+                        compute_duration_seconds(a_row.started_at, a_row.finished_at)
+                        if a_row is not None
+                        else None
+                    )
+                    if d_sec is not None:
+                        module_secs += d_sec
+                        has_dur = True
+                if mock.sprechen_session_id:
+                    s_row = db.get(ExamSessionRow, mock.sprechen_session_id)
+                    d_sec = (
+                        compute_duration_seconds(s_row.started_at, s_row.ended_at)
+                        if s_row is not None
+                        else None
+                    )
+                    if d_sec is not None:
+                        module_secs += d_sec
+                        has_dur = True
                 entries.append(
                     {
                         "id": mock.id,
@@ -610,10 +655,9 @@ def get_unified_history(
                         "title": "Full Mock Exam",
                         "mode": "mock",
                         "status": "completed" if mock.finished_at else "in_progress",
-                        "started_at": mock.started_at.isoformat(),
-                        "finished_at": (
-                            mock.finished_at.isoformat() if mock.finished_at else None
-                        ),
+                        "started_at": to_utc_iso(mock.started_at),
+                        "finished_at": to_utc_iso(mock.finished_at),
+                        "duration_seconds": module_secs if has_dur else None,
                         "score": mock.total_score,
                         "max_score": (
                             float(profile.scoring.total_max)
@@ -637,6 +681,7 @@ def get_all_exams_activity(
     user_id: str | None,
     default_profile_id: str,
     profiles_map: dict[str, "ExamProfile"],
+    tz_name: str = "UTC",
 ) -> dict[str, Any]:
     """Return activity-only metrics across enrolled exams without combining scores."""
     from app.db import UserExamRow
@@ -692,17 +737,17 @@ def get_all_exams_activity(
             .all()
         )
 
-    active_dates: set[str] = set()
+    active_timestamps: list[datetime] = []
     total_seconds = 0.0
     per_exam_sessions: dict[str, int] = {pid: 0 for pid in enrolled_ids}
     per_exam_last_date: dict[str, str | None] = {pid: None for pid in enrolled_ids}
     per_exam_mistakes: dict[str, int] = {pid: 0 for pid in enrolled_ids}
 
     def _record_item(pid: str, start_dt: datetime, end_dt: datetime | None) -> None:
-        s_utc = _ensure_utc(start_dt)
-        e_utc = _ensure_utc(end_dt) if end_dt else s_utc
-        day = e_utc.date().isoformat()
-        active_dates.add(day)
+        s_utc = ensure_utc(start_dt)
+        e_utc = ensure_utc(end_dt) if end_dt else s_utc
+        active_timestamps.append(e_utc)
+        day = local_date(e_utc, tz_name).isoformat()
         nonlocal total_seconds
         dur = (e_utc - s_utc).total_seconds()
         if 0 < dur < 14400:
@@ -720,20 +765,8 @@ def get_all_exams_activity(
         mk_pid = getattr(mk, "profile_id", None) or active_id
         per_exam_mistakes[mk_pid] = per_exam_mistakes.get(mk_pid, 0) + 1
 
-    today = utc_now().date()
-    streak = 0
-    cursor = today
-    while cursor.isoformat() in active_dates:
-        streak += 1
-        cursor -= timedelta(days=1)
-    if streak == 0 and (today - timedelta(days=1)).isoformat() in active_dates:
-        cursor = today - timedelta(days=1)
-        while cursor.isoformat() in active_dates:
-            streak += 1
-            cursor -= timedelta(days=1)
-
-    last_7_cutoff = (today - timedelta(days=6)).isoformat()
-    active_days_last_7 = sum(1 for d in active_dates if d >= last_7_cutoff)
+    streak_info = compute_timezone_streak(active_timestamps, tz_name=tz_name)
+    active_dates_total = len({local_date(ts, tz_name) for ts in active_timestamps})
 
     exam_summaries = []
     for pid in dict.fromkeys([*enrolled_ids, *per_exam_sessions.keys()]):
@@ -751,9 +784,11 @@ def get_all_exams_activity(
         )
 
     return {
-        "streak_days": streak,
-        "active_days_last_7": active_days_last_7,
-        "active_days_total": len(active_dates),
+        "streak_days": streak_info["current_streak_days"],
+        "active_days_last_7": streak_info["active_days_last_7"],
+        "active_days_total": active_dates_total,
+        "weekly_rhythm": streak_info["weekly_rhythm"],
+        "timezone": streak_info["timezone"],
         "total_practice_minutes": int(round(total_seconds / 60.0)),
         "session_count": len(attempts) + len(sessions),
         "exams": exam_summaries,
