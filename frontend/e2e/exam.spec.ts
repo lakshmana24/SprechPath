@@ -30,7 +30,7 @@ async function signInAndAcceptConsent(page: Page, displayName: string) {
   await page.getByLabel(/I am 18 or older and agree to the/i).check();
   await page.getByRole("button", { name: /Create account & start/i }).click();
   await expect(
-    page.getByRole("heading", { name: new RegExp(`Welcome back, ${displayName}`) }),
+    page.getByRole("heading", { name: new RegExp(`^Welcome( back)?, ${displayName}$`) }),
   ).toBeVisible();
 }
 
@@ -78,8 +78,11 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await page.getByRole("button", { name: /Create account & start/i }).click();
 
     await expect(
-      page.getByRole("heading", { name: /Welcome back, Anna/i }),
+      page.getByRole("heading", { name: /^Welcome( back)?, Anna$/i }),
     ).toBeVisible();
+    // Home must not repeat tagline or show pink browser-support notice.
+    await expect(page.locator("main")).not.toContainText(/Chrome or Edge gives live speech preview/i);
+    await expect(page.getByRole("button", { name: /Past speaking reports/i })).toHaveCount(0);
     await expect(
       page.getByRole("button", { name: /switch exam profile/i }),
     ).toBeVisible();
@@ -120,13 +123,12 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
   }) => {
     await signInAndAcceptConsent(page, "LesenUser");
 
-    const lesenCard = page
-      .locator("article")
-      .filter({ hasText: "Lesen (Parts 1–4)" });
-    await lesenCard.getByRole("button", { name: "Exam (30m)" }).click();
-    await lesenCard
-      .getByRole("button", { name: /Start Lesen \(Exam Mode\)/i })
+    await page
+      .getByRole("navigation", { name: "Primary navigation" })
+      .getByRole("link", { name: "Mock Exams" })
       .click();
+    await expect(page).toHaveURL(/\/mocks$/);
+    await page.getByRole("button", { name: /Start Lesen \(timed\)/i }).click();
 
     await expect(page.getByText(/Lesen — .*exam mode/i)).toBeVisible();
     await expect(page.getByText(/Left:\s*\d{2}:\d{2}/i)).toBeVisible();
@@ -166,13 +168,12 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
   }) => {
     await signInAndAcceptConsent(page, "HoerenUser");
 
-    const hoerenCard = page
-      .locator("article")
-      .filter({ hasText: "Hören (Parts 1–4)" });
-    await hoerenCard.getByRole("button", { name: "Exam (30m)" }).click();
-    await hoerenCard
-      .getByRole("button", { name: /Start Hören \(Exam Mode\)/i })
+    await page
+      .getByRole("navigation", { name: "Primary navigation" })
+      .getByRole("link", { name: "Mock Exams" })
       .click();
+    await expect(page).toHaveURL(/\/mocks$/);
+    await page.getByRole("button", { name: /Start Hören \(timed\)/i }).click();
 
     await expect(page.getByText(/Hören · .*Exam Mode/i)).toBeVisible();
 
@@ -207,12 +208,9 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
   }) => {
     await signInAndAcceptConsent(page, "SchreibenUser");
 
-    const schreibenCard = page
-      .locator("article")
-      .filter({ hasText: "Schreiben (Parts 1–2)" });
-    await schreibenCard
-      .getByRole("button", { name: /Start Schreiben \(Practice Mode\)/i })
-      .click();
+    await page.locator("main").getByRole("button", { name: /Schreiben/i }).first().click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.getByRole("dialog").getByRole("button", { name: "Start practice" }).click();
 
     await expect(page.getByText(/Schreiben · .*Practice Mode/i)).toBeVisible();
 
@@ -242,7 +240,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
   }) => {
     test.setTimeout(120_000);
     await signInAndAcceptConsent(page, "Sprechen1");
-    await page.getByRole("button", { name: "Start Sprechen Exam" }).click();
+    await page.locator("main").getByRole("button", { name: /Sprechen/i }).first().click();
 
     await expect(page.getByText(/Examiner \(Prüfer\/in\)/i)).toBeVisible();
     await expect(page.getByText(/Fake Piper/i).first()).toBeVisible();
@@ -270,15 +268,15 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
       const p4 = await ctx4.newPage();
 
       await signInAndAcceptConsent(p2, "Sprechen2");
-      await p2.getByRole("button", { name: "Start Sprechen Exam" }).click();
+      await p2.locator("main").getByRole("button", { name: /Sprechen/i }).first().click();
       await expect(p2.getByText(/Live Transcript/i)).toBeVisible();
 
       await signInAndAcceptConsent(p3, "Sprechen3");
-      await p3.getByRole("button", { name: "Start Sprechen Exam" }).click();
+      await p3.locator("main").getByRole("button", { name: /Sprechen/i }).first().click();
       await expect(p3.getByText(/Live Transcript/i)).toBeVisible();
 
       await signInAndAcceptConsent(p4, "Sprechen4");
-      await p4.getByRole("button", { name: "Start Sprechen Exam" }).click();
+      await p4.locator("main").getByRole("button", { name: /Sprechen/i }).first().click();
       await expect(
         p4.getByText(/all exam seats are taken/i),
       ).toBeVisible();
@@ -296,7 +294,11 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     page,
   }) => {
     await signInAndAcceptConsent(page, "MockUser");
-    await page.getByRole("button", { name: "Start Full Mock Exam" }).click();
+    await page
+      .getByRole("navigation", { name: "Primary navigation" })
+      .getByRole("link", { name: "Mock Exams" })
+      .click();
+    await page.getByRole("button", { name: "Start full mock exam" }).click();
 
     await expect(
       page.getByRole("heading", { name: /4-Module Practice Simulation/i }),
@@ -442,21 +444,24 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
       page.locator("header").getByRole("button", { name: /Switch to (dark|light) mode/i }),
     ).toHaveCount(0);
 
-    // Mock Exams page
+    // Mock Exams page (Option 1 Full mock + Option 2 Single module)
     await nav.getByRole("link", { name: "Mock Exams" }).click();
     await expect(page).toHaveURL(/\/mocks$/);
-    await expect(page.getByRole("heading", { name: "Full Mock Exams" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Mock Exams", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Full mock exam" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Single module (exam rules)" })).toBeVisible();
     await expectNoSeriousA11yViolations(page, "MockExamsPage");
 
-    // Simulations page with active-exam context chip
+    // Simulations page with active-exam context chip & Environment Coming soon card
     await nav.getByRole("link", { name: "Simulations" }).click();
     await expect(page).toHaveURL(/\/simulations$/);
     await expect(
       page.getByRole("heading", { name: "Everyday Speaking Simulations" }),
     ).toBeVisible();
+    await expect(page.getByText("Environment", { exact: true })).toBeVisible();
     await expectNoSeriousA11yViolations(page, "SimulationsPage");
 
-    // Unified History page reached via Avatar dropdown menu
+    // Unified History page reached via Avatar dropdown menu (with Exam scope filter)
     await page.getByRole("button", { name: /NavUser account menu/i }).click();
     await expect(page.getByRole("menuitem", { name: "Profile" })).toBeVisible();
     await expect(page.getByRole("menuitem", { name: "Dashboard" })).toBeVisible();
@@ -465,6 +470,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await page.getByRole("menuitem", { name: "History" }).click();
     await expect(page).toHaveURL(/\/history$/);
     await expect(page.getByRole("heading", { name: "Unified History" })).toBeVisible();
+    await expect(page.getByLabel("Exam scope")).toBeVisible();
     await expect(page.getByLabel("Type")).toBeVisible();
     await expect(page.getByLabel("Date range")).toBeVisible();
     await expectNoSeriousA11yViolations(page, "UnifiedHistoryPage");
@@ -476,27 +482,56 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(footerNav.getByRole("link", { name: "Terms" })).toBeVisible();
     await expect(footerNav.getByRole("link", { name: "Licences" })).toBeVisible();
 
-    // Community placeholder page (Soon badge, no form)
+    // Community placeholder page (Soon badge, neutral wording, no age wording, no form)
     await nav.getByRole("link", { name: /Community/i }).click();
     await expect(page).toHaveURL(/\/community$/);
     await expect(page.getByRole("heading", { name: "Community" })).toBeVisible();
+    await expect(page.locator("main")).toContainText(/other users/i);
+    await expect(page.locator("main")).not.toContainText(/18\+/);
     await expect(page.locator("input, form")).toHaveCount(0);
     await expectNoSeriousA11yViolations(page, "CommunityPage");
 
-    // About page (tagline, 18+ notice, privacy summary, OSS list)
+    // About page (tagline, dynamic modules, developer links; NO 18+, NO tech stack list)
     await nav.getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL(/\/about$/);
     await expect(page.getByText(/For exams and everyday/i).first()).toBeVisible();
-    await expect(page.getByText(/Adults \(18\+\) only/i)).toBeVisible();
-    await expect(page.getByText(/Privacy summary/i)).toBeVisible();
+    await expect(page.getByText(/Built by Lakshmana Kannan/i)).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/18\+/);
+    await expect(page.locator("main")).not.toContainText(/Tailwind CSS/i);
     await expectNoSeriousA11yViolations(page, "AboutPage");
 
-    // Legacy hash redirects
+    // Privacy, Terms (18+ lives here), Licences, and Profile pages
+    await footerNav.getByRole("link", { name: "Privacy" }).click();
+    await expect(page).toHaveURL(/\/privacy$/);
+    await expect(page.getByText(/Raw audio recordings/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "PrivacyPage");
+
+    await footerNav.getByRole("link", { name: "Terms" }).click();
+    await expect(page).toHaveURL(/\/terms$/);
+    await expect(page.getByText(/18 years of age or older/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "TermsPage");
+
+    await footerNav.getByRole("link", { name: "Licences" }).click();
+    await expect(page).toHaveURL(/\/licences$/);
+    await expect(page.getByText(/argon2-cffi/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "LicencesPage");
+
+    await page.getByRole("button", { name: /NavUser account menu/i }).click();
+    await page.getByRole("menuitem", { name: "Profile" }).click();
+    await expect(page).toHaveURL(/\/profile$/);
+    await expect(page.getByLabel("Display name")).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "ProfilePage");
+
+    // Legacy hash redirects + Dashboard Active/All toggle
     await page.goto("/#dashboard");
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(
       page.getByRole("heading", { name: /Your .*Practice Overview/i }),
     ).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/Formula:/i);
+    await page.getByRole("button", { name: "All exams" }).click();
+    await expect(page.getByText(/Scores from different exams are never combined/i)).toBeVisible();
+    await expectNoSeriousA11yViolations(page, "DashboardAllExams");
 
     await page.goto("/#history");
     await expect(page).toHaveURL(/\/history$/);
@@ -647,11 +682,11 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(page).toHaveURL(/\/lesen\/missing-lesen-id$/);
     await page.goto("/");
 
-    // Dark mode toggle via Avatar menu -> Preferences + Axe checks across core pages
+    // Dark mode toggle via Avatar menu -> Preferences (Light/Dark/System) + Axe checks
     await page.getByRole("button", { name: /HygieneUser account menu/i }).click();
     await page.getByRole("menuitem", { name: "Preferences" }).click();
     await expect(page).toHaveURL(/\/preferences$/);
-    await page.getByRole("button", { name: /Switch to dark mode/i }).click();
+    await page.getByRole("button", { name: "Dark", exact: true }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
     await expectNoSeriousA11yViolations(page, "Preferences (Dark)");
 
@@ -682,7 +717,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     await expect(page.getByRole("heading", { name: "Navigation" })).toBeVisible();
     await page.getByRole("dialog").getByRole("link", { name: /About/i }).click();
     await expect(page).toHaveURL(/\/about$/);
-    await expect(page.getByText(/Privacy summary/i)).toBeVisible();
+    await expect(page.getByText(/Built by Lakshmana Kannan/i)).toBeVisible();
     await expectNoSeriousA11yViolations(page, "About (Mobile Dark)");
 
     // Reduced motion disables entrance animations

@@ -1,11 +1,25 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from "react";
 import { AppShell, type SwitcherExamOption } from "./components/AppShell";
-import {
-  LicencesPage,
-  PreferencesPage,
-  PrivacyPage,
-  ProfilePage,
-} from "./components/AccountAndLegalPages";
+const PreferencesPage = lazy(() =>
+  import("./components/AccountAndLegalPages").then((m) => ({
+    default: m.PreferencesPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("./components/AccountAndLegalPages").then((m) => ({
+    default: m.ProfilePage,
+  })),
+);
+const PrivacyPage = lazy(() =>
+  import("./components/AccountAndLegalPages").then((m) => ({
+    default: m.PrivacyPage,
+  })),
+);
+const LicencesPage = lazy(() =>
+  import("./components/AccountAndLegalPages").then((m) => ({
+    default: m.LicencesPage,
+  })),
+);
 import { Consent } from "./components/Consent";
 import { Lobby } from "./components/Lobby";
 import { Login, type AuthUserSummary } from "./components/Login";

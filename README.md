@@ -132,6 +132,6 @@ npm.cmd run e2e
 ## Project Status
 
 - **Phases 1–3 (`M0`–`M27`):** Complete (core platform, first exam profile `de-goethe-a2`, batch content tooling, Warm Studio design system with Radix UI & self-hosted wordmark fonts, History-API navigation, unified history, bundle splitting, and ungraded simulations).
-- **Phase 4 (`M30`–`M37`):** In progress — **M30** (repository neutrality audit, copy/comment cleanup, rewritten README, and `scripts/check_neutral.py` guard) complete; next up **M31** (making exam profiles the single source of truth across UI and scoring interfaces).
+- **Phase 4 (`M30`–`M37`):** Complete — neutrality audit & guard, single-source exam profiles with `ProfileScorer`, username/password accounts (`argon2-cffi`) with onboarding & owner CLI, Radix DropdownMenu app shell & footer links, revised pages (Home, Mock Exams, Simulations, Dashboard, History, About, Profile, Preferences, Privacy, Terms, Licences), UTC/timezone handling with server-side duration, and owner-only simulation approval gating. See [docs/phase4.md](docs/phase4.md) and [docs/roadmap.md](docs/roadmap.md).
 - Historical milestone notes remain in [docs/phase2.md](docs/phase2.md) and [docs/phase3.md](docs/phase3.md).
 - Full neutrality audit results live in [docs/neutrality_audit.md](docs/neutrality_audit.md).
