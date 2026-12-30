@@ -124,6 +124,7 @@ from app.providers.tts_piper import PiperTTSProvider
 from app.report import generate_report
 from app.simulations import (
     SimulationSession,
+    approve_simulation_scenario,
     assign_persona_voice,
     generate_simulation_report,
     load_simulation_scenario,
@@ -1830,21 +1831,54 @@ def create_app(
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
         """List available real-life speaking simulation scenarios (prompt-free)."""
-        _ = user
         current_cfg: Settings = request.app.state.settings
         active_profile = _resolve_profile(profile)
+        is_owner = user.role == "owner"
         scenarios = await asyncio.to_thread(
-            load_simulation_scenarios, active_profile, current_cfg
+            load_simulation_scenarios,
+            active_profile,
+            current_cfg,
+            include_drafts=is_owner,
         )
         return {
             "profile_id": active_profile.id,
             "allow_unapproved": current_cfg.allow_unapproved_content,
+            "is_owner": is_owner,
             "hints_enabled": current_cfg.sim_hints_enabled,
             "scenarios": [
                 sc.to_public_dict(hints_enabled=current_cfg.sim_hints_enabled)
                 for sc in scenarios
             ],
         }
+
+    @application.post("/api/owner/simulations/{scenario_id}/approve")
+    async def approve_simulation_route(
+        scenario_id: str,
+        request: Request,
+        profile: str | None = None,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Owner-only action: approve a simulation scenario with timestamp and username."""
+        require_owner(user)
+        current_cfg: Settings = request.app.state.settings
+        active_profile = _resolve_profile(profile)
+        approver = user.username or user.display_name
+        try:
+            scenario = await asyncio.to_thread(
+                approve_simulation_scenario,
+                scenario_id,
+                active_profile,
+                approved_by=approver,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+            ) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+            ) from exc
+        return scenario.to_public_dict(hints_enabled=current_cfg.sim_hints_enabled)
 
     @application.get("/api/simulations/{scenario_id}")
     async def get_simulation_route(
@@ -1854,12 +1888,15 @@ def create_app(
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
         """Return safe briefing metadata for one speaking simulation scenario."""
-        _ = user
         current_cfg: Settings = request.app.state.settings
         active_profile = _resolve_profile(profile)
         try:
             scenario = await asyncio.to_thread(
-                load_simulation_scenario, scenario_id, active_profile, current_cfg
+                load_simulation_scenario,
+                scenario_id,
+                active_profile,
+                current_cfg,
+                include_drafts=(user.role == "owner"),
             )
         except ValueError as exc:
             raise HTTPException(

@@ -107,6 +107,7 @@ ALLOWLIST_FILES = {
     "backend/tests/test_hoeren.py",
     "backend/tests/test_lesen.py",
     "backend/tests/test_mock_and_progress.py",
+    "backend/tests/test_owner_review.py",
     "backend/tests/test_profiles.py",
     "backend/tests/test_providers.py",
     "backend/tests/test_report_and_db.py",

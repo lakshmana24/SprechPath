@@ -36,6 +36,8 @@ export function SimulationsPage({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [allowUnapproved, setAllowUnapproved] = useState(false);
+  const [isOwner, setIsOwner] = useState(false);
+  const [approvingId, setApprovingId] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -53,11 +55,13 @@ export function SimulationsPage({
         return (await res.json()) as {
           scenarios: SimulationScenario[];
           allow_unapproved: boolean;
+          is_owner?: boolean;
         };
       })
       .then((data) => {
         setScenarios(data.scenarios ?? []);
         setAllowUnapproved(Boolean(data.allow_unapproved));
+        setIsOwner(Boolean(data.is_owner));
       })
       .catch((err: unknown) => {
         if (err instanceof DOMException && err.name === "AbortError") {
@@ -71,6 +75,29 @@ export function SimulationsPage({
 
     return () => controller.abort();
   }, [profileId]);
+
+  async function handleApprove(scenarioId: string) {
+    setApprovingId(scenarioId);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/owner/simulations/${encodeURIComponent(scenarioId)}/approve?profile=${encodeURIComponent(profileId)}`,
+        { method: "POST", credentials: "include" },
+      );
+      if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { detail?: string };
+        throw new Error(body.detail || "Could not approve scenario.");
+      }
+      const updated = (await res.json()) as SimulationScenario;
+      setScenarios((prev) =>
+        prev.map((sc) => (sc.id === updated.id ? updated : sc)),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not approve scenario.");
+    } finally {
+      setApprovingId(null);
+    }
+  }
 
   const filtered =
     category === "All"
@@ -191,7 +218,7 @@ export function SimulationsPage({
                 </p>
               </div>
 
-              <div className="pt-1">
+              <div className="flex flex-col gap-2 pt-1">
                 <Button
                   variant="primary"
                   size="sm"
@@ -200,6 +227,17 @@ export function SimulationsPage({
                 >
                   Start scenario
                 </Button>
+                {isOwner && sc.status !== "approved" && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    disabled={approvingId === sc.id}
+                    className="w-full"
+                    onClick={() => void handleApprove(sc.id)}
+                  >
+                    {approvingId === sc.id ? "Approving..." : "Approve"}
+                  </Button>
+                )}
               </div>
             </Card>
           ))}

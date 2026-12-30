@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING, Any, Literal
 from pydantic import BaseModel, Field, ValidationError
 
 from app.config import Settings
+from app.db import utc_now
+from app.time_utils import to_utc_iso
 from app.exam import (
     ExamPart,
     TalkShareTracker,
@@ -80,6 +82,8 @@ class SimulationScenario(BaseModel):
     estimated_minutes: int = Field(default=5, ge=2, le=20)
     difficulty: Literal["A2", "A2+", "B1"] = "A2"
     status: SimStatus = "machine_checked"
+    approved_at: str | None = None
+    approved_by: str | None = None
 
     def to_public_dict(self, *, hints_enabled: bool = True) -> dict[str, Any]:
         """Serialize safe briefing data for clients (no internal system prompts)."""
@@ -98,6 +102,8 @@ class SimulationScenario(BaseModel):
             "estimated_minutes": self.estimated_minutes,
             "difficulty": self.difficulty,
             "status": self.status,
+            "approved_at": self.approved_at,
+            "approved_by": self.approved_by,
         }
 
 
@@ -144,16 +150,19 @@ def _safe_scenario_id(scenario_id: str) -> bool:
 def load_simulation_scenarios(
     profile: "ExamProfile",
     settings: Settings,
+    *,
+    include_drafts: bool = False,
 ) -> list[SimulationScenario]:
     """Load validated scenarios from the profile's simulations directory obeying review gate."""
     sim_dir = profile.resolve_simulations_dir()
     if not sim_dir.is_dir():
         return []
+    allow_unapproved = settings.allow_unapproved_content or include_drafts
     scenarios: list[SimulationScenario] = []
     for path in sorted(sim_dir.glob("*.json")):
         raw = json.loads(path.read_text(encoding="utf-8"))
         scenario = SimulationScenario.model_validate(raw)
-        if not settings.allow_unapproved_content and scenario.status != "approved":
+        if not allow_unapproved and scenario.status != "approved":
             continue
         scenarios.append(scenario)
     return scenarios
@@ -163,6 +172,8 @@ def load_simulation_scenario(
     scenario_id: str,
     profile: "ExamProfile",
     settings: Settings,
+    *,
+    include_drafts: bool = False,
 ) -> SimulationScenario:
     """Load one scenario by ID, enforcing the approval gate."""
     clean_id = scenario_id.strip()
@@ -179,11 +190,41 @@ def load_simulation_scenario(
     scenario = SimulationScenario.model_validate(
         json.loads(path.read_text(encoding="utf-8"))
     )
-    if not settings.allow_unapproved_content and scenario.status != "approved":
+    allow_unapproved = settings.allow_unapproved_content or include_drafts
+    if not allow_unapproved and scenario.status != "approved":
         raise PermissionError(
             f"Simulation scenario '{clean_id}' awaits approval before serving."
         )
     return scenario
+
+
+def approve_simulation_scenario(
+    scenario_id: str,
+    profile: "ExamProfile",
+    *,
+    approved_by: str,
+) -> SimulationScenario:
+    """Mark a simulation scenario approved with UTC timestamp and owner username."""
+    clean_id = scenario_id.strip()
+    if not _safe_scenario_id(clean_id):
+        raise ValueError(f"Invalid scenario ID: {scenario_id!r}")
+    sim_dir = profile.resolve_simulations_dir()
+    path = (sim_dir / f"{clean_id}.json").resolve()
+    try:
+        path.relative_to(sim_dir.resolve())
+    except ValueError as exc:
+        raise ValueError("Scenario ID escapes simulations directory.") from exc
+    if not path.is_file():
+        raise FileNotFoundError(f"Simulation scenario not found: '{clean_id}'")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw["status"] = "approved"
+    raw["approved_at"] = to_utc_iso(utc_now())
+    raw["approved_by"] = approved_by
+    validated = SimulationScenario.model_validate(raw)
+    tmp_path = path.with_suffix(".json.tmp")
+    tmp_path.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp_path.replace(path)
+    return validated
 
 
 def assign_persona_voice(

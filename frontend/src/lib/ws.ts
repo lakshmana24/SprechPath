@@ -804,6 +804,8 @@ export interface SimulationScenario {
   estimated_minutes: number;
   difficulty: "A2" | "A2+" | "B1";
   status: string;
+  approved_at?: string | null;
+  approved_by?: string | null;
 }
 
 export interface SimulationReportData {
