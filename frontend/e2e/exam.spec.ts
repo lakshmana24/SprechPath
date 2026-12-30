@@ -108,7 +108,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
 
     const lesenCard = page
       .locator("article")
-      .filter({ hasText: "Lesen (Reading · Teile 1–4)" });
+      .filter({ hasText: "Lesen (Parts 1–4)" });
     await lesenCard.getByRole("button", { name: "Exam (30m)" }).click();
     await lesenCard
       .getByRole("button", { name: /Start Lesen \(Exam Mode\)/i })
@@ -154,7 +154,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
 
     const hoerenCard = page
       .locator("article")
-      .filter({ hasText: "Hören (Listening · Teile 1–4)" });
+      .filter({ hasText: "Hören (Parts 1–4)" });
     await hoerenCard.getByRole("button", { name: "Exam (30m)" }).click();
     await hoerenCard
       .getByRole("button", { name: /Start Hören \(Exam Mode\)/i })
@@ -195,7 +195,7 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
 
     const schreibenCard = page
       .locator("article")
-      .filter({ hasText: "Schreiben (Writing · Teile 1–2)" });
+      .filter({ hasText: "Schreiben (Parts 1–2)" });
     await schreibenCard
       .getByRole("button", { name: /Start Schreiben \(Practice Mode\)/i })
       .click();

@@ -1,4 +1,5 @@
-import { Badge, Card, PageHeader } from "./ui";
+import type { PublicExamProfile } from "../lib/ws";
+import { Badge, Card, PageHeader, type BadgeTone } from "./ui";
 
 const OSS_COMPONENTS = [
   { name: "React & React DOM", licence: "MIT", role: "Frontend UI" },
@@ -12,7 +13,21 @@ const OSS_COMPONENTS = [
   { name: "Piper TTS", licence: "MIT", role: "Optional local speech synthesis" },
 ];
 
-export function AboutPage() {
+export function AboutPage({ profile = null }: { profile?: PublicExamProfile | null }) {
+  const profileModules = profile
+    ? Object.entries(profile.modules).filter(([, spec]) => spec.enabled)
+    : [];
+  const disclaimer =
+    profile?.disclaimer_text ||
+    profile?.non_affiliation_notice ||
+    "Practice estimate only, not an official result. Rumzhi is not affiliated with, endorsed by, or connected to any official exam provider.";
+  const toneForType = (t?: string | null): BadgeTone => {
+    if (t === "reading" || t === "listening" || t === "writing" || t === "speaking") {
+      return t;
+    }
+    return "brand";
+  };
+
   return (
     <div className="rz-enter space-y-6">
       <PageHeader
@@ -28,22 +43,36 @@ export function AboutPage() {
             How each module works
           </h2>
           <ul className="space-y-1.5 text-sm" style={{ color: "var(--rz-text-secondary)" }}>
-            <li>
-              <Badge tone="reading" className="mr-1.5">Reading</Badge>
-              Timed or untimed reading tasks defined by the active exam profile.
-            </li>
-            <li>
-              <Badge tone="listening" className="mr-1.5">Listening</Badge>
-              Listening clips with authentic play limits in exam and mock modes.
-            </li>
-            <li>
-              <Badge tone="writing" className="mr-1.5">Writing</Badge>
-              Short writing tasks with word-count, register, and rubric feedback.
-            </li>
-            <li>
-              <Badge tone="speaking" className="mr-1.5">Speaking</Badge>
-              Paired speaking practice with live transcript and typed fallback.
-            </li>
+            {profileModules.length > 0 ? (
+              profileModules.map(([key, spec]) => (
+                <li key={key}>
+                  <Badge tone={toneForType(spec.type)} className="mr-1.5">
+                    {spec.display_name || spec.label}
+                  </Badge>
+                  {spec.description ||
+                    `${spec.parts} parts · ${spec.timer_minutes} min · /${spec.max_scaled} pts.`}
+                </li>
+              ))
+            ) : (
+              <>
+                <li>
+                  <Badge tone="reading" className="mr-1.5">Reading</Badge>
+                  Timed or untimed reading tasks defined by the active exam profile.
+                </li>
+                <li>
+                  <Badge tone="listening" className="mr-1.5">Listening</Badge>
+                  Listening clips with authentic play limits in exam and mock modes.
+                </li>
+                <li>
+                  <Badge tone="writing" className="mr-1.5">Writing</Badge>
+                  Short writing tasks with word-count, register, and rubric feedback.
+                </li>
+                <li>
+                  <Badge tone="speaking" className="mr-1.5">Speaking</Badge>
+                  Paired speaking practice with live transcript and typed fallback.
+                </li>
+              </>
+            )}
           </ul>
         </Card>
 
@@ -57,8 +86,10 @@ export function AboutPage() {
             <strong>Pronunciation is not assessed in this version.</strong>
           </p>
           <p className="text-xs" style={{ color: "var(--rz-text-muted)" }}>
-            Practice estimate only, not an official result. Rumzhi is not affiliated
-            with, endorsed by, or connected to any official exam provider.
+            {disclaimer}
+            {profile?.provider_name
+              ? ` Provider: ${profile.provider_name}.`
+              : ""}
           </p>
           <p className="text-xs font-semibold" style={{ color: "var(--rz-text-secondary)" }}>
             Adults (18+) only. By using this application you confirm you are 18 years

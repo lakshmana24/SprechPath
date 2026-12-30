@@ -7,10 +7,12 @@
   "exam_name": "Goethe-Zertifikat",
   "level_code": "A2",
   "level_name": "A2",
+  "provider_name": "Goethe-Institut",
   "display_name": "Goethe-Zertifikat A2",
   "suite_title": "Goethe-Zertifikat A2 Practice Suite",
   "short_label": "German · Goethe-Zertifikat · A2",
-  "non_affiliation_notice": "Practice estimate, not an official result. Rumzhi is not affiliated with the Goethe-Institut or telc.",
+  "non_affiliation_notice": "Practice estimate only, not an official result. Not affiliated with the Goethe-Institut.",
+  "disclaimer_text": "Practice estimate only, not an official result. Not affiliated with the Goethe-Institut.",
   "content_dir": ".",
   "card_bank_path": "sprechen/a2_cards.json",
   "simulations_dir": "simulations",
@@ -23,6 +25,7 @@
   },
   "voices": {
     "config_path": "./backend/content/voices/de.json",
+    "default_voices": ["de_DE-kerstin-medium", "de_DE-thorsten-medium"],
     "partner_names_female": ["Anna", "Lena", "Marie"],
     "partner_names_male": ["Lukas", "Jonas", "Felix"],
     "partner_names_neutral": ["Alex", "Kim", "Robin"],
@@ -52,12 +55,24 @@
     "module_max_scaled": 25.0,
     "sprechen_score_formula": "default",
     "schreiben_task_max_raw": 10.0,
-    "schreiben_criterion_max": 2.5
+    "schreiben_criterion_max": 2.5,
+    "rubric_reference": "Goethe-Zertifikat A2 Modellsatz"
+  },
+  "mock_exam": {
+    "module_order": ["lesen", "hoeren", "schreiben", "sprechen"],
+    "break_minutes": 5,
+    "estimated_minutes": 105
   },
   "modules": {
     "lesen": {
+      "id": "lesen",
       "enabled": true,
       "label": "Lesen",
+      "display_name": "Lesen",
+      "native_term": "Lesen",
+      "type": "reading",
+      "description": "Newspaper article, notice board, private email, and matching ads (A–F or X).",
+      "allowed_modes": ["practice", "exam", "mock"],
       "parts": 4,
       "expected_items": 20,
       "timer_minutes": 30,
@@ -65,8 +80,14 @@
       "max_scaled": 25.0
     },
     "hoeren": {
+      "id": "hoeren",
       "enabled": true,
       "label": "Hören",
+      "display_name": "Hören",
+      "native_term": "Hören",
+      "type": "listening",
+      "description": "Announcements (2 plays), dialogue matching (1 play), short dialogues (1 play), and interview (2 plays).",
+      "allowed_modes": ["practice", "exam", "mock"],
       "parts": 4,
       "expected_items": 20,
       "timer_minutes": 30,
@@ -74,8 +95,14 @@
       "max_scaled": 25.0
     },
     "schreiben": {
+      "id": "schreiben",
       "enabled": true,
       "label": "Schreiben",
+      "display_name": "Schreiben",
+      "native_term": "Schreiben",
+      "type": "writing",
+      "description": "Informal SMS (20–30 words) and semi-formal email (30–40 words) with 3-point checklist and rubric feedback.",
+      "allowed_modes": ["practice", "exam", "mock"],
       "parts": 2,
       "expected_items": 2,
       "timer_minutes": 30,
@@ -83,8 +110,14 @@
       "max_scaled": 25.0
     },
     "sprechen": {
+      "id": "sprechen",
       "enabled": true,
       "label": "Sprechen",
+      "display_name": "Sprechen",
+      "native_term": "Sprechen",
+      "type": "speaking",
+      "description": "Paired speaking across Intro, Part 1 (ask & answer cards), Part 2 (solo topic), and Part 3 (shared planning).",
+      "allowed_modes": ["practice", "exam", "mock"],
       "parts": 3,
       "expected_items": 3,
       "timer_minutes": 15,

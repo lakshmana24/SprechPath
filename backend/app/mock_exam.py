@@ -10,6 +10,7 @@ from app.attempts import get_attempt, start_attempt
 from app.config import Settings
 from app.content_bank import list_modules_summary
 from app.db import AttemptRow, ExamSessionRow, MockExamRow, ReportRow, utc_now
+from app.profiles.scoring import get_profile_scorer
 
 if TYPE_CHECKING:
     from app.profiles import ExamProfile
@@ -27,53 +28,9 @@ def map_sprechen_report_to_25(
     *,
     profile: "ExamProfile | None" = None,
 ) -> dict[str, Any]:
-    """Map Sprechen 1–5 rubric scores (without pronunciation) to a scaled oral estimate."""
-    formula = (
-        profile.scoring.sprechen_score_formula
-        if profile is not None
-        else settings.sprechen_score_formula
-    ).strip().lower()
-    oral_max = float(profile.scoring.oral_max) if profile is not None else 25.0
-    if not report_data:
-        return {
-            "scaled_score": 0.0,
-            "max_scaled": oral_max,
-            "formula": formula,
-            "task_fulfilment_score": None,
-            "language_score": None,
-            "note": "No Sprechen report available; pronunciation is not assessed.",
-        }
-
-    tf = (report_data.get("task_fulfilment") or {}).get("score")
-    lang = (report_data.get("language") or {}).get("score")
-    if tf is None or lang is None:
-        return {
-            "scaled_score": 0.0,
-            "max_scaled": oral_max,
-            "formula": formula,
-            "task_fulfilment_score": tf,
-            "language_score": lang,
-            "note": "Incomplete Sprechen rubric scores; pronunciation is not assessed.",
-        }
-
-    total_rubric = float(tf) + float(lang)  # 2.0 .. 10.0
-    if formula == "conservative":
-        # Caps maximum at 80% of oral_max when pronunciation is unassessed.
-        scaled = round((total_rubric / 10.0) * (oral_max * 0.8), 2)
-    else:
-        scaled = round((total_rubric / 10.0) * oral_max, 2)
-
-    return {
-        "scaled_score": max(0.0, min(oral_max, scaled)),
-        "max_scaled": oral_max,
-        "formula": formula,
-        "task_fulfilment_score": int(tf),
-        "language_score": int(lang),
-        "note": (
-            f"Rough estimate using '{formula}' formula from task fulfilment + language "
-            "(pronunciation is not assessed in this version)."
-        ),
-    }
+    """Map oral 1–5 rubric scores (without pronunciation) via the active profile scorer."""
+    scorer = get_profile_scorer(profile=profile, settings=settings)
+    return scorer.map_oral_report(report_data)
 
 
 def start_mock_exam(
@@ -271,27 +228,10 @@ def finalize_mock_exam(
         report_json, settings, profile=profile
     )
 
-    pass_total = (
-        profile.scoring.pass_total if profile is not None else settings.pass_total
-    )
-    pass_written_min = (
-        profile.scoring.pass_written_min
-        if profile is not None
-        else settings.pass_written_min
-    )
-    pass_oral_min = (
-        profile.scoring.pass_oral_min
-        if profile is not None
-        else settings.pass_oral_min
-    )
-    written_max = (
-        float(profile.scoring.written_max) if profile is not None else 75.0
-    )
-    oral_max = float(profile.scoring.oral_max) if profile is not None else 25.0
-    total_max = float(profile.scoring.total_max) if profile is not None else 100.0
+    scorer = get_profile_scorer(profile=profile, settings=settings)
     disclaimer = (
-        f"{profile.non_affiliation_notice} "
-        "Sprechen is a rough estimate and pronunciation is not assessed in this version."
+        f"{profile.disclaimer_text or profile.non_affiliation_notice} "
+        "The speaking score is a rough estimate and pronunciation is not assessed in this version."
         if profile is not None
         else PRACTICE_DISCLAIMER
     )
@@ -302,26 +242,15 @@ def finalize_mock_exam(
     oral_scaled = float(sprechen_mapped["scaled_score"])
 
     written_total = round(lesen_scaled + hoeren_scaled + schreiben_scaled, 2)
-    total_score = round(written_total + oral_scaled, 2)
-    passed = (
-        total_score >= pass_total
-        and written_total >= pass_written_min
-        and oral_scaled >= pass_oral_min
+    eval_result = scorer.evaluate_pass(
+        written_total=written_total,
+        oral_total=oral_scaled,
     )
+    total_score = eval_result["total_score"]
+    passed = eval_result["passed"]
 
     breakdown: dict[str, Any] = {
-        "written_total": written_total,
-        "written_max": written_max,
-        "oral_total": oral_scaled,
-        "oral_max": oral_max,
-        "total_score": total_score,
-        "total_max": total_max,
-        "pass_rules": {
-            "pass_total": pass_total,
-            "pass_written_min": pass_written_min,
-            "pass_oral_min": pass_oral_min,
-        },
-        "passed": passed,
+        **eval_result,
         "disclaimer": disclaimer,
         "modules": {
             "lesen": {

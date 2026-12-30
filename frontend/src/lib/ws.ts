@@ -698,13 +698,25 @@ export interface CatalogFile {
 }
 
 export interface ProfileModuleSpec {
+  id?: string;
   enabled: boolean;
   label: string;
+  display_name?: string;
+  native_term?: string | null;
+  type?: "reading" | "listening" | "writing" | "speaking" | null;
+  description?: string;
+  allowed_modes?: string[];
   parts: number;
   expected_items: number;
   timer_minutes: number;
   max_raw: number;
   max_scaled: number;
+}
+
+export interface MockExamStructure {
+  module_order: string[];
+  break_minutes: number;
+  estimated_minutes: number;
 }
 
 export interface PublicExamProfile {
@@ -716,10 +728,12 @@ export interface PublicExamProfile {
   exam_name: string;
   level_code: string;
   level_name: string;
+  provider_name?: string;
   display_name: string;
   suite_title: string;
   short_label: string;
   non_affiliation_notice: string;
+  disclaimer_text?: string;
   locale: {
     speech_recognition_lang: string;
     tts_voice_lang: string;
@@ -734,8 +748,21 @@ export interface PublicExamProfile {
     total_max: number;
     module_max_scaled: number;
     sprechen_score_formula: string;
+    rubric_reference?: string;
   };
+  mock_exam?: MockExamStructure;
   modules: Record<string, ProfileModuleSpec>;
+}
+
+export interface UserExamEnrollment {
+  profile_id: string;
+  enrolled_at: string;
+  is_active: boolean;
+}
+
+export interface UserExamsResponse {
+  active_profile_id: string;
+  exams: UserExamEnrollment[];
 }
 
 export interface CatalogResponse {

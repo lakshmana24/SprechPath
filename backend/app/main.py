@@ -53,14 +53,18 @@ from app.db import (
     create_db_engine,
     create_exam_session,
     create_session_factory,
+    enroll_user_exam,
     get_session_report_for_user,
     get_user_card_last_used,
     get_user_overview,
     init_db,
+    list_user_exams,
     list_user_sessions,
     mark_session_ended,
     record_turn,
+    remove_user_exam,
     save_report_and_finish_session,
+    set_active_user_exam,
 )
 from app.profiles import (
     ExamProfile,
@@ -139,6 +143,13 @@ class StartMockRequest(BaseModel):
     """Optional request payload to start a full mock exam for a profile."""
 
     profile: str | None = None
+
+
+class UserExamRequest(BaseModel):
+    """Request payload to enrol in or switch active exam profile."""
+
+    profile_id: str = Field(min_length=1, max_length=64)
+    set_active: bool = True
 
 
 class AnswersPayload(BaseModel):
@@ -698,6 +709,100 @@ def create_app(
                 pid: prof.to_public_dict() for pid, prof in profiles_map.items()
             },
         }
+
+    @application.get("/api/user/exams")
+    async def list_user_exams_route(
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Return enrolled exam profiles for the signed-in user (one active)."""
+        db_factory = request.app.state.db_session_factory
+        default_pid = application.state.default_profile.id
+        enrolled = await asyncio.to_thread(
+            list_user_exams,
+            db_factory,
+            user_id=user.display_name,
+            default_profile_id=default_pid,
+        )
+        active = next(
+            (e["profile_id"] for e in enrolled if e["is_active"]),
+            default_pid,
+        )
+        return {"active_profile_id": active, "exams": enrolled}
+
+    @application.post("/api/user/exams")
+    async def enroll_user_exam_route(
+        payload: UserExamRequest,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Enrol the user in an available exam profile."""
+        prof = _resolve_profile(payload.profile_id)
+        db_factory = request.app.state.db_session_factory
+        default_pid = application.state.default_profile.id
+        enrolled = await asyncio.to_thread(
+            enroll_user_exam,
+            db_factory,
+            user_id=user.display_name,
+            profile_id=prof.id,
+            set_active=payload.set_active,
+            default_profile_id=default_pid,
+        )
+        active = next(
+            (e["profile_id"] for e in enrolled if e["is_active"]),
+            default_pid,
+        )
+        return {"active_profile_id": active, "exams": enrolled}
+
+    @application.post("/api/user/exams/active")
+    async def set_active_user_exam_route(
+        payload: UserExamRequest,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Switch the user's active exam profile."""
+        prof = _resolve_profile(payload.profile_id)
+        db_factory = request.app.state.db_session_factory
+        default_pid = application.state.default_profile.id
+        enrolled = await asyncio.to_thread(
+            set_active_user_exam,
+            db_factory,
+            user_id=user.display_name,
+            profile_id=prof.id,
+            default_profile_id=default_pid,
+        )
+        return {"active_profile_id": prof.id, "exams": enrolled}
+
+    @application.delete("/api/user/exams/{profile_id}")
+    async def remove_user_exam_route(
+        profile_id: str,
+        request: Request,
+        user: SessionUser = Depends(get_current_user),
+    ) -> dict[str, object]:
+        """Remove an enrolled exam profile (must keep at least one)."""
+        db_factory = request.app.state.db_session_factory
+        default_pid = application.state.default_profile.id
+        try:
+            enrolled = await asyncio.to_thread(
+                remove_user_exam,
+                db_factory,
+                user_id=user.display_name,
+                profile_id=profile_id,
+                default_profile_id=default_pid,
+            )
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)
+            ) from exc
+        except FileNotFoundError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=str(exc)
+            ) from exc
+        active = next(
+            (e["profile_id"] for e in enrolled if e["is_active"]),
+            default_pid,
+        )
+        return {"active_profile_id": active, "exams": enrolled}
 
     @application.get("/api/modules")
     async def modules(

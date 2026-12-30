@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { ModuleSetSummary, ModulesResponse } from "../lib/ws";
+import type { ModuleSetSummary, ModulesResponse, PublicExamProfile } from "../lib/ws";
 import { Badge, Button, Card, ErrorState, Select, Skeleton, Tooltip, type BadgeTone } from "./ui";
 
 interface OverviewResponse {
@@ -20,6 +20,7 @@ interface OverviewResponse {
 interface LobbyProps {
   displayName: string;
   profileId: string;
+  profile?: PublicExamProfile | null;
   profileLabel?: string;
   onStartExam: () => void;
   onStartAttempt: (
@@ -216,7 +217,8 @@ function WrittenModuleCard({
 export function Lobby({
   displayName,
   profileId,
-  profileLabel = "Goethe-Zertifikat A2",
+  profile = null,
+  profileLabel = "Active Exam Profile",
   onStartExam,
   onStartAttempt,
   onStartMock,
@@ -430,9 +432,20 @@ export function Lobby({
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-4">
         <WrittenModuleCard
           module="lesen"
-          title="Lesen (Reading · Teile 1–4)"
-          badge="30m · 20 items · /25 pts"
-          description="Newspaper article, notice board, private email, and matching people to ads (A–F or X)."
+          title={
+            profile?.modules.lesen
+              ? `${profile.modules.lesen.display_name || profile.modules.lesen.label} (Parts 1–${profile.modules.lesen.parts})`
+              : "Reading"
+          }
+          badge={
+            profile?.modules.lesen
+              ? `${profile.modules.lesen.timer_minutes}m · ${profile.modules.lesen.expected_items} items · /${profile.modules.lesen.max_scaled} pts`
+              : "30m · /25 pts"
+          }
+          description={
+            profile?.modules.lesen?.description ||
+            "Timed or untimed reading tasks from the active exam profile."
+          }
           sets={lesenSets}
           allowUnapproved={allowUnapproved}
           loading={modulesLoading}
@@ -442,9 +455,20 @@ export function Lobby({
 
         <WrittenModuleCard
           module="hoeren"
-          title="Hören (Listening · Teile 1–4)"
-          badge="30m · 20 items · /25 pts"
-          description="Announcements (2 plays), dialogue matching a–i (1 play), short dialogues (1 play), and interview (2 plays)."
+          title={
+            profile?.modules.hoeren
+              ? `${profile.modules.hoeren.display_name || profile.modules.hoeren.label} (Parts 1–${profile.modules.hoeren.parts})`
+              : "Listening"
+          }
+          badge={
+            profile?.modules.hoeren
+              ? `${profile.modules.hoeren.timer_minutes}m · ${profile.modules.hoeren.expected_items} items · /${profile.modules.hoeren.max_scaled} pts`
+              : "30m · /25 pts"
+          }
+          description={
+            profile?.modules.hoeren?.description ||
+            "Listening clips with exam-mode play limits from the active profile."
+          }
           sets={hoerenSets}
           allowUnapproved={allowUnapproved}
           loading={modulesLoading}
@@ -454,9 +478,20 @@ export function Lobby({
 
         <WrittenModuleCard
           module="schreiben"
-          title="Schreiben (Writing · Teile 1–2)"
-          badge="30m · 2 tasks · /25 pts"
-          description="Informal SMS (du, 20–30w) and semi-formal email (Sie, 30–40w) with 3-point checklist & AI feedback."
+          title={
+            profile?.modules.schreiben
+              ? `${profile.modules.schreiben.display_name || profile.modules.schreiben.label} (Parts 1–${profile.modules.schreiben.parts})`
+              : "Writing"
+          }
+          badge={
+            profile?.modules.schreiben
+              ? `${profile.modules.schreiben.timer_minutes}m · ${profile.modules.schreiben.expected_items} tasks · /${profile.modules.schreiben.max_scaled} pts`
+              : "30m · /25 pts"
+          }
+          description={
+            profile?.modules.schreiben?.description ||
+            "Guided writing tasks with deterministic checks and rubric feedback."
+          }
           sets={schreibenSets}
           allowUnapproved={allowUnapproved}
           loading={modulesLoading}
@@ -474,13 +509,17 @@ export function Lobby({
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-                Sprechen (Speaking · Partner + Examiner)
+                {profile?.modules.sprechen
+                  ? `${profile.modules.sprechen.display_name || profile.modules.sprechen.label} (Speaking)`
+                  : "Speaking"}
               </h3>
-              <Badge tone="sprechen">~15m · Voice + Transcript</Badge>
+              <Badge tone="sprechen">
+                ~{profile?.modules.sprechen?.timer_minutes ?? 15}m · Voice + Transcript
+              </Badge>
             </div>
             <p className="mt-1.5 text-sm" style={{ color: "var(--rz-text-muted)" }}>
-              Paired speaking across Intro, Teil 1 (flip cards), Teil 2 (solo
-              topic), and Teil 3 (shared planning).
+              {profile?.modules.sprechen?.description ||
+                "Paired speaking practice with live transcript and typed fallback."}
             </p>
             <div
               className="mt-3 rounded-xl border px-3 py-2 text-xs"

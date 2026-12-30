@@ -342,6 +342,20 @@ export function App() {
     selectedProfileId || catalogData?.default_profile_id || "de-goethe-a2";
   const activeProfile = catalogData?.profiles[activeProfileId] ?? null;
 
+  useEffect(() => {
+    const isGenericRoute =
+      !user ||
+      route.name === "about" ||
+      route.name === "community" ||
+      route.name === "select-exam";
+    if (typeof document !== "undefined") {
+      document.title =
+        !isGenericRoute && activeProfile
+          ? `Rumzhi — ${activeProfile.display_name}`
+          : "Rumzhi — For exams and everyday";
+    }
+  }, [user, route.name, activeProfile]);
+
   async function handleLoginSuccess(displayName: string) {
     setUser(displayName);
     const loaded = await loadCatalog();
@@ -387,6 +401,12 @@ export function App() {
   function handleProfileSelected(profileId: string) {
     window.localStorage.setItem(PROFILE_STORAGE_KEY, profileId);
     setSelectedProfileId(profileId);
+    void fetch("/api/user/exams/active", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ profile_id: profileId, set_active: true }),
+    }).catch(() => undefined);
     syncRoute("/");
   }
 
@@ -512,6 +532,11 @@ export function App() {
         onNavigate={(path) => syncRoute(path)}
         user={user}
         profileLabel={activeProfile?.short_label ?? null}
+        disclaimerText={
+          activeProfile?.disclaimer_text ??
+          activeProfile?.non_affiliation_notice ??
+          null
+        }
         healthText={health ? `${health.message} (${health.env})` : null}
         healthError={healthError}
         distractionFree={distractionFree || Boolean(showConsentGate)}
@@ -567,7 +592,8 @@ export function App() {
             <Lobby
               displayName={user}
               profileId={activeProfileId}
-              profileLabel={activeProfile?.display_name ?? "Goethe-Zertifikat A2"}
+              profile={activeProfile}
+              profileLabel={activeProfile?.display_name ?? "Active Exam Profile"}
               onStartExam={() => syncRoute("/sprechen")}
               onStartAttempt={handleStartAttempt}
               onStartMock={handleStartMock}
@@ -612,7 +638,7 @@ export function App() {
           )}
 
           {authChecked && user && !showConsentGate && route.name === "about" && (
-            <AboutPage />
+            <AboutPage profile={activeProfile} />
           )}
 
           {authChecked && user && !showConsentGate && route.name === "mock" && activeMock && (
@@ -642,6 +668,7 @@ export function App() {
             <div className="rz-card p-4 sm:p-6">
               <Dashboard
                 profileId={activeProfileId}
+                profile={activeProfile}
                 profileLabel={activeProfile?.display_name}
                 onBackToLobby={openHome}
                 onOpenMock={(id) => syncRoute(`/mock/${id}`)}

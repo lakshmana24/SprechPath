@@ -5,10 +5,12 @@ import type {
   MistakeRetrySubmitResult,
   ProgressDashboardData,
   ProgressSkillEntry,
+  PublicExamProfile,
 } from "../lib/ws";
 
 interface DashboardProps {
   profileId: string;
+  profile?: PublicExamProfile | null;
   profileLabel?: string;
   onBackToLobby: () => void;
   onOpenMock: (mockId: string) => void;
@@ -69,10 +71,22 @@ function ScoreMiniBars({
 
 export function Dashboard({
   profileId,
+  profile = null,
   profileLabel,
   onBackToLobby,
   onOpenMock,
 }: DashboardProps) {
+  const skillLabel = (
+    key: "lesen" | "hoeren" | "schreiben" | "sprechen",
+    fallback: string,
+  ) => profile?.modules[key]?.display_name || profile?.modules[key]?.label || fallback;
+  const activeSkills = SKILL_META.map((s) => ({
+    ...s,
+    label:
+      s.key === "sprechen"
+        ? `${skillLabel(s.key, "Speaking")} (Estimate)`
+        : skillLabel(s.key, s.label),
+  }));
   const [data, setData] = useState<ProgressDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -182,7 +196,9 @@ export function Dashboard({
               : "Your Practice Overview"}
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
-            {UI_STRINGS.disclaimerShort}
+            {profile?.disclaimer_text ||
+              profile?.non_affiliation_notice ||
+              UI_STRINGS.disclaimerShort}
           </p>
         </div>
         <button
@@ -265,7 +281,7 @@ export function Dashboard({
 
           {/* Per-skill timeline cards */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {SKILL_META.map((skill) => {
+            {activeSkills.map((skill) => {
               const list = data.skills[skill.key] ?? [];
               const latest = list.length > 0 ? list[list.length - 1] : null;
               return (

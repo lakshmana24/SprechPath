@@ -15,6 +15,7 @@ from sqlalchemy import (
     Integer,
     String,
     Text,
+    UniqueConstraint,
     create_engine,
     desc,
     select,
@@ -220,6 +221,23 @@ class MockExamRow(Base):
     total_score: Mapped[float | None] = mapped_column(Float, nullable=True)
     passed: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     breakdown_json: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class UserExamRow(Base):
+    """Enrolled exam profile per user, with exactly one active profile at a time."""
+
+    __tablename__ = "user_exams"
+    __table_args__ = (
+        UniqueConstraint("user_id", "profile_id", name="uq_user_exams_user_profile"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    profile_id: Mapped[str] = mapped_column(String(64), index=True, nullable=False)
+    enrolled_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False
+    )
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 
 def create_db_engine(database_url: str) -> Engine:
@@ -560,3 +578,129 @@ def get_user_overview(
         "latest_scaled_scores": latest_scores,
         "unreviewed_mistakes": len(unreviewed_mistakes),
     }
+
+
+def list_user_exams(
+    session_factory: sessionmaker[Session],
+    *,
+    user_id: str,
+    default_profile_id: str,
+) -> list[dict[str, object]]:
+    """Return enrolled exams for user_id, auto-enrolling default_profile_id if none exist."""
+    with session_factory() as db:
+        rows = (
+            db.execute(
+                select(UserExamRow)
+                .where(UserExamRow.user_id == user_id)
+                .order_by(UserExamRow.enrolled_at, UserExamRow.id)
+            )
+            .scalars()
+            .all()
+        )
+        if not rows:
+            first = UserExamRow(
+                user_id=user_id,
+                profile_id=default_profile_id,
+                enrolled_at=utc_now(),
+                is_active=True,
+            )
+            db.add(first)
+            db.commit()
+            rows = [first]
+        elif not any(r.is_active for r in rows):
+            rows[0].is_active = True
+            db.commit()
+        return [
+            {
+                "profile_id": r.profile_id,
+                "enrolled_at": r.enrolled_at.isoformat(),
+                "is_active": bool(r.is_active),
+            }
+            for r in rows
+        ]
+
+
+def enroll_user_exam(
+    session_factory: sessionmaker[Session],
+    *,
+    user_id: str,
+    profile_id: str,
+    set_active: bool = True,
+    default_profile_id: str = "de-goethe-a2",
+) -> list[dict[str, object]]:
+    """Enroll user_id in profile_id (idempotent) and optionally switch it active."""
+    with session_factory() as db:
+        rows = (
+            db.execute(select(UserExamRow).where(UserExamRow.user_id == user_id))
+            .scalars()
+            .all()
+        )
+        target = next((r for r in rows if r.profile_id == profile_id), None)
+        if target is None:
+            target = UserExamRow(
+                user_id=user_id,
+                profile_id=profile_id,
+                enrolled_at=utc_now(),
+                is_active=set_active or not rows,
+            )
+            db.add(target)
+            rows.append(target)
+        if set_active:
+            for r in rows:
+                r.is_active = r.profile_id == profile_id
+        db.commit()
+    return list_user_exams(
+        session_factory, user_id=user_id, default_profile_id=default_profile_id
+    )
+
+
+def set_active_user_exam(
+    session_factory: sessionmaker[Session],
+    *,
+    user_id: str,
+    profile_id: str,
+    default_profile_id: str = "de-goethe-a2",
+) -> list[dict[str, object]]:
+    """Switch the active exam profile for user_id (enrolling first if absent)."""
+    return enroll_user_exam(
+        session_factory,
+        user_id=user_id,
+        profile_id=profile_id,
+        set_active=True,
+        default_profile_id=default_profile_id,
+    )
+
+
+def remove_user_exam(
+    session_factory: sessionmaker[Session],
+    *,
+    user_id: str,
+    profile_id: str,
+    default_profile_id: str = "de-goethe-a2",
+) -> list[dict[str, object]]:
+    """Remove an enrolled exam profile (keeps at least one active profile)."""
+    with session_factory() as db:
+        rows = (
+            db.execute(
+                select(UserExamRow)
+                .where(UserExamRow.user_id == user_id)
+                .order_by(UserExamRow.enrolled_at, UserExamRow.id)
+            )
+            .scalars()
+            .all()
+        )
+        if len(rows) <= 1:
+            raise ValueError("You must keep at least one enrolled exam profile.")
+        target = next((r for r in rows if r.profile_id == profile_id), None)
+        if target is None:
+            raise FileNotFoundError(f"Not enrolled in '{profile_id}'.")
+        was_active = bool(target.is_active)
+        db.delete(target)
+        db.flush()
+        remaining = [r for r in rows if r.profile_id != profile_id]
+        if was_active and remaining:
+            remaining[0].is_active = True
+        db.commit()
+    return list_user_exams(
+        session_factory, user_id=user_id, default_profile_id=default_profile_id
+    )

@@ -3,11 +3,20 @@
 from functools import lru_cache
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
 from app.config import Settings, resolve_repo_path
+
+ModuleType = Literal["reading", "listening", "writing", "speaking"]
+
+GENERIC_MODULE_LABELS: dict[str, str] = {
+    "reading": "Reading",
+    "listening": "Listening",
+    "writing": "Writing",
+    "speaking": "Speaking",
+}
 
 
 class CatalogLevel(BaseModel):
@@ -75,6 +84,7 @@ class ProfileVoicePersonas(BaseModel):
     """Per-profile voice metadata path and gender-matched persona name pools."""
 
     config_path: str = Field(min_length=1)
+    default_voices: list[str] = Field(default_factory=list)
     partner_names_female: list[str] = Field(min_length=1)
     partner_names_male: list[str] = Field(min_length=1)
     partner_names_neutral: list[str] = Field(min_length=1)
@@ -84,7 +94,7 @@ class ProfileVoicePersonas(BaseModel):
 
 
 class ProfileLanguageLimits(BaseModel):
-    """Readability, brevity, and banned-structure checks for a profile's CEFR level."""
+    """Readability, brevity, and disallowed-structure checks for a profile's level."""
 
     max_avg_sentence_words: float = Field(gt=0)
     max_sentence_words: int = Field(gt=0)
@@ -94,7 +104,7 @@ class ProfileLanguageLimits(BaseModel):
 
 
 class ProfileScoringRules(BaseModel):
-    """Scoring scale factors and pass thresholds for a profile."""
+    """Scoring scale factors, rubric reference, and pass thresholds for a profile."""
 
     scale_factor: float = Field(gt=0)
     pass_total: float = Field(ge=0)
@@ -107,13 +117,30 @@ class ProfileScoringRules(BaseModel):
     sprechen_score_formula: str = "default"
     schreiben_task_max_raw: float = Field(gt=0)
     schreiben_criterion_max: float = Field(gt=0)
+    rubric_reference: str = ""
+
+
+class MockExamStructure(BaseModel):
+    """Full mock exam ordering, breaks, and estimated duration."""
+
+    module_order: list[str] = Field(default_factory=list)
+    break_minutes: int = Field(default=0, ge=0)
+    estimated_minutes: int = Field(default=105, ge=5)
 
 
 class ProfileModuleSpec(BaseModel):
-    """Structure parameters for a single exam module."""
+    """Structure and display metadata for a single exam module."""
 
+    id: str = ""
     enabled: bool = True
-    label: str = Field(min_length=1)
+    label: str = ""
+    display_name: str = ""
+    native_term: str | None = None
+    type: ModuleType | None = None
+    description: str = ""
+    allowed_modes: list[str] = Field(
+        default_factory=lambda: ["practice", "exam", "mock"]
+    )
     parts: int = Field(ge=1)
     expected_items: int = Field(ge=1)
     timer_minutes: int = Field(ge=1)
@@ -122,6 +149,16 @@ class ProfileModuleSpec(BaseModel):
     teil1_cards_per_side: int | None = None
     teil2_followup_questions: int | None = None
     teil3_max_user_turns: int | None = None
+
+    def resolved_display_name(self) -> str:
+        """Return profile display name, label, or generic English fallback for type."""
+        if self.display_name.strip():
+            return self.display_name.strip()
+        if self.label.strip():
+            return self.label.strip()
+        if self.type and self.type in GENERIC_MODULE_LABELS:
+            return GENERIC_MODULE_LABELS[self.type]
+        return self.id.capitalize() if self.id else "Module"
 
 
 class IntroCardPrompt(BaseModel):
@@ -143,7 +180,7 @@ class ProfilePromptPack(BaseModel):
     partner_role_body: str
     examiner_intro_labels: dict[str, str]
     intro_card: IntroCardPrompt
-    schedule_free_label: str = "frei"
+    schedule_free_label: str = "free"
     intro_opening_prompt: str
     intro_transition_to_teil1_prompt: str
     teil1_answer_and_ask_prompt: str
@@ -220,10 +257,12 @@ class ExamProfile(BaseModel):
     exam_name: str = Field(min_length=1)
     level_code: str = Field(min_length=1)
     level_name: str = Field(min_length=1)
+    provider_name: str = ""
     display_name: str = Field(min_length=1)
     suite_title: str = Field(min_length=1)
     short_label: str = Field(min_length=1)
     non_affiliation_notice: str = Field(min_length=1)
+    disclaimer_text: str = ""
     content_dir: str = "."
     card_bank_path: str = Field(min_length=1)
     simulations_dir: str = "simulations"
@@ -232,10 +271,28 @@ class ExamProfile(BaseModel):
     voices: ProfileVoicePersonas
     language_limits: ProfileLanguageLimits
     scoring: ProfileScoringRules
+    mock_exam: MockExamStructure = Field(default_factory=MockExamStructure)
     modules: dict[str, ProfileModuleSpec]
 
     _profile_dir: Path | None = None
     _loaded_prompts: ProfilePromptPack | None = None
+
+    def model_post_init(self, __context: Any) -> None:
+        # Ensure each module spec knows its own ID and fallback display name.
+        for key, spec in self.modules.items():
+            if not spec.id:
+                spec.id = key
+            resolved_name = spec.resolved_display_name()
+            if not spec.display_name:
+                spec.display_name = resolved_name
+            if not spec.label:
+                spec.label = resolved_name
+        if not self.mock_exam.module_order:
+            self.mock_exam.module_order = [
+                k for k, v in self.modules.items() if v.enabled
+            ]
+        if not self.disclaimer_text:
+            self.disclaimer_text = self.non_affiliation_notice
 
     def set_runtime_context(
         self, *, profile_dir: Path, prompts_pack: ProfilePromptPack
@@ -291,14 +348,18 @@ class ExamProfile(BaseModel):
         """Return expected servable item count for a module."""
         spec = self.modules.get(module)
         if spec is None:
-            raise KeyError(f"Module '{module}' is not configured in profile '{self.id}'.")
+            raise KeyError(
+                f"Module '{module}' is not configured in profile '{self.id}'."
+            )
         return spec.expected_items
 
     def timer_minutes_for(self, module: str) -> int:
         """Return exam-mode timer length in minutes for a module."""
         spec = self.modules.get(module)
         if spec is None:
-            raise KeyError(f"Module '{module}' is not configured in profile '{self.id}'.")
+            raise KeyError(
+                f"Module '{module}' is not configured in profile '{self.id}'."
+            )
         return spec.timer_minutes
 
     def module_max_raw(self, module: str) -> float:
@@ -326,15 +387,18 @@ class ExamProfile(BaseModel):
             "exam_name": self.exam_name,
             "level_code": self.level_code,
             "level_name": self.level_name,
+            "provider_name": self.provider_name,
             "display_name": self.display_name,
             "suite_title": self.suite_title,
             "short_label": self.short_label,
             "non_affiliation_notice": self.non_affiliation_notice,
+            "disclaimer_text": self.disclaimer_text or self.non_affiliation_notice,
             "locale": {
                 "speech_recognition_lang": self.locale.speech_recognition_lang,
                 "tts_voice_lang": self.locale.tts_voice_lang,
             },
             "scoring": self.scoring.model_dump(),
+            "mock_exam": self.mock_exam.model_dump(),
             "modules": {
                 name: spec.model_dump() for name, spec in self.modules.items()
             },
@@ -394,7 +458,9 @@ def load_profile(
     try:
         prompt_path.relative_to(profile_dir)
     except ValueError as exc:
-        raise ValueError(f"Prompt pack path escapes profile dir: {profile.prompt_pack!r}") from exc
+        raise ValueError(
+            f"Prompt pack path escapes profile dir: {profile.prompt_pack!r}"
+        ) from exc
     if not prompt_path.is_file():
         raise FileNotFoundError(
             f"Prompt pack '{profile.prompt_pack}' missing for profile '{clean_id}'."
@@ -402,7 +468,9 @@ def load_profile(
 
     raw_prompts = json.loads(prompt_path.read_text(encoding="utf-8"))
     prompts_pack = ProfilePromptPack.model_validate(raw_prompts)
-    return profile.set_runtime_context(profile_dir=profile_dir, prompts_pack=prompts_pack)
+    return profile.set_runtime_context(
+        profile_dir=profile_dir, prompts_pack=prompts_pack
+    )
 
 
 def load_available_profiles(settings: Settings) -> dict[str, ExamProfile]:

@@ -112,6 +112,7 @@ ALLOWLIST_FILES = {
     "backend/tests/test_schreiben.py",
     "backend/tests/test_simulations.py",
     "backend/tests/test_unified_history.py",
+    "backend/tests/test_user_exams_and_scoring.py",
     "backend/tests/test_voices_and_piper.py",
     "backend/tests/test_ws_exam.py",
     # Frontend M31 compatibility files (module route/key types & player filenames)

@@ -109,7 +109,7 @@ export function MockExamsPage({
             }
           >
             <p className="text-sm font-bold" style={{ color: "var(--rz-ink)" }}>
-              {spec.label}
+              {spec.display_name || spec.label}
             </p>
             <p
               className="mt-1 text-xs"
@@ -120,6 +120,11 @@ export function MockExamsPage({
             >
               {spec.timer_minutes} min · /{spec.max_scaled} pts
             </p>
+            {spec.description && (
+              <p className="mt-1.5 text-xs" style={{ color: "var(--rz-text-secondary)" }}>
+                {spec.description}
+              </p>
+            )}
           </Card>
         ))}
       </section>
@@ -135,10 +140,14 @@ export function MockExamsPage({
               {profile
                 ? ` (written min ${profile.scoring.pass_written_min}, oral min ${profile.scoring.pass_oral_min}).`
                 : "."}{" "}
-              Practice estimate only, not an official result.
+              {profile?.disclaimer_text ||
+                profile?.non_affiliation_notice ||
+                "Practice estimate only, not an official result."}
             </p>
           </div>
-          <Badge tone="mock">4 modules · ~105 min</Badge>
+          <Badge tone="mock">
+            {modules.length} modules · ~{profile?.mock_exam?.estimated_minutes ?? 105} min
+          </Badge>
         </div>
       </Card>
 
