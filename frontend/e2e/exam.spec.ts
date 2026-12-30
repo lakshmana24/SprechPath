@@ -617,7 +617,9 @@ test.describe("Rumzhi Phase 1 + 2 E2E Suite", () => {
     ).toBeVisible();
 
     // Filter by category and start the Restaurant scenario
+    await expect(page.getByText("Environment", { exact: true })).toBeVisible();
     await page.getByRole("button", { name: "Daily life" }).click();
+    await expect(page.getByText("Environment", { exact: true })).toHaveCount(0);
     await expect(
       page.getByRole("heading", { name: "Ordering in a Restaurant" }),
     ).toBeVisible();

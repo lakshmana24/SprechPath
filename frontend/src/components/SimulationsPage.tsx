@@ -242,13 +242,15 @@ export function SimulationsPage({
             </Card>
           ))}
 
-          {/* Future Environment feature card: label + Coming soon badge only */}
-          <Card className="flex items-center justify-between gap-3">
-            <span className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
-              Environment
-            </span>
-            <Badge tone="neutral">Coming soon</Badge>
-          </Card>
+          {/* Future Environment feature card: label + Coming soon badge only (All tab only) */}
+          {category === "All" && (
+            <Card className="flex items-center justify-between gap-3">
+              <span className="text-base font-bold" style={{ color: "var(--rz-ink)" }}>
+                Environment
+              </span>
+              <Badge tone="neutral">Coming soon</Badge>
+            </Card>
+          )}
         </div>
       )}
     </div>
