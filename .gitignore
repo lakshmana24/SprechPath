@@ -33,12 +33,18 @@ Thumbs.db
 # Phase 2 generated/media artifacts
 voices/
 audio_cache/
+audio_cache_test/
 *.wav
 !frontend/e2e/fixtures/german_sample.wav
 exports/
 frontend/playwright-report/
 frontend/test-results/
 frontend/e2e/.tmp/
+
+# QA testing artifacts
+docs/testing/test_accounts.local.md
+docs/testing/qa_profiles/
+docs/testing/evidence/
 
 #md
 GEMINI.md

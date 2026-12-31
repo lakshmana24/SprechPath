@@ -165,6 +165,7 @@ class Settings(BaseSettings):
     exam_timer_lesen_min: int = 30
     exam_timer_hoeren_min: int = 30
     exam_timer_schreiben_min: int = 30
+    exam_time_scale: float = Field(default=1.0, ge=1.0)
     pass_total: int = 60
     pass_written_min: int = 45
     pass_oral_min: int = 15

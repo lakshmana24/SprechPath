@@ -220,6 +220,13 @@ def _timer_minutes_for(
     return settings.exam_timer_schreiben_min
 
 
+def _scaled_timer_seconds(timer_minutes: int | None, settings: Settings) -> int | None:
+    if timer_minutes is None:
+        return None
+    scale = max(1.0, float(settings.exam_time_scale))
+    return max(1, int(round((timer_minutes * 60) / scale)))
+
+
 def _scale_factor_for(
     settings: Settings, *, profile: "ExamProfile | None" = None
 ) -> float:
@@ -322,6 +329,7 @@ def start_attempt(
         )
         db.commit()
 
+    timer_minutes = _timer_minutes_for(module, mode, settings, profile=profile)
     response: dict[str, Any] = {
         "attempt_id": attempt_id,
         "profile_id": profile_id,
@@ -330,7 +338,8 @@ def start_attempt(
         "mode": mode,
         "status": "in_progress",
         "started_at": now.isoformat(),
-        "timer_minutes": _timer_minutes_for(module, mode, settings, profile=profile),
+        "timer_minutes": timer_minutes,
+        "remaining_seconds": _scaled_timer_seconds(timer_minutes, settings),
         "answers": {},
         "payload": to_public_payload(loaded),
     }
@@ -361,14 +370,15 @@ def get_attempt(
     timer_minutes = _timer_minutes_for(module, mode, settings, profile=active_profile)
 
     remaining_seconds: int | None = None
-    if timer_minutes is not None and row.status == "in_progress":
+    total_timer_sec = _scaled_timer_seconds(timer_minutes, settings)
+    if total_timer_sec is not None and row.status == "in_progress":
         started_at = (
             row.started_at
             if row.started_at.tzinfo is not None
             else row.started_at.replace(tzinfo=timezone.utc)
         )
         elapsed = (utc_now() - started_at).total_seconds()
-        remaining_seconds = max(0, int(timer_minutes * 60 - elapsed))
+        remaining_seconds = max(0, int(total_timer_sec - elapsed))
 
     response: dict[str, Any] = {
         "attempt_id": row.id,

@@ -541,8 +541,15 @@ def create_app(
     configure_logging(cfg)
     logger = logging.getLogger("rumzhi.app")
 
-    if cfg.fake_providers and cfg.app_env.strip().lower() == "prod":
+    if cfg.fake_providers and cfg.app_env.strip().lower() in ("prod", "production"):
         raise RuntimeError("FAKE_PROVIDERS=true is forbidden when APP_ENV=prod.")
+    if cfg.exam_time_scale > 1.0 and cfg.app_env.strip().lower() in (
+        "prod",
+        "production",
+    ):
+        raise RuntimeError(
+            "EXAM_TIME_SCALE > 1 is forbidden when APP_ENV=prod/production."
+        )
 
     validate_prod_secrets(cfg)
 
