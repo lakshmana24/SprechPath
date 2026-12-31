@@ -15,6 +15,7 @@ from app.providers.base import ChatMessage, LLMResponse, ProviderError, SafetyRe
 logger = logging.getLogger("rumzhi.providers.groq_llm")
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.DOTALL)
+_UNCLOSED_THINK_RE = re.compile(r"<think>.*$", re.DOTALL)
 _WINDOW_SECONDS = 60.0
 _DEFAULT_429_COOLDOWN_SECONDS = 5.0
 
@@ -257,9 +258,12 @@ class GroqLLMRouter:
         if not isinstance(raw_text, str) or not raw_text.strip():
             raise ProviderError(f"Empty text content returned by {model}")
 
-        clean_text = _THINK_BLOCK_RE.sub("", raw_text).strip()
+        clean_text = _THINK_BLOCK_RE.sub("", raw_text)
+        clean_text = _UNCLOSED_THINK_RE.sub("", clean_text).strip()
         if not clean_text:
-            clean_text = raw_text.strip()
+            raise ProviderError(
+                f"Model {model} returned only reasoning tokens without visible reply."
+            )
 
         usage = data.get("usage") or {}
         total_tokens = int(usage.get("total_tokens") or 0)

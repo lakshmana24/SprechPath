@@ -6,15 +6,60 @@
   "persona": {
     "role": "Shop assistant (formal)",
     "register": "Sie",
-    "names_female": ["Petra", "Birgit"],
-    "names_male": ["Uwe", "Thomas"],
-    "names_neutral": ["Chris"]
+    "names_female": [
+      "Petra",
+      "Birgit"
+    ],
+    "names_male": [
+      "Uwe",
+      "Thomas"
+    ],
+    "names_neutral": [
+      "Chris"
+    ]
   },
   "learner_role": "Customer",
   "goals": [
-    {"id": "items", "label": "Order bread, rolls, or pastries", "hint_keywords": ["brot", "brötchen", "kuchen", "croissant", "möchte", "hätte gern", "nehme"]},
-    {"id": "quantity", "label": "Specify how many or ask for slicing", "hint_keywords": ["zwei", "drei", "vier", "fünf", "sechs", "schneiden", "stück", "halbes"]},
-    {"id": "pay", "label": "Ask for the total price and pay", "hint_keywords": ["kostet", "zusammen", "zahlen", "euro", "bar", "karte", "tüte"]}
+    {
+      "id": "items",
+      "label": "Order bread, rolls, or pastries",
+      "hint_keywords": [
+        "brot",
+        "brötchen",
+        "kuchen",
+        "croissant",
+        "möchte",
+        "hätte gern",
+        "nehme"
+      ]
+    },
+    {
+      "id": "quantity",
+      "label": "Specify how many or ask for slicing",
+      "hint_keywords": [
+        "zwei",
+        "drei",
+        "vier",
+        "fünf",
+        "sechs",
+        "schneiden",
+        "stück",
+        "halbes"
+      ]
+    },
+    {
+      "id": "pay",
+      "label": "Ask for the total price and pay",
+      "hint_keywords": [
+        "kostet",
+        "zusammen",
+        "zahlen",
+        "euro",
+        "bar",
+        "karte",
+        "tüte"
+      ]
+    }
   ],
   "opening_line": "Guten Morgen! Was darf es für Sie sein?",
   "max_learner_turns": 12,
@@ -28,5 +73,5 @@
   ],
   "estimated_minutes": 4,
   "difficulty": "A2",
-  "status": "machine_checked"
+  "status": "approved"
 }

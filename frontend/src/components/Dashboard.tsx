@@ -39,26 +39,27 @@ interface DashboardProps {
 const SKILL_META: {
   key: "lesen" | "hoeren" | "schreiben" | "sprechen";
   label: string;
-  barClass: string;
-  cardBorder: string;
+  accentVar: string;
 }[] = [
-  { key: "lesen", label: "Lesen", barClass: "bg-sky-600", cardBorder: "border-t-4 border-t-sky-500" },
-  { key: "hoeren", label: "Hören", barClass: "bg-teal-600", cardBorder: "border-t-4 border-t-teal-500" },
-  { key: "schreiben", label: "Schreiben", barClass: "bg-amber-600", cardBorder: "border-t-4 border-t-amber-500" },
-  { key: "sprechen", label: "Sprechen (Estimate)", barClass: "bg-violet-600", cardBorder: "border-t-4 border-t-violet-500" },
+  { key: "lesen", label: "Lesen", accentVar: "var(--rz-lesen)" },
+  { key: "hoeren", label: "Hören", accentVar: "var(--rz-hoeren)" },
+  { key: "schreiben", label: "Schreiben", accentVar: "var(--rz-schreiben)" },
+  { key: "sprechen", label: "Sprechen (Estimate)", accentVar: "var(--rz-sprechen)" },
 ];
 
 function ScoreMiniBars({
   entries,
-  barClass,
+  accentVar,
 }: {
   entries: ProgressSkillEntry[];
-  barClass: string;
+  accentVar: string;
 }) {
   const recent = entries.slice(-6);
   if (recent.length === 0) {
     return (
-      <p className="mt-2 text-xs text-slate-500">No completed runs yet.</p>
+      <p className="mt-2 text-xs" style={{ color: "var(--rz-text-muted)" }}>
+        No completed runs yet.
+      </p>
     );
   }
   return (
@@ -76,10 +77,13 @@ function ScoreMiniBars({
             className="flex flex-1 flex-col items-center justify-end gap-1"
           >
             <div
-              className={`w-full rounded-t ${barClass}`}
-              style={{ height: `${pct}%` }}
+              className="w-full rounded-t"
+              style={{ height: `${pct}%`, backgroundColor: accentVar }}
             />
-            <span className="text-[10px] font-medium text-slate-600">
+            <span
+              className="text-[10px] font-medium"
+              style={{ color: "var(--rz-text-muted)" }}
+            >
               {val}
             </span>
           </div>
@@ -215,15 +219,22 @@ export function Dashboard({
     <section aria-labelledby="dashboard-heading" className="rz-enter mt-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <p
+            className="text-xs font-semibold uppercase tracking-wide"
+            style={{ color: "var(--rz-text-muted)" }}
+          >
             Learning Progress &amp; Mistake Bank
           </p>
-          <h2 id="dashboard-heading" className="text-xl font-semibold text-slate-900">
+          <h2
+            id="dashboard-heading"
+            className="text-xl font-semibold"
+            style={{ color: "var(--rz-ink)" }}
+          >
             {profileLabel
               ? `Your ${profileLabel} Practice Overview`
               : "Your Practice Overview"}
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
             {profile?.disclaimer_text ||
               profile?.non_affiliation_notice ||
               UI_STRINGS.disclaimerShort}
@@ -243,9 +254,8 @@ export function Dashboard({
               type="button"
               aria-pressed={viewScope === "active"}
               onClick={() => setViewScope("active")}
-              className={`rz-btn rz-btn-sm ${
-                viewScope === "active" ? "rz-btn-primary" : "rz-btn-ghost"
-              }`}
+              className={`rz-btn rz-btn-sm ${viewScope === "active" ? "rz-btn-primary" : "rz-btn-ghost"
+                }`}
             >
               Active exam
             </button>
@@ -253,9 +263,8 @@ export function Dashboard({
               type="button"
               aria-pressed={viewScope === "all"}
               onClick={() => setViewScope("all")}
-              className={`rz-btn rz-btn-sm ${
-                viewScope === "all" ? "rz-btn-primary" : "rz-btn-ghost"
-              }`}
+              className={`rz-btn rz-btn-sm ${viewScope === "all" ? "rz-btn-primary" : "rz-btn-ghost"
+                }`}
             >
               All exams
             </button>
@@ -263,7 +272,7 @@ export function Dashboard({
           <button
             type="button"
             onClick={onBackToLobby}
-            className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-100"
+            className="rz-btn rz-btn-secondary rz-btn-sm"
           >
             Back to Home
           </button>
@@ -271,7 +280,14 @@ export function Dashboard({
       </div>
 
       {loading && (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+        <div
+          className="rounded-xl border p-5 text-sm"
+          style={{
+            backgroundColor: "var(--rz-surface-subtle)",
+            borderColor: "var(--rz-border)",
+            color: "var(--rz-text-secondary)",
+          }}
+        >
           Loading progress data...
         </div>
       )}
@@ -279,7 +295,12 @@ export function Dashboard({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-900"
+          className="rounded-xl border p-4 text-sm"
+          style={{
+            backgroundColor: "var(--rz-danger-bg)",
+            borderColor: "var(--rz-danger-border)",
+            color: "var(--rz-danger)",
+          }}
         >
           {error}
         </div>
@@ -288,57 +309,86 @@ export function Dashboard({
       {viewScope === "all" && allData && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">Streak</p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
+                Streak
+              </p>
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {allData.streak_days} day{allData.streak_days === 1 ? "" : "s"}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">Active days</p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
+                Active days
+              </p>
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {allData.active_days_total} total ({allData.active_days_last_7} in 7d)
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">Total practice time</p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
+                Total practice time
+              </p>
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {allData.total_practice_minutes} min
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">Session count</p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
+                Session count
+              </p>
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {allData.session_count}
               </p>
             </div>
           </div>
 
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+            <h3
+              className="text-sm font-semibold uppercase tracking-wide"
+              style={{ color: "var(--rz-text-secondary)" }}
+            >
               Enrolled exams (activity only)
             </h3>
-            <p className="text-xs text-slate-600">
+            <p className="text-xs" style={{ color: "var(--rz-text-muted)" }}>
               Scores from different exams are never combined.
             </p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {allData.exams.map((ex) => (
-                <div
-                  key={ex.profile_id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-                >
+                <div key={ex.profile_id} className="rz-card p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-sm font-bold text-slate-900">{ex.display_name}</p>
+                    <p className="text-sm font-bold" style={{ color: "var(--rz-ink)" }}>
+                      {ex.display_name}
+                    </p>
                     {ex.is_active && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                      <span
+                        className="rz-badge"
+                        style={{
+                          backgroundColor: "var(--rz-brand-soft)",
+                          color: "var(--rz-brand-soft-text)",
+                          borderColor: "var(--rz-brand-border)",
+                        }}
+                      >
                         Active
                       </span>
                     )}
                   </div>
-                  <p className="mt-2 text-xs text-slate-600">
+                  <p className="mt-2 text-xs" style={{ color: "var(--rz-text-secondary)" }}>
                     Sessions: {ex.session_count} · Mistakes due: {ex.unreviewed_mistakes}
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-500">
+                  <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                     {ex.last_practice_date
                       ? `Last practice: ${ex.last_practice_date}`
                       : "No completed sessions yet"}
@@ -354,51 +404,63 @@ export function Dashboard({
         <>
           {/* Gentle streak strip */}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
                 Gentle Practice Rhythm
               </p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {data.streak.current_streak_days} day
                 {data.streak.current_streak_days === 1 ? "" : "s"} streak
               </p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                 Short, regular sessions help vocabulary stick.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
                 Last 7 Days
               </p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {data.streak.active_days_last_7} active day
                 {data.streak.active_days_last_7 === 1 ? "" : "s"}
               </p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                 {data.streak.last_practice_date
                   ? `Last practice: ${data.streak.last_practice_date}`
                   : "Start a skill set whenever you are ready."}
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
                 Simulations
               </p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {data.simulations?.completed_count ?? 0}
               </p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                 Ungraded real-life speaking conversations
               </p>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-              <p className="text-xs font-semibold uppercase text-slate-500">
+            <div className="rz-card p-4">
+              <p
+                className="text-xs font-semibold uppercase"
+                style={{ color: "var(--rz-text-muted)" }}
+              >
                 Unreviewed Mistakes
               </p>
-              <p className="mt-1 text-xl font-bold text-slate-900">
+              <p className="mt-1 text-xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 {data.mistakes.total_unreviewed}
               </p>
-              <p className="mt-0.5 text-xs text-slate-600">
+              <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                 Items waiting to be reviewed.
               </p>
             </div>
@@ -412,11 +474,12 @@ export function Dashboard({
               return (
                 <div
                   key={skill.key}
-                  className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${skill.cardBorder}`}
+                  className="rz-card p-4"
+                  style={{ borderTopWidth: 4, borderTopColor: skill.accentVar }}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
-                      <h3 className="text-sm font-semibold text-slate-900">
+                      <h3 className="text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
                         {skill.label}
                       </h3>
                       {skill.key === "sprechen" && (
@@ -424,36 +487,50 @@ export function Dashboard({
                           <button
                             type="button"
                             aria-label="Speaking score estimate info"
-                            className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-slate-300 text-[11px] font-bold text-slate-700"
-                            style={{ minHeight: 20 }}
+                            className="inline-flex h-5 w-5 items-center justify-center rounded-full border text-[11px] font-bold"
+                            style={{
+                              minHeight: 20,
+                              borderColor: "var(--rz-border-strong)",
+                              color: "var(--rz-text-secondary)",
+                            }}
                           >
                             i
                           </button>
                         </Tooltip>
                       )}
                     </div>
-                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700">
+                    <span
+                      className="rz-badge"
+                      style={{
+                        backgroundColor: "var(--rz-surface-muted)",
+                        color: "var(--rz-text-secondary)",
+                        borderColor: "var(--rz-border)",
+                      }}
+                    >
                       {list.length} run{list.length === 1 ? "" : "s"}
                     </span>
                   </div>
-                  <p className="mt-1 text-lg font-bold text-slate-900">
+                  <p className="mt-1 text-lg font-bold" style={{ color: "var(--rz-ink)" }}>
                     {latest && typeof latest.scaled_score === "number"
                       ? `${latest.scaled_score} / 25`
                       : "— / 25"}
                   </p>
-                  <ScoreMiniBars entries={list} barClass={skill.barClass} />
+                  <ScoreMiniBars entries={list} accentVar={skill.accentVar} />
                 </div>
               );
             })}
           </div>
 
           {/* Recent Mock Exams */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+          <div className="rz-card p-5">
+            <h3
+              className="text-sm font-semibold uppercase tracking-wide"
+              style={{ color: "var(--rz-text-secondary)" }}
+            >
               Recent Full Mock Exams
             </h3>
             {data.recent_mocks.length === 0 ? (
-              <p className="mt-2 text-sm text-slate-600">
+              <p className="mt-2 text-sm" style={{ color: "var(--rz-text-muted)" }}>
                 No completed 4-module mock exams yet. Start one from Home.
               </p>
             ) : (
@@ -461,22 +538,35 @@ export function Dashboard({
                 {data.recent_mocks.map((mk) => (
                   <div
                     key={mk.mock_id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3 text-sm"
+                    style={{
+                      backgroundColor: "var(--rz-surface-subtle)",
+                      borderColor: "var(--rz-border)",
+                    }}
                   >
                     <div>
-                      <p className="font-semibold text-slate-900">
+                      <p className="font-semibold" style={{ color: "var(--rz-ink)" }}>
                         Total: {mk.total_score ?? "—"} / 100{" "}
                         <span
-                          className={`ml-2 rounded-full border px-2 py-0.5 text-xs font-semibold ${
+                          className="rz-badge ml-2"
+                          style={
                             mk.passed
-                              ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                              : "border-amber-300 bg-amber-50 text-amber-900"
-                          }`}
+                              ? {
+                                  backgroundColor: "var(--rz-success-bg)",
+                                  borderColor: "var(--rz-success-border)",
+                                  color: "var(--rz-success)",
+                                }
+                              : {
+                                  backgroundColor: "var(--rz-warning-bg)",
+                                  borderColor: "var(--rz-warning-border)",
+                                  color: "var(--rz-warning)",
+                                }
+                          }
                         >
                           {mk.passed ? "Pass estimate" : "Below threshold"}
                         </span>
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-600">
+                      <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                         {formatDateTimeInZone(
                           mk.finished_at || mk.started_at,
                           timeZone,
@@ -489,7 +579,7 @@ export function Dashboard({
                     <button
                       type="button"
                       onClick={() => onOpenMock(mk.mock_id)}
-                      className="min-h-[44px] rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-100"
+                      className="rz-btn rz-btn-secondary rz-btn-sm"
                     >
                       View breakdown
                     </button>
@@ -500,13 +590,16 @@ export function Dashboard({
           </div>
 
           {/* Mistake Bank + Retry */}
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rz-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-700">
+                <h3
+                  className="text-sm font-semibold uppercase tracking-wide"
+                  style={{ color: "var(--rz-text-secondary)" }}
+                >
                   Mistake Bank
                 </h3>
-                <p className="mt-0.5 text-xs text-slate-600">
+                <p className="mt-0.5 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                   Lesen: {data.mistakes.by_module.lesen ?? 0} · Hören:{" "}
                   {data.mistakes.by_module.hoeren ?? 0} · Schreiben:{" "}
                   {data.mistakes.by_module.schreiben ?? 0}
@@ -517,31 +610,40 @@ export function Dashboard({
                   type="button"
                   disabled={retryLoading}
                   onClick={() => void openRetryDeck()}
-                  className="min-h-[44px] rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800"
+                  className="rz-btn rz-btn-primary rz-btn-sm"
                 >
                   {retryLoading ? "Loading..." : "Retry my mistakes"}
                 </button>
               ) : (
-                <p className="text-xs font-medium text-slate-600">
+                <p className="text-xs font-medium" style={{ color: "var(--rz-text-muted)" }}>
                   No mistakes waiting for review.
                 </p>
               )}
             </div>
 
             {retryError && (
-              <p className="mt-3 text-xs font-medium text-rose-700">{retryError}</p>
+              <p className="mt-3 text-xs font-medium" style={{ color: "var(--rz-danger)" }}>
+                {retryError}
+              </p>
             )}
 
             {retryOpen && (
-              <div className="mt-4 space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4">
+              <div
+                className="mt-4 space-y-4 rounded-xl border p-4"
+                style={{
+                  backgroundColor: "var(--rz-surface-subtle)",
+                  borderColor: "var(--rz-border)",
+                }}
+              >
                 <div className="flex items-center justify-between gap-2">
-                  <h4 className="text-sm font-semibold text-slate-900">
+                  <h4 className="text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
                     Retry Practice Set ({retryItems.length} items)
                   </h4>
                   <button
                     type="button"
                     onClick={() => setRetryOpen(false)}
-                    className="text-xs font-semibold text-slate-600 underline"
+                    className="text-xs font-semibold underline"
+                    style={{ color: "var(--rz-text-muted)" }}
                   >
                     Close
                   </button>
@@ -554,18 +656,33 @@ export function Dashboard({
                   return (
                     <div
                       key={item.mistake_id}
-                      className="space-y-2 rounded-lg border border-slate-200 bg-white p-4 text-sm"
+                      className="space-y-2 rounded-lg border p-4 text-sm"
+                      style={{
+                        backgroundColor: "var(--rz-surface)",
+                        borderColor: "var(--rz-border)",
+                      }}
                     >
-                      <p className="text-xs font-semibold uppercase text-slate-500">
+                      <p
+                        className="text-xs font-semibold uppercase"
+                        style={{ color: "var(--rz-text-muted)" }}
+                      >
                         {item.module}
                         {item.teil ? ` · Teil ${item.teil}` : ""} — {item.item_id}
                       </p>
                       {item.context && (
-                        <p className="whitespace-pre-line rounded bg-slate-50 p-2.5 text-xs text-slate-700">
+                        <p
+                          className="whitespace-pre-line rounded p-2.5 text-xs"
+                          style={{
+                            backgroundColor: "var(--rz-surface-subtle)",
+                            color: "var(--rz-text-secondary)",
+                          }}
+                        >
                           {item.context}
                         </p>
                       )}
-                      <p className="font-medium text-slate-900">{item.prompt}</p>
+                      <p className="font-medium" style={{ color: "var(--rz-ink)" }}>
+                        {item.prompt}
+                      </p>
 
                       {item.kind === "choice" && item.options ? (
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -584,11 +701,20 @@ export function Dashboard({
                                     [String(item.mistake_id)]: optKey,
                                   }))
                                 }
-                                className={`min-h-[44px] rounded-lg border px-3 py-2 text-left text-xs ${
+                                className="min-h-[44px] rounded-lg border px-3 py-2 text-left text-xs transition-colors"
+                                style={
                                   selected
-                                    ? "border-slate-900 bg-slate-900 text-white"
-                                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
-                                }`}
+                                    ? {
+                                        backgroundColor: "var(--rz-brand)",
+                                        borderColor: "var(--rz-brand)",
+                                        color: "var(--rz-brand-fg)",
+                                      }
+                                    : {
+                                        backgroundColor: "var(--rz-surface)",
+                                        borderColor: "var(--rz-border-strong)",
+                                        color: "var(--rz-ink)",
+                                      }
+                                }
                               >
                                 <strong className="uppercase">{optKey})</strong>{" "}
                                 {label}
@@ -597,7 +723,14 @@ export function Dashboard({
                           })}
                         </div>
                       ) : (
-                        <div className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-slate-800">
+                        <div
+                          className="space-y-2 rounded-lg border p-3 text-xs"
+                          style={{
+                            backgroundColor: "var(--rz-warning-bg)",
+                            borderColor: "var(--rz-warning-border)",
+                            color: "var(--rz-ink)",
+                          }}
+                        >
                           <p>
                             <strong>Target / Sample:</strong>{" "}
                             {item.sample_or_correction}
@@ -622,11 +755,20 @@ export function Dashboard({
 
                       {graded && (
                         <div
-                          className={`rounded-lg border p-2.5 text-xs ${
+                          className="rounded-lg border p-2.5 text-xs"
+                          style={
                             graded.correct
-                              ? "border-emerald-300 bg-emerald-50 text-emerald-900"
-                              : "border-rose-300 bg-rose-50 text-rose-900"
-                          }`}
+                              ? {
+                                  backgroundColor: "var(--rz-success-bg)",
+                                  borderColor: "var(--rz-success-border)",
+                                  color: "var(--rz-success)",
+                                }
+                              : {
+                                  backgroundColor: "var(--rz-danger-bg)",
+                                  borderColor: "var(--rz-danger-border)",
+                                  color: "var(--rz-danger)",
+                                }
+                          }
                         >
                           <p className="font-semibold">
                             {graded.correct
@@ -647,12 +789,12 @@ export function Dashboard({
                     type="button"
                     disabled={retryLoading}
                     onClick={() => void handleSubmitRetry()}
-                    className="min-h-[44px] rounded-lg bg-emerald-700 px-5 py-2 text-xs font-semibold text-white hover:bg-emerald-800"
+                    className="rz-btn rz-btn-primary rz-btn-sm"
                   >
                     Check my retry answers
                   </button>
                 ) : (
-                  <p className="text-xs font-semibold text-slate-800">
+                  <p className="text-xs font-semibold" style={{ color: "var(--rz-ink)" }}>
                     Retry checked: {retryResult.correct_count} /{" "}
                     {retryResult.graded_count} objective items answered correctly.
                   </p>
@@ -662,7 +804,7 @@ export function Dashboard({
 
             {data.mistakes.items.length > 0 && !retryOpen && (
               <div className="mt-3 space-y-2">
-                <p className="text-xs text-slate-500">
+                <p className="text-xs" style={{ color: "var(--rz-text-muted)" }}>
                   Click any mistake flashcard to flip and study the correction,
                   or start the retry quiz above.
                 </p>
@@ -679,31 +821,47 @@ export function Dashboard({
                             prev === mk.id ? null : mk.id,
                           )
                         }
-                        className="rz-flip-perspective block w-full rounded-xl text-left focus-visible:ring-2 focus-visible:ring-sky-500"
+                        className="rz-flip-perspective block w-full rounded-xl text-left"
                       >
                         <div
-                          className={`rz-flip-inner min-h-[82px] rounded-xl ${
-                            flipped ? "is-flipped" : ""
-                          }`}
+                          className={`rz-flip-inner min-h-[82px] rounded-xl ${flipped ? "is-flipped" : ""
+                            }`}
                         >
-                          <div className="rz-flip-face rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs text-slate-800">
+                          <div
+                            className="rz-flip-face rounded-xl border p-3 text-xs"
+                            style={{
+                              backgroundColor: "var(--rz-warning-bg)",
+                              borderColor: "var(--rz-warning-border)",
+                              color: "var(--rz-ink)",
+                            }}
+                          >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="font-semibold uppercase text-slate-900">
+                              <span className="font-semibold uppercase">
                                 {mk.module} · {mk.item_id}
                               </span>
-                              <span className="text-[11px] font-medium text-amber-800">
+                              <span
+                                className="text-[11px] font-medium"
+                                style={{ color: "var(--rz-warning)" }}
+                              >
                                 Tap to flip
                               </span>
                             </div>
                             <p className="mt-1">
                               Your answer:{" "}
-                              <strong className="text-rose-700">
+                              <strong style={{ color: "var(--rz-danger)" }}>
                                 {mk.user_answer || "(empty)"}
                               </strong>
                             </p>
                           </div>
 
-                          <div className="rz-flip-face rz-flip-back flex flex-col justify-center rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-950">
+                          <div
+                            className="rz-flip-face rz-flip-back flex flex-col justify-center rounded-xl border p-3 text-xs"
+                            style={{
+                              backgroundColor: "var(--rz-success-bg)",
+                              borderColor: "var(--rz-success-border)",
+                              color: "var(--rz-success)",
+                            }}
+                          >
                             <p className="font-semibold">
                               Expected: {mk.correct_answer}
                             </p>

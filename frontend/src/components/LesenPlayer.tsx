@@ -231,12 +231,16 @@ export function LesenPlayer({
       <section aria-labelledby="lesen-result-heading" className="mt-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p
+              className="text-xs font-semibold uppercase tracking-wide"
+              style={{ color: "var(--rz-text-muted)" }}
+            >
               Lesen — {result.set_id} ({result.mode})
             </p>
             <h2
               id="lesen-result-heading"
-              className="text-xl font-semibold text-slate-900"
+              className="text-xl font-semibold"
+              style={{ color: "var(--rz-ink)" }}
             >
               Lesen Result
             </h2>
@@ -244,7 +248,7 @@ export function LesenPlayer({
           <button
             type="button"
             onClick={onExitLobby}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500"
+            className="rz-btn rz-btn-primary rz-btn-sm"
           >
             Back to Home
           </button>
@@ -252,17 +256,25 @@ export function LesenPlayer({
 
         <div
           role="note"
-          className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-950"
+          className="rounded-xl border px-4 py-3 text-sm font-medium"
+          style={{
+            backgroundColor: "var(--rz-warning-bg)",
+            borderColor: "var(--rz-warning-border)",
+            color: "var(--rz-warning)",
+          }}
         >
           {result.disclaimer}
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rz-card p-5">
+            <p
+              className="text-xs font-semibold uppercase tracking-wide"
+              style={{ color: "var(--rz-text-muted)" }}
+            >
               Raw Score
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">
+            <p className="mt-1 text-2xl font-bold" style={{ color: "var(--rz-ink)" }}>
               <AnimatedCounter
                 value={result.raw_score}
                 decimals={0}
@@ -270,11 +282,14 @@ export function LesenPlayer({
               />
             </p>
           </div>
-          <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="rz-card p-5">
+            <p
+              className="text-xs font-semibold uppercase tracking-wide"
+              style={{ color: "var(--rz-text-muted)" }}
+            >
               Scaled Module Score (×1.25)
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">
+            <p className="mt-1 text-2xl font-bold" style={{ color: "var(--rz-ink)" }}>
               <AnimatedCounter
                 value={result.scaled_score}
                 decimals={result.scaled_score % 1 === 0 ? 0 : 2}
@@ -285,44 +300,74 @@ export function LesenPlayer({
         </div>
 
         {result.feedback_hidden ? (
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm text-slate-700">
+          <div
+            className="rounded-xl border p-5 text-sm"
+            style={{
+              backgroundColor: "var(--rz-surface-subtle)",
+              borderColor: "var(--rz-border)",
+              color: "var(--rz-text-secondary)",
+            }}
+          >
             Exam mode active: item-by-item keys and rationales are hidden after
             submission.
           </div>
         ) : (
           <div className="space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+            <h3
+              className="text-sm font-semibold uppercase tracking-wide"
+              style={{ color: "var(--rz-text-secondary)" }}
+            >
               Per-Item Feedback
             </h3>
             {result.items.map((item) => (
               <div
                 key={item.item_id}
-                className={`rounded-xl border p-4 text-sm ${
+                className="rounded-xl border p-4 text-sm"
+                style={
                   item.correct
-                    ? "border-emerald-300 bg-emerald-50/70"
-                    : "border-rose-300 bg-rose-50/70"
-                }`}
+                    ? {
+                        backgroundColor: "var(--rz-success-bg)",
+                        borderColor: "var(--rz-success-border)",
+                        color: "var(--rz-ink)",
+                      }
+                    : {
+                        backgroundColor: "var(--rz-danger-bg)",
+                        borderColor: "var(--rz-danger-border)",
+                        color: "var(--rz-ink)",
+                      }
+                }
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-semibold text-slate-900">
+                  <span className="font-semibold" style={{ color: "var(--rz-ink)" }}>
                     Teil {item.teil} — {item.item_id}
                   </span>
                   <span
-                    className={`rounded-full border px-2.5 py-0.5 text-xs font-semibold ${
+                    className="rz-badge"
+                    style={
                       item.correct
-                        ? "border-emerald-400 bg-emerald-100 text-emerald-900"
-                        : "border-rose-400 bg-rose-100 text-rose-900"
-                    }`}
+                        ? {
+                            backgroundColor: "var(--rz-surface)",
+                            borderColor: "var(--rz-success-border)",
+                            color: "var(--rz-success)",
+                          }
+                        : {
+                            backgroundColor: "var(--rz-surface)",
+                            borderColor: "var(--rz-danger-border)",
+                            color: "var(--rz-danger)",
+                          }
+                    }
                   >
                     {item.correct ? "Correct (+1)" : `Incorrect (${item.flag ?? "wrong"})`}
                   </span>
                 </div>
-                <p className="mt-1.5 text-xs text-slate-700">
+                <p className="mt-1.5 text-xs" style={{ color: "var(--rz-text-secondary)" }}>
                   Your answer:{" "}
                   <strong>{item.user_answer || "(unanswered)"}</strong> |
                   Correct key: <strong>{item.correct_answer}</strong>
                 </p>
-                <p className="mt-1 text-xs text-slate-800">{item.rationale}</p>
+                <p className="mt-1 text-xs" style={{ color: "var(--rz-ink)" }}>
+                  {item.rationale}
+                </p>
               </div>
             ))}
           </div>
@@ -349,37 +394,77 @@ export function LesenPlayer({
 
   return (
     <section aria-label="Lesen player" className="rz-enter mt-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4"
+        style={{
+          backgroundColor: "var(--rz-surface-subtle)",
+          borderColor: "var(--rz-lesen-border)",
+          borderTopWidth: 4,
+          borderTopColor: "var(--rz-lesen)",
+        }}
+      >
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
+          <p
+            className="text-xs font-semibold uppercase tracking-wider"
+            style={{ color: "var(--rz-lesen)" }}
+          >
             Lesen — {initialAttempt.set_id} ({initialAttempt.mode} mode)
           </p>
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-lg font-semibold" style={{ color: "var(--rz-ink)" }}>
             {activeTeil ? `Teil ${activeTeil.teil}: ${activeTeil.title}` : "Lesen"}
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 text-xs">
-          <span className="rounded-full bg-slate-800 px-3 py-1 font-medium text-slate-100">
+          <span
+            className="rz-badge"
+            style={{
+              backgroundColor: "var(--rz-surface)",
+              borderColor: "var(--rz-border)",
+              color: "var(--rz-ink)",
+            }}
+          >
             Answered: {answeredTotal}/{totalItems}
           </span>
           <span
-            className={`rounded-full px-3 py-1 font-mono ${
+            className={`rz-badge font-mono ${
               initialAttempt.mode !== "practice" && secondsClock <= 300
-                ? "rz-timer-urgent bg-amber-600 text-white"
-                : "bg-slate-800 text-slate-100"
+                ? "rz-timer-urgent"
+                : ""
             }`}
+            style={
+              initialAttempt.mode !== "practice" && secondsClock <= 300
+                ? {
+                    backgroundColor: "var(--rz-warning-bg)",
+                    borderColor: "var(--rz-warning-border)",
+                    color: "var(--rz-warning)",
+                  }
+                : {
+                    backgroundColor: "var(--rz-surface)",
+                    borderColor: "var(--rz-border)",
+                    color: "var(--rz-ink)",
+                  }
+            }
           >
             {initialAttempt.mode === "practice"
               ? `Time: ${formatClock(secondsClock)}`
               : `Left: ${formatClock(secondsClock)}`}
           </span>
           <span
-            className={`rounded-full px-3 py-1 transition-colors ${
+            className="rz-badge transition-colors"
+            style={
               saveStatus === "saved"
-                ? "bg-emerald-800 text-emerald-100"
-                : "bg-slate-700 text-slate-200"
-            }`}
+                ? {
+                    backgroundColor: "var(--rz-success-bg)",
+                    borderColor: "var(--rz-success-border)",
+                    color: "var(--rz-success)",
+                  }
+                : {
+                    backgroundColor: "var(--rz-surface)",
+                    borderColor: "var(--rz-border)",
+                    color: "var(--rz-text-muted)",
+                  }
+            }
           >
             {saveStatus === "saving"
               ? "Saving..."
@@ -417,10 +502,8 @@ export function LesenPlayer({
                   setSelectedAd(null);
                   setActiveTeilIndex(index);
                 }}
-                className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
-                  isCurrent
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                className={`rz-btn rz-btn-sm ${
+                  isCurrent ? "rz-btn-primary" : "rz-btn-secondary"
                 }`}
               >
                 Teil {t.teil} ({doneCount}/{t.items.length})
@@ -432,7 +515,7 @@ export function LesenPlayer({
         <button
           type="button"
           onClick={onExitLobby}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-slate-400"
+          className="rz-btn rz-btn-secondary rz-btn-sm"
         >
           Save &amp; exit
         </button>
@@ -441,7 +524,12 @@ export function LesenPlayer({
       {submitError && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="rounded-xl border px-4 py-3 text-sm"
+          style={{
+            backgroundColor: "var(--rz-danger-bg)",
+            borderColor: "var(--rz-danger-border)",
+            color: "var(--rz-danger)",
+          }}
         >
           {submitError}
         </div>
@@ -452,14 +540,26 @@ export function LesenPlayer({
           key={activeTeil.teil}
           className="rz-enter grid grid-cols-1 gap-5 lg:grid-cols-12"
         >
-          <article className="rounded-xl border border-slate-200 bg-slate-50 p-5 shadow-sm lg:col-span-6 lg:max-h-[34rem] lg:overflow-y-auto">
-            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <article
+            className="rounded-xl border p-5 lg:col-span-6 lg:max-h-[34rem] lg:overflow-y-auto"
+            style={{
+              backgroundColor: "var(--rz-surface-subtle)",
+              borderColor: "var(--rz-border)",
+            }}
+          >
+            <p
+              className="text-xs font-semibold uppercase tracking-wide"
+              style={{ color: "var(--rz-text-muted)" }}
+            >
               {activeTeil.text_type}
             </p>
-            <h3 className="mt-1 text-base font-semibold text-slate-900">
+            <h3 className="mt-1 text-base font-semibold" style={{ color: "var(--rz-ink)" }}>
               {activeTeil.title}
             </h3>
-            <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-800">
+            <p
+              className="mt-3 whitespace-pre-line text-sm leading-relaxed"
+              style={{ color: "var(--rz-text-secondary)" }}
+            >
               {activeTeil.body}
             </p>
           </article>
@@ -468,11 +568,8 @@ export function LesenPlayer({
             {activeTeil.items.map((item, idx) => {
               const currentVal = answers[item.id] ?? "";
               return (
-                <fieldset
-                  key={item.id}
-                  className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
-                >
-                  <legend className="px-1 text-sm font-semibold text-slate-900">
+                <fieldset key={item.id} className="rz-card p-4">
+                  <legend className="px-1 text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
                     {idx + 1}. {item.prompt}
                   </legend>
                   <div className="mt-2.5 space-y-2" role="radiogroup">
@@ -485,11 +582,20 @@ export function LesenPlayer({
                           role="radio"
                           aria-checked={selected}
                           onClick={() => updateChoice(item.id, optKey)}
-                          className={`rz-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                          className="rz-choice-btn flex min-h-[44px] w-full items-start gap-2.5 rounded-lg border px-3.5 py-2.5 text-left text-sm"
+                          style={
                             selected
-                              ? "border-slate-900 bg-slate-900 text-white"
-                              : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
-                          }`}
+                              ? {
+                                  backgroundColor: "var(--rz-brand)",
+                                  borderColor: "var(--rz-brand)",
+                                  color: "var(--rz-brand-fg)",
+                                }
+                              : {
+                                  backgroundColor: "var(--rz-surface-subtle)",
+                                  borderColor: "var(--rz-border)",
+                                  color: "var(--rz-ink)",
+                                }
+                          }
                         >
                           <span className="font-mono text-xs font-bold uppercase">
                             {optKey})
@@ -511,7 +617,14 @@ export function LesenPlayer({
 
       {activeTeil && activeTeil.teil === 4 && (
         <div key={activeTeil.teil} className="rz-enter space-y-4">
-          <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-sky-950">
+          <div
+            className="rounded-xl border px-4 py-2.5 text-xs"
+            style={{
+              backgroundColor: "var(--rz-lesen-bg)",
+              borderColor: "var(--rz-lesen-border)",
+              color: "var(--rz-lesen)",
+            }}
+          >
             <strong>How to match:</strong> Click/tap an ad (<code>a</code>–
             <code>f</code> or <code>X</code>) and click a person card, drag an ad
             onto a person, or focus a person card and press keys{" "}
@@ -521,7 +634,10 @@ export function LesenPlayer({
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             <div className="space-y-2.5 lg:col-span-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h3
+                className="text-sm font-semibold uppercase tracking-wide"
+                style={{ color: "var(--rz-text-secondary)" }}
+              >
                 Advertisements (a–f) &amp; X
               </h3>
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -543,13 +659,26 @@ export function LesenPlayer({
                           prev === ad.label ? null : ad.label,
                         )
                       }
-                      className={`rounded-xl border p-3.5 text-left transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                      className="rounded-xl border p-3.5 text-left transition"
+                      style={
                         isSelected
-                          ? "border-slate-900 bg-slate-900 text-white"
+                          ? {
+                              backgroundColor: "var(--rz-brand)",
+                              borderColor: "var(--rz-brand)",
+                              color: "var(--rz-brand-fg)",
+                            }
                           : placedPerson
-                            ? "border-slate-300 bg-slate-100 text-slate-600"
-                            : "border-slate-200 bg-white text-slate-900 hover:bg-slate-50"
-                      }`}
+                            ? {
+                                backgroundColor: "var(--rz-surface-muted)",
+                                borderColor: "var(--rz-border)",
+                                color: "var(--rz-text-muted)",
+                              }
+                            : {
+                                backgroundColor: "var(--rz-surface)",
+                                borderColor: "var(--rz-border)",
+                                color: "var(--rz-ink)",
+                              }
+                      }
                     >
                       <div className="flex items-center justify-between text-xs font-semibold">
                         <span className="uppercase">Ad {ad.label}</span>
@@ -579,18 +708,30 @@ export function LesenPlayer({
                 onClick={() =>
                   setSelectedAd((prev) => (prev === "X" ? null : "X"))
                 }
-                className={`w-full rounded-xl border px-4 py-3 text-left text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                className="min-h-[44px] w-full rounded-xl border px-4 py-3 text-left text-sm font-semibold transition"
+                style={
                   selectedAd === "X"
-                    ? "border-slate-900 bg-slate-900 text-white"
-                    : "border-slate-300 bg-slate-50 text-slate-900 hover:bg-slate-100"
-                }`}
+                    ? {
+                        backgroundColor: "var(--rz-brand)",
+                        borderColor: "var(--rz-brand)",
+                        color: "var(--rz-brand-fg)",
+                      }
+                    : {
+                        backgroundColor: "var(--rz-surface-subtle)",
+                        borderColor: "var(--rz-border-strong)",
+                        color: "var(--rz-ink)",
+                      }
+                }
               >
                 X — No matching ad (passt zu keiner Anzeige)
               </button>
             </div>
 
             <div className="space-y-3 lg:col-span-6">
-              <h3 className="text-sm font-semibold uppercase tracking-wide text-slate-600">
+              <h3
+                className="text-sm font-semibold uppercase tracking-wide"
+                style={{ color: "var(--rz-text-secondary)" }}
+              >
                 People &amp; Needs
               </h3>
               {activeTeil.items.map((item, idx) => {
@@ -615,14 +756,23 @@ export function LesenPlayer({
                         assignTeil4Match(item.id, selectedAd);
                       }
                     }}
-                    className={`rounded-xl border p-4 transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
-                      selectedAd
-                        ? "cursor-pointer border-sky-400 bg-sky-50/60"
-                        : "border-slate-200 bg-white"
+                    className={`rounded-xl border p-4 transition ${
+                      selectedAd ? "cursor-pointer" : ""
                     }`}
+                    style={
+                      selectedAd
+                        ? {
+                            backgroundColor: "var(--rz-lesen-bg)",
+                            borderColor: "var(--rz-lesen)",
+                          }
+                        : {
+                            backgroundColor: "var(--rz-surface)",
+                            borderColor: "var(--rz-border)",
+                          }
+                    }
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-sm font-semibold text-slate-900">
+                      <p className="text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
                         {idx + 1}. {item.person_name}
                       </p>
                       <div className="flex items-center gap-2">
@@ -639,7 +789,8 @@ export function LesenPlayer({
                           onChange={(e) =>
                             assignTeil4Match(item.id, e.target.value)
                           }
-                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-400"
+                          className="rz-input py-1 text-xs font-semibold"
+                          style={{ width: "auto" }}
                         >
                           <option value="">-- Choose --</option>
                           {activeTeil.ads.map((ad) => (
@@ -656,17 +807,17 @@ export function LesenPlayer({
                               e.stopPropagation();
                               assignTeil4Match(item.id, "");
                             }}
-                            className="rounded border border-slate-300 px-2 py-1 text-xs text-slate-700 hover:bg-slate-100"
+                            className="rz-btn rz-btn-secondary rz-btn-sm"
                           >
                             Clear
                           </button>
                         )}
                       </div>
                     </div>
-                    <p className="mt-1.5 text-sm text-slate-700">
+                    <p className="mt-1.5 text-sm" style={{ color: "var(--rz-text-secondary)" }}>
                       {item.situation}
                     </p>
-                    <p className="mt-2 text-xs font-semibold text-slate-600">
+                    <p className="mt-2 text-xs font-semibold" style={{ color: "var(--rz-text-muted)" }}>
                       Assigned:{" "}
                       {assigned
                         ? assigned === "X"
@@ -682,13 +833,13 @@ export function LesenPlayer({
         </div>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="rz-card flex flex-wrap items-center justify-between gap-3 p-4">
         <div className="flex gap-2">
           <button
             type="button"
             disabled={activeTeilIndex === 0}
             onClick={() => setActiveTeilIndex((i) => Math.max(0, i - 1))}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+            className="rz-btn rz-btn-secondary rz-btn-sm"
           >
             Previous Teil
           </button>
@@ -698,7 +849,7 @@ export function LesenPlayer({
             onClick={() =>
               setActiveTeilIndex((i) => Math.min(teile.length - 1, i + 1))
             }
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+            className="rz-btn rz-btn-secondary rz-btn-sm"
           >
             Next Teil
           </button>
@@ -708,7 +859,7 @@ export function LesenPlayer({
           type="button"
           disabled={submitting}
           onClick={() => void handleSubmit()}
-          className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white hover:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-slate-500 disabled:opacity-50"
+          className="rz-btn rz-btn-primary"
         >
           {submitting ? "Submitting..." : "Submit Lesen"}
         </button>

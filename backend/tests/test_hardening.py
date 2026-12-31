@@ -53,6 +53,7 @@ def test_prod_logging_suppresses_transcript_text_at_info(
     mock_http = httpx.AsyncClient(transport=transport)
     cfg = Settings(
         app_env="prod",
+        cookie_secure=False,
         secret_key="strong-prod-secret",
         invite_codes=["code1"],
         registration_codes=["prod-test-reg-code"],

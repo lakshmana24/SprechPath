@@ -1,5 +1,5 @@
 // Draft for owner review
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   applyTheme,
   getStoredThemeMode,
@@ -99,6 +99,12 @@ export function PreferencesPage({
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    if (authUser?.timezone) {
+      setTimezone(authUser.timezone);
+    }
+  }, [authUser?.timezone]);
+
   function handleThemeChange(next: ThemeMode) {
     setThemeMode(next);
     saveAndApplyTheme(next);
@@ -194,7 +200,7 @@ export function PreferencesPage({
           <Button
             variant="primary"
             size="sm"
-            disabled={saving || !authUser?.id}
+            disabled={saving}
             onClick={() => void handleSaveTimezone()}
           >
             {saving ? "Saving..." : "Save timezone"}
@@ -228,6 +234,15 @@ export function ProfilePage({
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!authUser) {
+      return;
+    }
+    setDisplayName(authUser.display_name || "");
+    setAvatarId(authUser.avatar_id || "avatar-01");
+    setTimezone(authUser.timezone || "UTC");
+  }, [authUser]);
 
   const flatProfiles =
     catalog?.languages.flatMap((lang) =>
@@ -359,7 +374,7 @@ export function ProfilePage({
               {savedMsg}
             </p>
           )}
-          <Button type="submit" variant="primary" disabled={saving || !authUser?.id}>
+          <Button type="submit" variant="primary" disabled={saving}>
             {saving ? "Saving..." : "Save profile"}
           </Button>
         </form>

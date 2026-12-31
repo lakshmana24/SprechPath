@@ -168,10 +168,10 @@ def is_localhost_host(host: str | None) -> bool:
 
 def cookie_secure_for_request(request: Request, settings: Settings) -> bool:
     """Set Secure flag when configured or when served off localhost."""
-    if settings.cookie_secure:
-        return True
     if settings.app_env.strip().lower() == "test":
         return False
+    if settings.cookie_secure:
+        return True
     return not is_localhost_host(request.url.hostname)
 
 
@@ -282,10 +282,22 @@ def _get_serializer(settings: Settings) -> URLSafeTimedSerializer:
     return URLSafeTimedSerializer(settings.secret_key, salt=_SESSION_SALT)
 
 
-def create_session_token(display_name: str, settings: Settings) -> str:
+def create_session_token(
+    display_name: str,
+    settings: Settings,
+    *,
+    avatar_id: str = "avatar-01",
+    timezone: str = "UTC",
+) -> str:
     """Sign a legacy session payload (non-prod invite-code compatibility)."""
     serializer = _get_serializer(settings)
-    return serializer.dumps({"display_name": display_name})
+    return serializer.dumps(
+        {
+            "display_name": display_name,
+            "avatar_id": avatar_id,
+            "timezone": timezone,
+        }
+    )
 
 
 def read_session_token(token: str, settings: Settings) -> SessionUser | None:
@@ -303,7 +315,19 @@ def read_session_token(token: str, settings: Settings) -> SessionUser | None:
     display_name = payload.get("display_name")
     if not isinstance(display_name, str) or not display_name.strip():
         return None
-    return SessionUser(display_name=display_name.strip())
+    raw_avatar = payload.get("avatar_id")
+    avatar_id = (
+        raw_avatar.strip()
+        if isinstance(raw_avatar, str) and raw_avatar.strip()
+        else "avatar-01"
+    )
+    raw_tz = payload.get("timezone")
+    tz = raw_tz.strip() if isinstance(raw_tz, str) and raw_tz.strip() else "UTC"
+    return SessionUser(
+        display_name=display_name.strip(),
+        avatar_id=avatar_id,
+        timezone=tz,
+    )
 
 
 def resolve_user_from_cookie(

@@ -431,7 +431,13 @@ export function HoerenPlayer({
     const ringOffset = ringCircumference * (1 - ringPct / 100);
 
     return (
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5"
+        style={{
+          backgroundColor: "var(--rz-surface-subtle)",
+          borderColor: "var(--rz-border)",
+        }}
+      >
         <div className="flex flex-wrap items-center gap-3">
           <button
             type="button"
@@ -450,10 +456,8 @@ export function HoerenPlayer({
                   ? `Play again (${label})`
                   : `Play ${label}`
             }
-            className={`rz-choice-btn inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-3.5 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${
-              isPlaying
-                ? "bg-rose-700 text-white hover:bg-rose-600"
-                : "bg-slate-900 text-white hover:bg-slate-800"
+            className={`rz-choice-btn rz-btn rz-btn-sm ${
+              isPlaying ? "rz-btn-danger" : "rz-btn-primary"
             }`}
           >
             <svg
@@ -508,33 +512,37 @@ export function HoerenPlayer({
               <span
                 key={idx}
                 className={`w-1 rounded-full ${
-                  isPlaying
-                    ? "rz-wave-bar-auto h-5 bg-sky-600"
-                    : "h-1.5 bg-slate-300"
+                  isPlaying ? "rz-wave-bar-auto h-5" : "h-1.5"
                 }`}
-                style={
-                  isPlaying ? { animationDelay: `${delayMs}ms` } : undefined
-                }
+                style={{
+                  backgroundColor: isPlaying
+                    ? "var(--rz-hoeren)"
+                    : "var(--rz-border-strong)",
+                  ...(isPlaying ? { animationDelay: `${delayMs}ms` } : {}),
+                }}
               />
             ))}
           </div>
 
           {repeatWait?.clipId === clipId && (
-            <div className="flex flex-wrap items-center gap-2 text-xs text-sky-900">
+            <div
+              className="flex flex-wrap items-center gap-2 text-xs"
+              style={{ color: "var(--rz-hoeren)" }}
+            >
               <span>
                 Pause before repeat: <strong>{repeatWait.secondsLeft}s</strong>
               </span>
               <button
                 type="button"
                 onClick={() => void playClip(clipId)}
-                className="rounded border border-sky-300 bg-white px-2.5 py-1 font-medium text-sky-900 hover:bg-sky-100"
+                className="rz-btn rz-btn-secondary rz-btn-sm"
               >
                 Play now
               </button>
               <button
                 type="button"
                 onClick={stopAudioPlayback}
-                className="rounded border border-slate-300 bg-white px-2.5 py-1 font-medium text-slate-700 hover:bg-slate-100"
+                className="rz-btn rz-btn-ghost rz-btn-sm"
               >
                 Cancel
               </button>
@@ -550,24 +558,44 @@ export function HoerenPlayer({
                 return (
                   <span
                     key={idx}
-                    className={`h-2.5 w-2.5 rounded-full border ${
+                    className="h-2.5 w-2.5 rounded-full border"
+                    style={
                       dotRemaining
-                        ? "border-emerald-600 bg-emerald-500"
-                        : "border-slate-400 bg-transparent"
-                    }`}
+                        ? {
+                            backgroundColor: "var(--rz-success)",
+                            borderColor: "var(--rz-success)",
+                          }
+                        : {
+                            backgroundColor: "transparent",
+                            borderColor: "var(--rz-border-strong)",
+                          }
+                    }
                   />
                 );
               })}
             </span>
           )}
           <span
-            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+            className="rz-badge"
+            style={
               exhausted
-                ? "border-slate-300 bg-slate-200 text-slate-600"
+                ? {
+                    backgroundColor: "var(--rz-surface-muted)",
+                    borderColor: "var(--rz-border)",
+                    color: "var(--rz-text-muted)",
+                  }
                 : remaining === 1
-                  ? "border-amber-300 bg-amber-50 text-amber-900"
-                  : "border-emerald-300 bg-emerald-50 text-emerald-900"
-            }`}
+                  ? {
+                      backgroundColor: "var(--rz-warning-bg)",
+                      borderColor: "var(--rz-warning-border)",
+                      color: "var(--rz-warning)",
+                    }
+                  : {
+                      backgroundColor: "var(--rz-success-bg)",
+                      borderColor: "var(--rz-success-border)",
+                      color: "var(--rz-success)",
+                    }
+            }
           >
             {remaining === null
               ? `Practice · played ${used}×`
@@ -604,27 +632,58 @@ export function HoerenPlayer({
 
   return (
     <section className="rz-enter mt-6 space-y-5" aria-label="Hören practice player">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-900 px-5 py-4 text-white">
+      <div
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-5 py-4"
+        style={{
+          backgroundColor: "var(--rz-surface-subtle)",
+          borderColor: "var(--rz-hoeren-border)",
+          borderTopWidth: 4,
+          borderTopColor: "var(--rz-hoeren)",
+        }}
+      >
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-slate-300">
+          <p
+            className="text-xs font-semibold uppercase tracking-wider"
+            style={{ color: "var(--rz-hoeren)" }}
+          >
             Hören · {initialAttempt.set_id} ·{" "}
             {initialAttempt.mode === "practice" ? "Practice Mode" : "Exam Mode"}
           </p>
-          <h2 className="text-lg font-semibold">
+          <h2 className="text-lg font-semibold" style={{ color: "var(--rz-ink)" }}>
             Teil {activeTeil?.teil ?? 1} — Goethe-Zertifikat A2 Format
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          <span className="rounded-full bg-slate-800 px-3 py-1 font-medium text-slate-100">
+          <span
+            className="rz-badge"
+            style={{
+              backgroundColor: "var(--rz-surface)",
+              borderColor: "var(--rz-border)",
+              color: "var(--rz-ink)",
+            }}
+          >
             Answered: {answeredCount}/{totalItems}
           </span>
           <span
-            className={`rounded-full px-3 py-1 font-mono ${
+            className={`rz-badge font-mono ${
               initialAttempt.mode !== "practice" && secondsClock <= 300
-                ? "rz-timer-urgent bg-amber-600 text-white"
-                : "bg-slate-800 text-slate-100"
+                ? "rz-timer-urgent"
+                : ""
             }`}
+            style={
+              initialAttempt.mode !== "practice" && secondsClock <= 300
+                ? {
+                    backgroundColor: "var(--rz-warning-bg)",
+                    borderColor: "var(--rz-warning-border)",
+                    color: "var(--rz-warning)",
+                  }
+                : {
+                    backgroundColor: "var(--rz-surface)",
+                    borderColor: "var(--rz-border)",
+                    color: "var(--rz-ink)",
+                  }
+            }
           >
             {initialAttempt.mode === "practice"
               ? `Elapsed ${formatClock(secondsClock)}`
@@ -632,11 +691,20 @@ export function HoerenPlayer({
           </span>
           {!result && (
             <span
-              className={`rounded-full px-3 py-1 transition-colors ${
+              className="rz-badge transition-colors"
+              style={
                 saveStatus === "saved"
-                  ? "bg-emerald-800 text-emerald-100"
-                  : "bg-slate-800 text-slate-200"
-              }`}
+                  ? {
+                      backgroundColor: "var(--rz-success-bg)",
+                      borderColor: "var(--rz-success-border)",
+                      color: "var(--rz-success)",
+                    }
+                  : {
+                      backgroundColor: "var(--rz-surface)",
+                      borderColor: "var(--rz-border)",
+                      color: "var(--rz-text-muted)",
+                    }
+              }
             >
               {saveStatus === "saving"
                 ? "Saving..."
@@ -658,7 +726,14 @@ export function HoerenPlayer({
         />
       )}
 
-      <div className="rounded-xl border border-sky-200 bg-sky-50 px-4 py-2.5 text-xs text-sky-900">
+      <div
+        className="rounded-xl border px-4 py-2.5 text-xs"
+        style={{
+          backgroundColor: "var(--rz-hoeren-bg)",
+          borderColor: "var(--rz-hoeren-border)",
+          color: "var(--rz-hoeren)",
+        }}
+      >
         <strong>Format note:</strong> Official Goethe-Zertifikat A2 Hören Teil 2
         and Teil 3 use pictures; Rumzhi uses icons with short German labels
         as an accessible substitute. Practice estimate only, not an official
@@ -666,7 +741,14 @@ export function HoerenPlayer({
       </div>
 
       {ttsNotice && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs text-amber-900">
+        <div
+          className="rounded-xl border px-4 py-2.5 text-xs"
+          style={{
+            backgroundColor: "var(--rz-warning-bg)",
+            borderColor: "var(--rz-warning-border)",
+            color: "var(--rz-warning)",
+          }}
+        >
           {ttsNotice}
         </div>
       )}
@@ -674,30 +756,40 @@ export function HoerenPlayer({
       {audioError && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+          className="rounded-xl border px-4 py-3 text-sm"
+          style={{
+            backgroundColor: "var(--rz-danger-bg)",
+            borderColor: "var(--rz-danger-border)",
+            color: "var(--rz-danger)",
+          }}
         >
           {audioError}
         </div>
       )}
 
       {result && (
-        <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-4">
+        <div className="rz-card space-y-4 p-6">
+          <div
+            className="flex flex-wrap items-center justify-between gap-4 border-b pb-4"
+            style={{ borderColor: "var(--rz-border)" }}
+          >
             <div>
-              <h3 className="text-lg font-semibold text-slate-900">
+              <h3 className="text-lg font-semibold" style={{ color: "var(--rz-ink)" }}>
                 Hören Result ({result.mode === "practice" ? "Practice" : "Exam"})
               </h3>
-              <p className="mt-1 text-xs text-slate-600">{result.disclaimer}</p>
+              <p className="mt-1 text-xs" style={{ color: "var(--rz-text-muted)" }}>
+                {result.disclaimer}
+              </p>
             </div>
             <div className="text-right">
-              <p className="text-2xl font-bold text-slate-900">
+              <p className="text-2xl font-bold" style={{ color: "var(--rz-ink)" }}>
                 <AnimatedCounter
                   value={result.scaled_score}
                   decimals={result.scaled_score % 1 === 0 ? 0 : 2}
                   suffix={` / ${result.max_scaled}`}
                 />
               </p>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs" style={{ color: "var(--rz-text-muted)" }}>
                 Raw:{" "}
                 <AnimatedCounter
                   value={result.raw_score}
@@ -709,7 +801,14 @@ export function HoerenPlayer({
           </div>
 
           {result.feedback_hidden ? (
-            <p className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
+            <p
+              className="rounded-lg border px-4 py-3 text-sm"
+              style={{
+                backgroundColor: "var(--rz-surface-subtle)",
+                borderColor: "var(--rz-border)",
+                color: "var(--rz-text-secondary)",
+              }}
+            >
               Exam mode hides item-by-item rationales. Any incorrect answers were
               added to your mistake bank.
             </p>
@@ -718,22 +817,40 @@ export function HoerenPlayer({
               {result.items.map((item) => (
                 <div
                   key={item.item_id}
-                  className={`rounded-lg border px-4 py-3 text-sm ${
+                  className="rounded-lg border px-4 py-3 text-sm"
+                  style={
                     item.correct
-                      ? "border-emerald-200 bg-emerald-50/60"
-                      : "border-rose-200 bg-rose-50/60"
-                  }`}
+                      ? {
+                          backgroundColor: "var(--rz-success-bg)",
+                          borderColor: "var(--rz-success-border)",
+                          color: "var(--rz-ink)",
+                        }
+                      : {
+                          backgroundColor: "var(--rz-danger-bg)",
+                          borderColor: "var(--rz-danger-border)",
+                          color: "var(--rz-ink)",
+                        }
+                  }
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-semibold text-slate-900">
+                    <span className="font-semibold" style={{ color: "var(--rz-ink)" }}>
                       Teil {item.teil} · {item.item_id}
                     </span>
                     <span
-                      className={`rounded px-2 py-0.5 text-xs font-semibold ${
+                      className="rz-badge"
+                      style={
                         item.correct
-                          ? "bg-emerald-100 text-emerald-900"
-                          : "bg-rose-100 text-rose-900"
-                      }`}
+                          ? {
+                              backgroundColor: "var(--rz-surface)",
+                              borderColor: "var(--rz-success-border)",
+                              color: "var(--rz-success)",
+                            }
+                          : {
+                              backgroundColor: "var(--rz-surface)",
+                              borderColor: "var(--rz-danger-border)",
+                              color: "var(--rz-danger)",
+                            }
+                      }
                     >
                       {item.correct
                         ? "Correct (1 pt)"
@@ -744,12 +861,14 @@ export function HoerenPlayer({
                             : "Incorrect (0 pts)"}
                     </span>
                   </div>
-                  <p className="mt-1 text-xs text-slate-700">
+                  <p className="mt-1 text-xs" style={{ color: "var(--rz-text-secondary)" }}>
                     Your answer:{" "}
                     <strong>{item.user_answer || "(none)"}</strong> · Key:{" "}
                     <strong>{item.correct_answer}</strong>
                   </p>
-                  <p className="mt-1 text-xs text-slate-600">{item.rationale}</p>
+                  <p className="mt-1 text-xs" style={{ color: "var(--rz-text-muted)" }}>
+                    {item.rationale}
+                  </p>
                 </div>
               ))}
             </div>
@@ -758,7 +877,7 @@ export function HoerenPlayer({
           <button
             type="button"
             onClick={onExitLobby}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-slate-800"
+            className="rz-btn rz-btn-primary rz-btn-sm"
           >
             Back to Home
           </button>
@@ -783,10 +902,8 @@ export function HoerenPlayer({
                     setActiveTeilIndex(idx);
                     setSelectedOption(null);
                   }}
-                  className={`rounded-lg border px-3.5 py-2 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
-                    active
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  className={`rz-btn rz-btn-sm ${
+                    active ? "rz-btn-primary" : "rz-btn-secondary"
                   }`}
                 >
                   Teil {t.teil} ({partAnswered}/{t.items.length})
@@ -801,12 +918,9 @@ export function HoerenPlayer({
                 const cid = clipIdFor(payload.set_id, 1, item.id);
                 const chosen = answers[item.id] ?? "";
                 return (
-                  <div
-                    key={item.id}
-                    className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-                  >
+                  <div key={item.id} className="rz-card space-y-3 p-5">
                     {renderPlayControl(cid, `Announcement ${idx + 1}`)}
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
                       {idx + 1}. {item.prompt}
                     </p>
                     <div className="space-y-1.5">
@@ -816,11 +930,20 @@ export function HoerenPlayer({
                           type="button"
                           onClick={() => updateAnswer(item.id, letter)}
                           aria-pressed={chosen === letter}
-                          className={`rz-choice-btn flex w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                          className="rz-choice-btn flex min-h-[44px] w-full items-start gap-2.5 rounded-lg border px-3 py-2 text-left text-xs"
+                          style={
                             chosen === letter
-                              ? "border-slate-900 bg-slate-900 text-white"
-                              : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
-                          }`}
+                              ? {
+                                  backgroundColor: "var(--rz-brand)",
+                                  borderColor: "var(--rz-brand)",
+                                  color: "var(--rz-brand-fg)",
+                                }
+                              : {
+                                  backgroundColor: "var(--rz-surface-subtle)",
+                                  borderColor: "var(--rz-border)",
+                                  color: "var(--rz-ink)",
+                                }
+                          }
                         >
                           <span className="font-bold uppercase">{letter})</span>
                           <span>{item.options[letter]}</span>
@@ -834,15 +957,12 @@ export function HoerenPlayer({
           )}
 
           {activeTeil && activeTeil.teil === 2 && (
-            <div
-              key={activeTeil.teil}
-              className="rz-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
+            <div key={activeTeil.teil} className="rz-enter rz-card space-y-4 p-5">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold" style={{ color: "var(--rz-ink)" }}>
                   {activeTeil.title}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                   Listen once. Match each question to a unique option (a–i). Tap
                   an option card then tap a question, or choose from the menu.
                 </p>
@@ -856,7 +976,12 @@ export function HoerenPlayer({
               {teil2DuplicateLetters.size > 0 && (
                 <div
                   role="alert"
-                  className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900"
+                  className="rounded-lg border px-4 py-2.5 text-xs"
+                  style={{
+                    backgroundColor: "var(--rz-warning-bg)",
+                    borderColor: "var(--rz-warning-border)",
+                    color: "var(--rz-warning)",
+                  }}
                 >
                   Option(s){" "}
                   <strong>
@@ -871,7 +996,10 @@ export function HoerenPlayer({
 
               <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
                 <div className="space-y-2 lg:col-span-6">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <p
+                    className="text-xs font-semibold uppercase tracking-wider"
+                    style={{ color: "var(--rz-text-muted)" }}
+                  >
                     Options (a–i)
                   </p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -895,21 +1023,37 @@ export function HoerenPlayer({
                             )
                           }
                           aria-pressed={active}
-                          className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                          className="flex min-h-[44px] items-center gap-2 rounded-lg border px-3 py-2 text-left text-xs transition"
+                          style={
                             active
-                              ? "border-sky-600 bg-sky-50 ring-2 ring-sky-200"
+                              ? {
+                                  backgroundColor: "var(--rz-hoeren-bg)",
+                                  borderColor: "var(--rz-hoeren)",
+                                  color: "var(--rz-ink)",
+                                }
                               : usedCount > 0
-                                ? "border-slate-300 bg-slate-50"
-                                : "border-slate-200 bg-white hover:bg-slate-50"
-                          }`}
+                                ? {
+                                    backgroundColor: "var(--rz-surface-muted)",
+                                    borderColor: "var(--rz-border-strong)",
+                                    color: "var(--rz-text-muted)",
+                                  }
+                                : {
+                                    backgroundColor: "var(--rz-surface)",
+                                    borderColor: "var(--rz-border)",
+                                    color: "var(--rz-ink)",
+                                  }
+                          }
                         >
                           <span className="text-base" aria-hidden="true">
                             {opt.icon}
                           </span>
-                          <span className="font-bold uppercase text-slate-700">
+                          <span
+                            className="font-bold uppercase"
+                            style={{ color: "var(--rz-text-secondary)" }}
+                          >
                             {letter})
                           </span>
-                          <span className="flex-1 text-slate-900">
+                          <span className="flex-1" style={{ color: "var(--rz-ink)" }}>
                             {opt.label}
                           </span>
                         </button>
@@ -919,7 +1063,10 @@ export function HoerenPlayer({
                 </div>
 
                 <div className="space-y-3 lg:col-span-6">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                  <p
+                    className="text-xs font-semibold uppercase tracking-wider"
+                    style={{ color: "var(--rz-text-muted)" }}
+                  >
                     Questions
                   </p>
                   {activeTeil.items.map((item, idx) => {
@@ -930,13 +1077,20 @@ export function HoerenPlayer({
                     return (
                       <div
                         key={item.id}
-                        className={`rounded-lg border p-3 ${
+                        className="rounded-lg border p-3"
+                        style={
                           isDup
-                            ? "border-amber-300 bg-amber-50/50"
-                            : "border-slate-200 bg-slate-50"
-                        }`}
+                            ? {
+                                backgroundColor: "var(--rz-warning-bg)",
+                                borderColor: "var(--rz-warning-border)",
+                              }
+                            : {
+                                backgroundColor: "var(--rz-surface-subtle)",
+                                borderColor: "var(--rz-border)",
+                              }
+                        }
                       >
-                        <p className="text-xs font-semibold text-slate-900">
+                        <p className="text-xs font-semibold" style={{ color: "var(--rz-ink)" }}>
                           {idx + 1}. {item.prompt}
                         </p>
                         <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -946,7 +1100,7 @@ export function HoerenPlayer({
                             onChange={(e) =>
                               updateAnswer(item.id, e.target.value)
                             }
-                            className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-slate-500"
+                            className="rz-input flex-1 py-1.5 text-xs"
                           >
                             <option value="">-- Choose a–i --</option>
                             {Object.entries(activeTeil.options).map(
@@ -965,7 +1119,7 @@ export function HoerenPlayer({
                                 updateAnswer(item.id, selectedOption);
                                 setSelectedOption(null);
                               }}
-                              className="rounded-lg border border-sky-400 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-900 hover:bg-sky-100"
+                              className="rz-btn rz-btn-secondary rz-btn-sm"
                             >
                               Place {selectedOption.toUpperCase()}
                             </button>
@@ -985,12 +1139,9 @@ export function HoerenPlayer({
                 const cid = clipIdFor(payload.set_id, 3, item.id);
                 const chosen = answers[item.id] ?? "";
                 return (
-                  <div
-                    key={item.id}
-                    className="space-y-3 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-                  >
+                  <div key={item.id} className="rz-card space-y-3 p-5">
                     {renderPlayControl(cid, `Dialogue ${idx + 1}`)}
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold" style={{ color: "var(--rz-ink)" }}>
                       {idx + 1}. {item.prompt}
                     </p>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -1002,11 +1153,20 @@ export function HoerenPlayer({
                             type="button"
                             onClick={() => updateAnswer(item.id, letter)}
                             aria-pressed={chosen === letter}
-                            className={`rz-choice-btn flex items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs focus:outline-none focus:ring-2 focus:ring-slate-500 ${
+                            className="rz-choice-btn flex min-h-[44px] items-center gap-2 rounded-lg border px-3 py-2.5 text-left text-xs"
+                            style={
                               chosen === letter
-                                ? "border-slate-900 bg-slate-900 text-white"
-                                : "border-slate-200 bg-slate-50 text-slate-800 hover:bg-slate-100"
-                            }`}
+                                ? {
+                                    backgroundColor: "var(--rz-brand)",
+                                    borderColor: "var(--rz-brand)",
+                                    color: "var(--rz-brand-fg)",
+                                  }
+                                : {
+                                    backgroundColor: "var(--rz-surface-subtle)",
+                                    borderColor: "var(--rz-border)",
+                                    color: "var(--rz-ink)",
+                                  }
+                            }
                           >
                             <span className="text-lg" aria-hidden="true">
                               {opt.icon}
@@ -1028,15 +1188,12 @@ export function HoerenPlayer({
           )}
 
           {activeTeil && activeTeil.teil === 4 && (
-            <div
-              key={activeTeil.teil}
-              className="rz-enter space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
-            >
+            <div key={activeTeil.teil} className="rz-enter rz-card space-y-4 p-5">
               <div>
-                <h3 className="text-base font-semibold text-slate-900">
+                <h3 className="text-base font-semibold" style={{ color: "var(--rz-ink)" }}>
                   {activeTeil.title}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600">
+                <p className="mt-1 text-xs" style={{ color: "var(--rz-text-muted)" }}>
                   Radio interview (2 plays). Decide whether each statement is
                   Richtig or Falsch.
                 </p>
@@ -1053,9 +1210,13 @@ export function HoerenPlayer({
                   return (
                     <div
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-3"
+                      style={{
+                        backgroundColor: "var(--rz-surface-subtle)",
+                        borderColor: "var(--rz-border)",
+                      }}
                     >
-                      <p className="flex-1 text-sm text-slate-900">
+                      <p className="flex-1 text-sm" style={{ color: "var(--rz-ink)" }}>
                         {idx + 1}. {item.statement}
                       </p>
                       <div className="flex gap-2">
@@ -1065,10 +1226,8 @@ export function HoerenPlayer({
                             type="button"
                             aria-pressed={chosen === choice}
                             onClick={() => updateAnswer(item.id, choice)}
-                            className={`rz-choice-btn rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize focus:outline-none focus:ring-2 focus:ring-slate-500 ${
-                              chosen === choice
-                                ? "border-slate-900 bg-slate-900 text-white"
-                                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-100"
+                            className={`rz-choice-btn rz-btn rz-btn-sm capitalize ${
+                              chosen === choice ? "rz-btn-primary" : "rz-btn-secondary"
                             }`}
                           >
                             {choice}
@@ -1085,19 +1244,24 @@ export function HoerenPlayer({
           {submitError && (
             <p
               role="alert"
-              className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-xs text-rose-800"
+              className="rounded-lg border px-4 py-2 text-xs"
+              style={{
+                backgroundColor: "var(--rz-danger-bg)",
+                borderColor: "var(--rz-danger-border)",
+                color: "var(--rz-danger)",
+              }}
             >
               {submitError}
             </p>
           )}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+          <div className="rz-card flex flex-wrap items-center justify-between gap-3 px-5 py-4">
             <div className="flex gap-2">
               <button
                 type="button"
                 disabled={activeTeilIndex === 0}
                 onClick={() => setActiveTeilIndex((i) => Math.max(0, i - 1))}
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+                className="rz-btn rz-btn-secondary rz-btn-sm"
               >
                 Previous Teil
               </button>
@@ -1107,7 +1271,7 @@ export function HoerenPlayer({
                 onClick={() =>
                   setActiveTeilIndex((i) => Math.min(teile.length - 1, i + 1))
                 }
-                className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-100 disabled:opacity-40"
+                className="rz-btn rz-btn-secondary rz-btn-sm"
               >
                 Next Teil
               </button>
@@ -1117,7 +1281,7 @@ export function HoerenPlayer({
               <button
                 type="button"
                 onClick={onExitLobby}
-                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                className="rz-btn rz-btn-secondary rz-btn-sm"
               >
                 Save &amp; exit
               </button>
@@ -1125,7 +1289,7 @@ export function HoerenPlayer({
                 type="button"
                 disabled={submitting}
                 onClick={() => void handleSubmit()}
-                className="rounded-lg bg-slate-900 px-5 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                className="rz-btn rz-btn-primary rz-btn-sm"
               >
                 {submitting ? "Submitting..." : "Submit Hören"}
               </button>

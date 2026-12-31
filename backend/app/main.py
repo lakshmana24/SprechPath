@@ -1102,35 +1102,136 @@ def create_app(
     async def update_user_profile_route(
         payload: UserProfileUpdateRequest,
         request: Request,
+        response: Response,
         user: SessionUser = Depends(get_current_user),
     ) -> dict[str, object]:
         """Update the signed-in user's display name, avatar preset, or saved timezone."""
-        if not user.user_id:
+        clean_name = (
+            payload.display_name.strip() if payload.display_name is not None else None
+        )
+        if clean_name is not None and not clean_name:
             raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="Account profile editing requires a registered account.",
+                status_code=status.HTTP_422_DETAIL if hasattr(status, "HTTP_422_DETAIL") else 422,
+                detail="Display name cannot be blank.",
             )
-        from app.db import UserRow as _UserRow
+        clean_avatar = (
+            payload.avatar_id.strip()[:32] if payload.avatar_id is not None else None
+        )
+        clean_tz = (
+            (payload.timezone.strip() or "UTC")
+            if payload.timezone is not None
+            else None
+        )
+
+        if not user.user_id:
+            if cfg.app_env.strip().lower() == "prod":
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Account profile editing requires a registered account.",
+                )
+            next_name = clean_name if clean_name is not None else user.display_name
+            next_avatar = clean_avatar if clean_avatar is not None else user.avatar_id
+            next_tz = clean_tz if clean_tz is not None else user.timezone
+            new_token = create_session_token(
+                next_name,
+                cfg,
+                avatar_id=next_avatar,
+                timezone=next_tz,
+            )
+            response.set_cookie(
+                key=cfg.session_cookie_name,
+                value=new_token,
+                max_age=cfg.session_max_age_seconds,
+                httponly=True,
+                samesite="lax",
+                secure=cookie_secure_for_request(request, cfg),
+                path="/",
+            )
+            return _user_payload(
+                SessionUser(
+                    display_name=next_name,
+                    avatar_id=next_avatar,
+                    timezone=next_tz,
+                )
+            )
+
+        from app.db import (
+            AttemptRow as _AttemptRow,
+            ExamSessionRow as _ExamSessionRow,
+            MistakeRow as _MistakeRow,
+            MockExamRow as _MockExamRow,
+            UserExamRow as _UserExamRow,
+            UserRow as _UserRow,
+        )
 
         db_factory = request.app.state.db_session_factory
         with db_factory() as db:
             row = db.get(_UserRow, user.user_id)
             if row is None:
                 raise HTTPException(status_code=404, detail="User not found.")
-            if payload.display_name is not None:
-                clean_name = payload.display_name.strip()
-                if not clean_name:
-                    raise HTTPException(
-                        status_code=422, detail="Display name cannot be blank."
-                    )
+            old_name = row.display_name
+            if clean_name is not None:
                 row.display_name = clean_name
-            if payload.avatar_id is not None:
-                row.avatar_id = payload.avatar_id.strip()
-            if payload.timezone is not None:
-                row.timezone = payload.timezone.strip() or "UTC"
+            if clean_avatar is not None:
+                row.avatar_id = clean_avatar
+            if clean_tz is not None:
+                row.timezone = clean_tz
+            if clean_name is not None and clean_name != old_name:
+                from sqlalchemy import or_ as _or
+
+                db.query(_ExamSessionRow).filter(
+                    _or(
+                        _ExamSessionRow.user_id == row.id,
+                        _ExamSessionRow.display_name == old_name,
+                    )
+                ).update({"display_name": clean_name, "user_id": row.id})
+                db.query(_AttemptRow).filter(
+                    _or(
+                        _AttemptRow.user_id == row.id,
+                        _AttemptRow.user_display_name == old_name,
+                    )
+                ).update({"user_display_name": clean_name, "user_id": row.id})
+                db.query(_MistakeRow).filter(
+                    _or(
+                        _MistakeRow.user_id == row.id,
+                        _MistakeRow.user_display_name == old_name,
+                    )
+                ).update({"user_display_name": clean_name, "user_id": row.id})
+                db.query(_MockExamRow).filter(
+                    _or(
+                        _MockExamRow.user_id == row.id,
+                        _MockExamRow.user_display_name == old_name,
+                    )
+                ).update({"user_display_name": clean_name, "user_id": row.id})
+                # Migrate enrolled-exam keys unless target name already exists.
+                existing_target = {
+                    r.profile_id
+                    for r in db.query(_UserExamRow)
+                    .filter(_UserExamRow.user_id == clean_name)
+                    .all()
+                }
+                for ue in (
+                    db.query(_UserExamRow)
+                    .filter(_UserExamRow.user_id == old_name)
+                    .all()
+                ):
+                    if ue.profile_id in existing_target:
+                        db.delete(ue)
+                    else:
+                        ue.user_id = clean_name
             db.commit()
             db.refresh(row)
-            return _user_payload(row)
+            return _user_payload(
+                SessionUser(
+                    user_id=row.id,
+                    username=row.username,
+                    display_name=row.display_name,
+                    avatar_id=row.avatar_id,
+                    timezone=row.timezone,
+                    role=row.role,
+                    terms_version_accepted=row.terms_version_accepted,
+                )
+            )
 
     @application.get("/api/user/exams")
     async def list_user_exams_route(
@@ -2162,7 +2263,11 @@ def create_app(
                             transcript = (
                                 await stt.transcribe(
                                     raw_bytes,
-                                    language=active_profile.locale.stt_language,
+                                    language=(
+                                        None
+                                        if cfg.stt_auto_detect_language
+                                        else active_profile.locale.stt_language
+                                    ),
                                 )
                             ).strip()
                         except (ProviderError, NotImplementedError):
@@ -2449,7 +2554,11 @@ def create_app(
                             transcript = (
                                 await stt.transcribe(
                                     raw_bytes,
-                                    language=active_profile.locale.stt_language,
+                                    language=(
+                                        None
+                                        if cfg.stt_auto_detect_language
+                                        else active_profile.locale.stt_language
+                                    ),
                                 )
                             ).strip()
                             stt_ms = (time.perf_counter() - stt_started) * 1000.0

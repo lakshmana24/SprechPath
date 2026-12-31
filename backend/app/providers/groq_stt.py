@@ -37,12 +37,22 @@ class GroqSTTProvider:
 
         url = f"{self._settings.groq_base_url.rstrip('/')}/audio/transcriptions"
         headers = {"Authorization": f"Bearer {self._settings.groq_api_key}"}
-        data = {
+        data: dict[str, str] = {
             "model": self._settings.stt_model,
-            "language": language or self._settings.stt_language,
             "temperature": str(self._settings.stt_temperature),
             "response_format": "json",
         }
+        effective_lang = (
+            language
+            if language is not None
+            else (
+                None
+                if self._settings.stt_auto_detect_language
+                else self._settings.stt_language
+            )
+        )
+        if effective_lang and effective_lang.strip().lower() != "auto":
+            data["language"] = effective_lang.strip()
         if self._settings.stt_prompt.strip():
             data["prompt"] = self._settings.stt_prompt.strip()
         files = {"file": (filename, audio_bytes, "audio/wav")}

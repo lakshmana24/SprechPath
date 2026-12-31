@@ -6,15 +6,54 @@
   "persona": {
     "role": "Professor (formal)",
     "register": "Sie",
-    "names_female": ["Frau Dr. Meyer", "Frau Dr. Lindner"],
-    "names_male": ["Herr Dr. Meyer", "Herr Dr. Lindner"],
-    "names_neutral": ["Dr. Meyer"]
+    "names_female": [
+      "Frau Dr. Meyer",
+      "Frau Dr. Lindner"
+    ],
+    "names_male": [
+      "Herr Dr. Meyer",
+      "Herr Dr. Lindner"
+    ],
+    "names_neutral": [
+      "Dr. Meyer"
+    ]
   },
   "learner_role": "Course participant",
   "goals": [
-    {"id": "topic", "label": "Explain which task or paper you are asking about", "hint_keywords": ["hausarbeit", "aufgabe", "seminar", "referat", "prüfung"]},
-    {"id": "question", "label": "Ask a clear question about length, sources, or deadline", "hint_keywords": ["seiten", "abgeben", "termin", "wann", "wie viele", "verstanden"]},
-    {"id": "confirm", "label": "Confirm the answer and thank the professor", "hint_keywords": ["danke", "verstanden", "alles klar", "schreibe", "vielen dank"]}
+    {
+      "id": "topic",
+      "label": "Explain which task or paper you are asking about",
+      "hint_keywords": [
+        "hausarbeit",
+        "aufgabe",
+        "seminar",
+        "referat",
+        "prüfung"
+      ]
+    },
+    {
+      "id": "question",
+      "label": "Ask a clear question about length, sources, or deadline",
+      "hint_keywords": [
+        "seiten",
+        "abgeben",
+        "termin",
+        "wann",
+        "wie viele",
+        "verstanden"
+      ]
+    },
+    {
+      "id": "confirm",
+      "label": "Confirm the answer and thank the professor",
+      "hint_keywords": [
+        "danke",
+        "verstanden",
+        "alles klar",
+        "schreibe",
+        "vielen dank"
+      ]
+    }
   ],
   "opening_line": "Guten Tag, kommen Sie bitte herein! Nehmen Sie Platz. Wie kann ich Ihnen helfen?",
   "max_learner_turns": 12,
@@ -28,5 +67,5 @@
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",
-  "status": "machine_checked"
+  "status": "approved"
 }

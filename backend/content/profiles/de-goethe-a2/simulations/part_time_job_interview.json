@@ -6,15 +6,61 @@
   "persona": {
     "role": "Store manager (formal)",
     "register": "Sie",
-    "names_female": ["Frau Lange", "Frau Peters"],
-    "names_male": ["Herr Lange", "Herr Peters"],
-    "names_neutral": ["Lange"]
+    "names_female": [
+      "Frau Lange",
+      "Frau Peters"
+    ],
+    "names_male": [
+      "Herr Lange",
+      "Herr Peters"
+    ],
+    "names_neutral": [
+      "Lange"
+    ]
   },
   "learner_role": "Job applicant",
   "goals": [
-    {"id": "intro", "label": "Introduce yourself briefly and mention experience", "hint_keywords": ["ich heiße", "arbeite", "gearbeitet", "erfahrung", "studiere", "gerne", "menschen"]},
-    {"id": "hours", "label": "Say which days and hours you can work", "hint_keywords": ["stunden", "woche", "montag", "dienstag", "freitag", "samstag", "nachmittag", "vormittag", "zeit"]},
-    {"id": "ask", "label": "Ask one question about salary, tasks, or start date", "hint_keywords": ["lohn", "gehalt", "stunde", "verdient", "wann", "anfangen", "aufgaben"]}
+    {
+      "id": "intro",
+      "label": "Introduce yourself briefly and mention experience",
+      "hint_keywords": [
+        "ich heiße",
+        "arbeite",
+        "gearbeitet",
+        "erfahrung",
+        "studiere",
+        "gerne",
+        "menschen"
+      ]
+    },
+    {
+      "id": "hours",
+      "label": "Say which days and hours you can work",
+      "hint_keywords": [
+        "stunden",
+        "woche",
+        "montag",
+        "dienstag",
+        "freitag",
+        "samstag",
+        "nachmittag",
+        "vormittag",
+        "zeit"
+      ]
+    },
+    {
+      "id": "ask",
+      "label": "Ask one question about salary, tasks, or start date",
+      "hint_keywords": [
+        "lohn",
+        "gehalt",
+        "stunde",
+        "verdient",
+        "wann",
+        "anfangen",
+        "aufgaben"
+      ]
+    }
   ],
   "opening_line": "Guten Tag! Danke, dass Sie gekommen sind. Erzählen Sie doch bitte kurz etwas über sich.",
   "max_learner_turns": 14,
@@ -28,5 +74,5 @@
   ],
   "estimated_minutes": 6,
   "difficulty": "A2",
-  "status": "machine_checked"
+  "status": "approved"
 }

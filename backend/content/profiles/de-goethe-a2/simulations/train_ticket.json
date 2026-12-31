@@ -6,16 +6,70 @@
   "persona": {
     "role": "Ticket clerk (formal)",
     "register": "Sie",
-    "names_female": ["Monika", "Andrea"],
-    "names_male": ["Martin", "Frank"],
-    "names_neutral": ["Pat"]
+    "names_female": [
+      "Monika",
+      "Andrea"
+    ],
+    "names_male": [
+      "Martin",
+      "Frank"
+    ],
+    "names_neutral": [
+      "Pat"
+    ]
   },
   "learner_role": "Traveller",
   "goals": [
-    {"id": "dest", "label": "Say where and when you want to travel", "hint_keywords": ["nach", "hamburg", "berlin", "münchen", "köln", "samstag", "sonntag", "freitag", "morgen"]},
-    {"id": "type", "label": "Choose single or return ticket", "hint_keywords": ["einfach", "hin und zurück", "rückfahrt", "klasse", "zweite"]},
-    {"id": "platform", "label": "Ask about departure time, changes, or platform", "hint_keywords": ["gleis", "wann", "fährt", "umsteigen", "abfahrt", "direkt"]},
-    {"id": "buy", "label": "Ask the price and complete the booking", "hint_keywords": ["kostet", "preis", "ticket", "fahrkarte", "karte", "danke"]}
+    {
+      "id": "dest",
+      "label": "Say where and when you want to travel",
+      "hint_keywords": [
+        "nach",
+        "hamburg",
+        "berlin",
+        "münchen",
+        "köln",
+        "samstag",
+        "sonntag",
+        "freitag",
+        "morgen"
+      ]
+    },
+    {
+      "id": "type",
+      "label": "Choose single or return ticket",
+      "hint_keywords": [
+        "einfach",
+        "hin und zurück",
+        "rückfahrt",
+        "klasse",
+        "zweite"
+      ]
+    },
+    {
+      "id": "platform",
+      "label": "Ask about departure time, changes, or platform",
+      "hint_keywords": [
+        "gleis",
+        "wann",
+        "fährt",
+        "umsteigen",
+        "abfahrt",
+        "direkt"
+      ]
+    },
+    {
+      "id": "buy",
+      "label": "Ask the price and complete the booking",
+      "hint_keywords": [
+        "kostet",
+        "preis",
+        "ticket",
+        "fahrkarte",
+        "karte",
+        "danke"
+      ]
+    }
   ],
   "opening_line": "Guten Tag! Wohin möchten Sie reisen?",
   "max_learner_turns": 14,
@@ -29,5 +83,5 @@
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",
-  "status": "machine_checked"
+  "status": "approved"
 }

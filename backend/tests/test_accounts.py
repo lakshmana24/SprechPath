@@ -280,3 +280,55 @@ def test_alembic_0011_migrates_seeded_display_name_users(tmp_path: Path) -> None
     command.downgrade(alembic_cfg, "0010_user_exams")
     assert "users" not in inspect(engine).get_table_names()
     engine.dispose()
+
+
+def test_update_user_profile_updates_avatar_display_name_and_timezone(
+    tmp_path: Path,
+) -> None:
+    """PATCH /api/user/profile updates avatar_id, display_name, and timezone on registered accounts."""
+    cfg = _make_settings(tmp_path)
+    app = create_app(cfg)
+    client = TestClient(app)
+    default_profile_id = client.get("/api/catalog").json()["default_profile_id"]
+    reg = client.post(
+        "/api/auth/register",
+        json=_register_payload(
+            username="ava.tester",
+            display_name="Ava",
+            avatar_id="avatar-01",
+            enrolled_profiles=[default_profile_id],
+            active_profile_id=default_profile_id,
+        ),
+    )
+    assert reg.status_code == 200
+
+    patch_res = client.patch(
+        "/api/user/profile",
+        json={
+            "display_name": "Ava Updated",
+            "avatar_id": "avatar-10",
+            "timezone": "Asia/Kolkata",
+        },
+    )
+    assert patch_res.status_code == 200
+    body = patch_res.json()
+    assert body["display_name"] == "Ava Updated"
+    assert body["avatar_id"] == "avatar-10"
+    assert body["timezone"] == "Asia/Kolkata"
+
+    me = client.get("/api/me")
+    assert me.status_code == 200
+    assert me.json()["avatar_id"] == "avatar-10"
+    assert me.json()["display_name"] == "Ava Updated"
+
+    # Renaming display_name must preserve attempts & enrolled exams.
+    att = client.post(
+        "/api/attempts",
+        json={"module": "lesen", "set_id": "set1", "mode": "practice", "profile": default_profile_id},
+    )
+    assert att.status_code == 200
+    patch_name = client.patch("/api/user/profile", json={"display_name": "Ava Renamed"})
+    assert patch_name.status_code == 200
+    hist = client.get(f"/api/history?profile={default_profile_id}")
+    assert hist.status_code == 200
+    assert any(item["id"] == att.json()["attempt_id"] for item in hist.json()["items"])

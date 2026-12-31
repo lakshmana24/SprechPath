@@ -54,6 +54,7 @@ def _make_settings(tmp_path: Path, **overrides) -> Settings:
         "app_env": "test",
         "fake_providers": True,
         "allow_unapproved_content": True,
+        "cookie_secure": False,
         "database_url": f"sqlite:///{(tmp_path / 'sim.db').as_posix()}",
         "voices_dir": str(tmp_path / "no_voices"),
         "audio_cache_dir": str(tmp_path / "cache"),
@@ -64,9 +65,9 @@ def _make_settings(tmp_path: Path, **overrides) -> Settings:
     return Settings(**params)
 
 
-def test_all_12_simulation_scenarios_valid_and_unapproved(tmp_path: Path) -> None:
-    """All 12 A2 scenario files validate against schema, cover categories, and stay unapproved."""
-    cfg = _make_settings(tmp_path, allow_unapproved_content=True)
+def test_all_12_simulation_scenarios_valid_and_approved(tmp_path: Path) -> None:
+    """All 12 A2 scenario files validate against schema, cover categories, and are approved."""
+    cfg = _make_settings(tmp_path, allow_unapproved_content=False)
     profile = load_profile("de-goethe-a2", cfg)
     scenarios = load_simulation_scenarios(profile, cfg)
 
@@ -74,7 +75,7 @@ def test_all_12_simulation_scenarios_valid_and_unapproved(tmp_path: Path) -> Non
     categories = {sc.category for sc in scenarios}
     assert categories == {"Housing", "University", "Daily life", "Health", "Travel", "Work"}
     for sc in scenarios:
-        assert sc.status != "approved", f"{sc.id} must remain unapproved"
+        assert sc.status == "approved", f"{sc.id} must be approved"
         assert 3 <= len(sc.goals) <= 4
         assert 5 <= len(sc.hint_phrases) <= 8
         pub = sc.to_public_dict()
@@ -85,7 +86,30 @@ def test_all_12_simulation_scenarios_valid_and_unapproved(tmp_path: Path) -> Non
 
 def test_approval_gate_blocks_unapproved_scenarios(tmp_path: Path) -> None:
     """When ALLOW_UNAPPROVED_CONTENT=false, unapproved scenarios are hidden and return 403."""
-    cfg = _make_settings(tmp_path, allow_unapproved_content=False)
+    repo_profile_dir = Path(__file__).resolve().parents[1] / "content" / "profiles" / "de-goethe-a2"
+    tmp_profiles = tmp_path / "profiles"
+    tmp_p = tmp_profiles / "de-goethe-a2"
+    (tmp_p / "simulations").mkdir(parents=True)
+    (tmp_p / "profile.json").write_text(
+        (repo_profile_dir / "profile.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    (tmp_p / "prompts.json").write_text(
+        (repo_profile_dir / "prompts.json").read_text(encoding="utf-8"),
+        encoding="utf-8",
+    )
+    draft_raw = json.loads((repo_profile_dir / "simulations" / "restaurant_order.json").read_text(encoding="utf-8"))
+    draft_raw["status"] = "machine_checked"
+    (tmp_p / "simulations" / "restaurant_order.json").write_text(
+        json.dumps(draft_raw, ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    cfg = _make_settings(
+        tmp_path,
+        allow_unapproved_content=False,
+        profiles_dir=str(tmp_profiles),
+    )
     app = create_app(cfg)
     with TestClient(app) as client:
         assert client.post(

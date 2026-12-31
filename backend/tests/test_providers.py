@@ -242,3 +242,49 @@ def test_build_test_wav_produces_16khz_mono_pcm() -> None:
         assert wf.getsampwidth() == 2
         assert wf.getframerate() == 16000
         assert wf.getnframes() == 4000
+
+
+async def test_stt_auto_detect_omits_language_and_llm_handles_unclosed_think() -> None:
+    """STT omits forced language when auto-detecting; LLM strips unclosed <think> and falls back."""
+    seen_bodies: list[bytes] = []
+
+    def stt_handler(request: httpx.Request) -> httpx.Response:
+        seen_bodies.append(request.content)
+        return httpx.Response(200, json={"text": "Hello, I need help."})
+
+    stt_client = httpx.AsyncClient(transport=httpx.MockTransport(stt_handler))
+    stt_auto = GroqSTTProvider(
+        _make_settings(stt_auto_detect_language=True), client=stt_client
+    )
+    assert await stt_auto.transcribe(b"RIFF") == "Hello, I need help."
+    assert b'name="language"' not in seen_bodies[0]
+
+    stt_forced = GroqSTTProvider(
+        _make_settings(stt_auto_detect_language=False, stt_language="de"),
+        client=stt_client,
+    )
+    await stt_forced.transcribe(b"RIFF")
+    assert b'name="language"' in seen_bodies[1]
+    await stt_client.aclose()
+
+    calls = 0
+
+    def llm_handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(
+                200,
+                json={"choices": [{"message": {"content": "<think>long reasoning..."}}]},
+            )
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "Guten Tag! Wie kann ich helfen?"}}]},
+        )
+
+    llm_client = httpx.AsyncClient(transport=httpx.MockTransport(llm_handler))
+    router = GroqLLMRouter(_make_settings(), client=llm_client)
+    res = await router.generate([ChatMessage(role="user", content="Hallo")])
+    assert not res.is_fallback
+    assert res.text == "Guten Tag! Wie kann ich helfen?"
+    await llm_client.aclose()

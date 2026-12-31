@@ -6,15 +6,58 @@
   "persona": {
     "role": "Doctor (formal)",
     "register": "Sie",
-    "names_female": ["Frau Dr. Vogel", "Frau Dr. Hartmann"],
-    "names_male": ["Herr Dr. Vogel", "Herr Dr. Hartmann"],
-    "names_neutral": ["Dr. Vogel"]
+    "names_female": [
+      "Frau Dr. Vogel",
+      "Frau Dr. Hartmann"
+    ],
+    "names_male": [
+      "Herr Dr. Vogel",
+      "Herr Dr. Hartmann"
+    ],
+    "names_neutral": [
+      "Dr. Vogel"
+    ]
   },
   "learner_role": "Patient",
   "goals": [
-    {"id": "symptoms", "label": "Describe your symptoms clearly", "hint_keywords": ["schmerzen", "kopfschmerzen", "halsschmerzen", "fieber", "husten", "müde", "krank", "bauch"]},
-    {"id": "duration", "label": "Say how long you have felt unwell", "hint_keywords": ["seit", "tagen", "gestern", "vorgestern", "woche", "morgen"]},
-    {"id": "advice", "label": "Ask about medicine or a sick note", "hint_keywords": ["medikament", "tabletten", "apotheke", "krankschreibung", "arbeiten", "schlafen"]}
+    {
+      "id": "symptoms",
+      "label": "Describe your symptoms clearly",
+      "hint_keywords": [
+        "schmerzen",
+        "kopfschmerzen",
+        "halsschmerzen",
+        "fieber",
+        "husten",
+        "müde",
+        "krank",
+        "bauch"
+      ]
+    },
+    {
+      "id": "duration",
+      "label": "Say how long you have felt unwell",
+      "hint_keywords": [
+        "seit",
+        "tagen",
+        "gestern",
+        "vorgestern",
+        "woche",
+        "morgen"
+      ]
+    },
+    {
+      "id": "advice",
+      "label": "Ask about medicine or a sick note",
+      "hint_keywords": [
+        "medikament",
+        "tabletten",
+        "apotheke",
+        "krankschreibung",
+        "arbeiten",
+        "schlafen"
+      ]
+    }
   ],
   "opening_line": "Guten Tag! Setzen Sie sich bitte. Was fehlt Ihnen denn?",
   "max_learner_turns": 14,
@@ -28,5 +71,5 @@
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",
-  "status": "machine_checked"
+  "status": "approved"
 }

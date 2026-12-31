@@ -6,16 +6,71 @@
   "persona": {
     "role": "Classmate (informal)",
     "register": "du",
-    "names_female": ["Maya", "Sophie", "Hannah"],
-    "names_male": ["Jan", "Noah", "Paul"],
-    "names_neutral": ["Sam", "Charlie"]
+    "names_female": [
+      "Maya",
+      "Sophie",
+      "Hannah"
+    ],
+    "names_male": [
+      "Jan",
+      "Noah",
+      "Paul"
+    ],
+    "names_neutral": [
+      "Sam",
+      "Charlie"
+    ]
   },
   "learner_role": "Course participant",
   "goals": [
-    {"id": "intro", "label": "Introduce yourself and say what you study", "hint_keywords": ["ich heiße", "bin", "studiere", "kurs", "vorlesung"]},
-    {"id": "time", "label": "Suggest a day and time to study together", "hint_keywords": ["montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "uhr", "treffen"]},
-    {"id": "place", "label": "Agree on a place and topic", "hint_keywords": ["bibliothek", "café", "online", "grammatik", "kapitel", "vokabeln"]},
-    {"id": "contact", "label": "Ask how to stay in touch", "hint_keywords": ["nummer", "mail", "email", "schreiben", "nachricht"]}
+    {
+      "id": "intro",
+      "label": "Introduce yourself and say what you study",
+      "hint_keywords": [
+        "ich heiße",
+        "bin",
+        "studiere",
+        "kurs",
+        "vorlesung"
+      ]
+    },
+    {
+      "id": "time",
+      "label": "Suggest a day and time to study together",
+      "hint_keywords": [
+        "montag",
+        "dienstag",
+        "mittwoch",
+        "donnerstag",
+        "freitag",
+        "samstag",
+        "uhr",
+        "treffen"
+      ]
+    },
+    {
+      "id": "place",
+      "label": "Agree on a place and topic",
+      "hint_keywords": [
+        "bibliothek",
+        "café",
+        "online",
+        "grammatik",
+        "kapitel",
+        "vokabeln"
+      ]
+    },
+    {
+      "id": "contact",
+      "label": "Ask how to stay in touch",
+      "hint_keywords": [
+        "nummer",
+        "mail",
+        "email",
+        "schreiben",
+        "nachricht"
+      ]
+    }
   ],
   "opening_line": "Hey! Du warst auch in der Vorlesung, oder? Wollen wir zusammen für den Test lernen?",
   "max_learner_turns": 14,
@@ -29,5 +84,5 @@
   ],
   "estimated_minutes": 5,
   "difficulty": "A2",
-  "status": "machine_checked"
+  "status": "approved"
 }

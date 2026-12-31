@@ -6,16 +6,64 @@
   "persona": {
     "role": "Landlord (formal)",
     "register": "Sie",
-    "names_female": ["Frau Keller", "Frau Braun"],
-    "names_male": ["Herr Keller", "Herr Braun"],
-    "names_neutral": ["Keller"]
+    "names_female": [
+      "Frau Keller",
+      "Frau Braun"
+    ],
+    "names_male": [
+      "Herr Keller",
+      "Herr Braun"
+    ],
+    "names_neutral": [
+      "Keller"
+    ]
   },
   "learner_role": "Prospective tenant",
   "goals": [
-    {"id": "rent", "label": "Ask about the monthly rent and extra costs", "hint_keywords": ["miete", "kostet", "nebenkosten", "kalt", "warm"]},
-    {"id": "date", "label": "Ask when you can move in", "hint_keywords": ["wann", "einziehen", "frei", "ab"]},
-    {"id": "details", "label": "Ask about heating, balcony, or public transport", "hint_keywords": ["balkon", "heizung", "bus", "bahn", "supermarkt", "küche"]},
-    {"id": "next", "label": "Say whether you are interested and ask about next steps", "hint_keywords": ["interesse", "gefällt", "unterlagen", "dokumente", "melden"]}
+    {
+      "id": "rent",
+      "label": "Ask about the monthly rent and extra costs",
+      "hint_keywords": [
+        "miete",
+        "kostet",
+        "nebenkosten",
+        "kalt",
+        "warm"
+      ]
+    },
+    {
+      "id": "date",
+      "label": "Ask when you can move in",
+      "hint_keywords": [
+        "wann",
+        "einziehen",
+        "frei",
+        "ab"
+      ]
+    },
+    {
+      "id": "details",
+      "label": "Ask about heating, balcony, or public transport",
+      "hint_keywords": [
+        "balkon",
+        "heizung",
+        "bus",
+        "bahn",
+        "supermarkt",
+        "küche"
+      ]
+    },
+    {
+      "id": "next",
+      "label": "Say whether you are interested and ask about next steps",
+      "hint_keywords": [
+        "interesse",
+        "gefällt",
+        "unterlagen",
+        "dokumente",
+        "melden"
+      ]
+    }
   ],
   "opening_line": "Guten Tag! Schön, dass Sie da sind. Hier ist das Wohnzimmer. Haben Sie Fragen zur Wohnung?",
   "max_learner_turns": 14,
@@ -29,5 +77,5 @@
   ],
   "estimated_minutes": 6,
   "difficulty": "A2",
-  "status": "machine_checked"
+  "status": "approved"
 }

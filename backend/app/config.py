@@ -57,6 +57,7 @@ class Settings(BaseSettings):
     stt_provider: str = "groq"
     stt_model: str = "whisper-large-v3-turbo"
     stt_language: str = "de"
+    stt_auto_detect_language: bool = True
     stt_temperature: float = 0.0
     stt_prompt: str = (
         "Goethe-Zertifikat A2 Deutschprüfung. Vorstellung, Heimatstadt, "
