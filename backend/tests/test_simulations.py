@@ -71,7 +71,7 @@ def test_all_12_simulation_scenarios_valid_and_approved(tmp_path: Path) -> None:
     profile = load_profile("de-goethe-a2", cfg)
     scenarios = load_simulation_scenarios(profile, cfg)
 
-    assert len(scenarios) == 12
+    assert len(scenarios) >= 12
     categories = {sc.category for sc in scenarios}
     assert categories == {"Housing", "University", "Daily life", "Health", "Travel", "Work"}
     for sc in scenarios:
@@ -326,3 +326,26 @@ def test_alembic_0009_upgrade_and_downgrade(tmp_path: Path) -> None:
     assert "kind" not in cols_down
     assert "scenario_id" not in cols_down
     engine.dispose()
+
+
+def test_love_simulation_visible_only_to_ramya_and_lakshmana(tmp_path: Path) -> None:
+    """The love scenario is hidden (omitted & 404) for other users, visible for Ramya/Lakshmana."""
+    cfg = _make_settings(tmp_path, allow_unapproved_content=False)
+    app = create_app(cfg)
+
+    with TestClient(app) as other_client:
+        assert other_client.post(
+            "/api/login", json={"invite_code": "c1", "display_name": "Dana"}
+        ).status_code == 200
+        ids = {sc["id"] for sc in other_client.get("/api/simulations?profile=de-goethe-a2").json()["scenarios"]}
+        assert "love" not in ids
+        assert other_client.get("/api/simulations/love?profile=de-goethe-a2").status_code == 404
+
+    for allowed_name in ("Ramya", "Lakshmana"):
+        with TestClient(app) as allowed_client:
+            assert allowed_client.post(
+                "/api/login", json={"invite_code": "c1", "display_name": allowed_name}
+            ).status_code == 200
+            ids = {sc["id"] for sc in allowed_client.get("/api/simulations?profile=de-goethe-a2").json()["scenarios"]}
+            assert "love" in ids
+            assert allowed_client.get("/api/simulations/love?profile=de-goethe-a2").status_code == 200

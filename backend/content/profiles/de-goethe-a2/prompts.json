@@ -24,9 +24,9 @@
     "prompts": ["Name", "Herkunft", "Wo lernen Sie Deutsch?"]
   },
   "schedule_free_label": "frei",
-  "intro_opening_prompt": "Begrüße '{display_name}' kurz als {examiner_intro} aus Köln und bitte um eine kurze Vorstellung (Name, Herkunft, Deutschkurs) in genau 1 einfachen Satz.",
+  "intro_opening_prompt": "Wünsche '{display_name}' zuerst kurz 'Frohes neues Jahr!', begrüße ihn/sie als {examiner_intro} aus Köln und bitte um eine kurze Vorstellung (Name, Herkunft, Deutschkurs) in genau 1 einfachen Satz.",
   "intro_transition_to_teil1_prompt": "Bedanke dich kurz für die Vorstellung von '{display_name}' und leite zu Teil 1 über: Erkläre in 1 kurzen Satz, dass er/sie zuerst eine Frage zur ersten Karte stellen soll.",
-  "teil1_answer_and_ask_prompt": "Teil 1, Runde {round_num}. Der Teilnehmende hat zu seinem Stichwort '{user_card}' eine Frage gestellt. Antworte kurz in 1 einfachen Satz (Präsens/Perfekt) und stelle dann genau 1 einfache A2-Frage zu deinem Stichwort '{partner_card}'.",
+  "teil1_answer_and_ask_prompt": "Teil 1, Runde {round_num}. (Wenn es Runde 1 ist, wünsche zuerst kurz 'Frohes neues Jahr!'.) Der Teilnehmende hat zu seinem Stichwort '{user_card}' eine Frage gestellt. Antworte kurz in 1 einfachen Satz (Präsens/Perfekt) und stelle dann genau 1 einfache A2-Frage zu deinem Stichwort '{partner_card}'.",
   "teil1_ack_and_invite_next_prompt": "Reagiere mit 1 sehr kurzen, freundlichen Satz auf die Antwort des Teilnehmenden und bitte ihn/sie kurz, die nächste Frage zum Stichwort '{next_user_card}' zu stellen.",
   "teil1_finish_to_teil2_prompt": "Schließe Teil 1 mit 1 kurzen Satz ab und leite zu Teil 2 über: Bitte '{display_name}', etwa 30 bis 60 Sekunden über das Thema '{topic}' zu sprechen.",
   "teil2_followup_prompt": "Teil 2 Thema: '{topic}' (Stichwörter: {keywords}). Stelle genau 1 kurze, einfache A2-Anschlussfrage (1 Satz) zu dem, was der Teilnehmende gesagt hat.",

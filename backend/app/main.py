@@ -528,6 +528,16 @@ async def _process_user_text(
     )
 
 
+def _can_access_simulation(scenario_id: str, user: SessionUser) -> bool:
+    if scenario_id.strip() != "love":
+        return True
+    if user.role == "owner":
+        return True
+    uname = (user.username or "").strip().lower()
+    dname = user.display_name.strip().lower()
+    return uname in {"ramya", "lakshmana"} or dname in {"ramya", "lakshmana"}
+
+
 def create_app(
     settings: Settings | None = None,
     *,
@@ -1956,6 +1966,7 @@ def create_app(
             "scenarios": [
                 sc.to_public_dict(hints_enabled=current_cfg.sim_hints_enabled)
                 for sc in scenarios
+                if _can_access_simulation(sc.id, user)
             ],
         }
 
@@ -1998,6 +2009,11 @@ def create_app(
         """Return safe briefing metadata for one speaking simulation scenario."""
         current_cfg: Settings = request.app.state.settings
         active_profile = _resolve_profile(profile)
+        if not _can_access_simulation(scenario_id, user):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Simulation scenario not found: '{scenario_id}'",
+            )
         try:
             scenario = await asyncio.to_thread(
                 load_simulation_scenario,
@@ -2043,6 +2059,15 @@ def create_app(
             active_profile = _resolve_profile(req_profile_id)
         except HTTPException as exc:
             await _send_ws_error(websocket, "invalid_profile", str(exc.detail))
+            await websocket.close(code=1008)
+            return
+
+        if not _can_access_simulation(scenario_id, user):
+            await _send_ws_error(
+                websocket,
+                "not_found",
+                f"Simulation scenario not found: '{scenario_id}'",
+            )
             await websocket.close(code=1008)
             return
 

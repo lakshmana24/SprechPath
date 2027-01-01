@@ -18,6 +18,7 @@ import {
 } from "../lib/ws";
 import { Transcript } from "./Transcript";
 import { AnimatedExamStage } from "./ui/AnimatedExamStage";
+import { FloatingHeartsBackground } from "./ui/HeartEffects";
 import {
   Badge,
   Button,
@@ -546,7 +547,8 @@ export function SimulationRoom({
 
   if (mode === "briefing") {
     return (
-      <div className="rz-enter space-y-6">
+      <div className="rz-enter relative space-y-6">
+        {scenarioId === "love" && <FloatingHeartsBackground />}
         <PageHeader
           badge={scenario.category}
           badgeTone="sim"
@@ -668,7 +670,8 @@ export function SimulationRoom({
       : null;
 
   return (
-    <div className="rz-enter space-y-5">
+    <div className="rz-enter relative space-y-5">
+      {scenarioId === "love" && <FloatingHeartsBackground />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">

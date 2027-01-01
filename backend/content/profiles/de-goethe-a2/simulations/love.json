@@ -1,0 +1,32 @@
+{
+  "id": "love",
+  "title": "Love — A Message for Ramya ❤️",
+  "category": "Daily life",
+  "setting": "A warm, romantic German conversation with Love for Ramya. Love tells Ramya that Lakshmana is deeply in love with her, that he built this entire Rumzhi application for her in love, and shares sweet romantic lines in simple A2 German.",
+  "persona": {
+    "role": "Love (informal)",
+    "register": "du",
+    "names_female": ["Love"],
+    "names_male": ["Love"],
+    "names_neutral": ["Love"]
+  },
+  "learner_role": "Ramya",
+  "goals": [
+    {"id": "greet", "label": "Say hello to Love and hear the special message", "hint_keywords": ["hallo", "ramya", "lakshmana", "nachricht", "app"]},
+    {"id": "listen", "label": "React to Lakshmana making this app for you in love", "hint_keywords": ["liebe", "verliebt", "app", "danke", "süß", "schön", "freue"]},
+    {"id": "reply", "label": "Share your feelings or send a romantic reply to Lakshmana", "hint_keywords": ["ich", "auch", "gern", "herz", "lächeln", "zusammen", "mag"]}
+  ],
+  "opening_line": "Hallo Ramya! Ich bin Love. Lakshmana ist sehr in dich verliebt — und weißt du was? Er hat diese ganze App extra für dich aus Liebe gemacht! Möchtest du noch ein paar romantische Zeilen hören?",
+  "max_learner_turns": 14,
+  "hint_phrases": [
+    "Hallo Love! Erzähl mir bitte mehr! — Hello Love! Please tell me more!",
+    "Hat Lakshmana diese App wirklich für mich gemacht? — Did Lakshmana really make this app for me?",
+    "Das ist das Schönste, was jemand für mich gemacht hat. — That is the sweetest thing anyone has made for me.",
+    "Du bringst mein Herz jeden Tag zum Lächeln. — You make my heart smile every day.",
+    "Ich denke immer an dich, Lakshmana. — I always think of you, Lakshmana.",
+    "Sag Lakshmana bitte: Ich habe dich auch sehr lieb! — Please tell Lakshmana: I love you very much too!"
+  ],
+  "estimated_minutes": 5,
+  "difficulty": "A2",
+  "status": "approved"
+}

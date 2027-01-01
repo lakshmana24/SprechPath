@@ -34,7 +34,7 @@ export function AboutPage({
         badgeTone="brand"
         title="Rumzhi"
         description="For exams and everyday — a practice platform for language exams and everyday language use across multiple exam profiles."
-        actions={<Badge tone="sprechen">Built for RAMYA ❤️</Badge>}
+        actions={<Badge tone="sprechen">Built for RAMYA with love ❤️</Badge>}
       />
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

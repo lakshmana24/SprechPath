@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { SimCategory, SimulationScenario } from "../lib/ws";
+import { HeartBurstOverlay } from "./ui/HeartEffects";
 import {
   Badge,
   Button,
@@ -38,6 +39,9 @@ export function SimulationsPage({
   const [allowUnapproved, setAllowUnapproved] = useState(false);
   const [isOwner, setIsOwner] = useState(false);
   const [approvingId, setApprovingId] = useState<string | null>(null);
+  const [burstOrigin, setBurstOrigin] = useState<{ x: number; y: number } | null>(
+    null,
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -106,6 +110,13 @@ export function SimulationsPage({
 
   return (
     <div className="rz-enter space-y-6">
+      <HeartBurstOverlay
+        origin={burstOrigin}
+        onComplete={() => {
+          setBurstOrigin(null);
+          onStartScenario("love");
+        }}
+      />
       <PageHeader
         badge={profileLabel ?? "Simulations"}
         badgeTone="sim"
@@ -187,11 +198,14 @@ export function SimulationsPage({
           {filtered.map((sc) => (
             <Card
               key={sc.id}
+              accent={sc.id === "love" ? "sprechen" : undefined}
               className="flex flex-col justify-between gap-4"
             >
               <div className="space-y-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <Badge tone="sim">{sc.category}</Badge>
+                  <Badge tone={sc.id === "love" ? "sprechen" : "sim"}>
+                    {sc.id === "love" ? "❤️ Love" : sc.category}
+                  </Badge>
                   <Badge tone="neutral">{sc.difficulty}</Badge>
                   <Badge tone="neutral">~{sc.estimated_minutes} min</Badge>
                   {sc.status !== "approved" && (
@@ -223,7 +237,18 @@ export function SimulationsPage({
                   variant="primary"
                   size="sm"
                   className="w-full"
-                  onClick={() => onStartScenario(sc.id)}
+                  disabled={Boolean(burstOrigin)}
+                  onClick={(e) => {
+                    if (sc.id === "love") {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setBurstOrigin({
+                        x: rect.left + rect.width / 2,
+                        y: rect.top + rect.height / 2,
+                      });
+                    } else {
+                      onStartScenario(sc.id);
+                    }
+                  }}
                 >
                   Start scenario
                 </Button>

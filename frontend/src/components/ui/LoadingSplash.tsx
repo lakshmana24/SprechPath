@@ -66,6 +66,30 @@ export function LoadingSplash({
           strokeLinecap="round"
           className="rz-splash-underline"
         />
+        {/* Temporary New Year celebration — remove after New Year */}
+        {fullscreen && (
+          <g className="rz-ny-sparkles" aria-hidden="true">
+            <circle cx="24" cy="24" r="3" fill="#f59e0b" className="rz-ny-dot" style={{ animationDelay: "0ms" }} />
+            <circle cx="278" cy="20" r="3.5" fill="#ec4899" className="rz-ny-dot" style={{ animationDelay: "120ms" }} />
+            <circle cx="52" cy="10" r="2.5" fill="#7c3aed" className="rz-ny-dot" style={{ animationDelay: "220ms" }} />
+            <circle cx="248" cy="12" r="2.5" fill="#10b981" className="rz-ny-dot" style={{ animationDelay: "80ms" }} />
+            <circle cx="14" cy="60" r="2.5" fill="#3b82f6" className="rz-ny-dot" style={{ animationDelay: "180ms" }} />
+            <circle cx="286" cy="58" r="3" fill="#f59e0b" className="rz-ny-dot" style={{ animationDelay: "260ms" }} />
+            <circle cx="95" cy="6" r="2" fill="#ec4899" className="rz-ny-dot" style={{ animationDelay: "300ms" }} />
+            <circle cx="205" cy="8" r="2" fill="#f59e0b" className="rz-ny-dot" style={{ animationDelay: "150ms" }} />
+            <text
+              x="150"
+              y="96"
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="600"
+              fill="var(--rz-brand-text)"
+              className="rz-ny-label"
+            >
+              ✨ Happy New Year 2027 ✨
+            </text>
+          </g>
+        )}
       </svg>
     </div>
   );

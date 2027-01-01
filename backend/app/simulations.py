@@ -351,7 +351,8 @@ class SimulationSession:
 
     def start(self) -> SimulationStepResult:
         """Emit the scenario opening line in-role without an extra LLM call."""
-        opening = self.scenario.opening_line.strip()
+        # Temporary New Year greeting
+        opening = f"Frohes neues Jahr! {self.scenario.opening_line.strip()}"
         self.last_bot_text = opening
         self.history.append(("assistant", opening))
         self.talk_share.record_bot(ExamPart.TEIL3, opening)
